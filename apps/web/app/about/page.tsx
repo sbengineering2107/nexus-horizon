@@ -122,7 +122,7 @@ export default function AboutPage() {
               <address className="mt-2 not-italic text-slate">
                 {address.street}
                 <br />
-                {address.city}, {address.region}
+                {address.city} {address.postalCode}, {address.region}
               </address>
               <p className="mt-2 text-slate">{siteConfig.phone}</p>
             </div>

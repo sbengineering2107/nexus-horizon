@@ -43,3 +43,10 @@ test("footer fits a phone without sideways scrolling", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("footer and contact page show the office address with its PIN code", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("footer")).toContainText("Bavdhan, Pune 411021");
+  await page.goto("/contact");
+  await expect(page.locator("main")).toContainText("Bavdhan, Pune 411021");
+});

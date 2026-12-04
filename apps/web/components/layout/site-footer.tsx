@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { siteConfig } from "@/site.config";
+import { siteConfig, addressLine } from "@/site.config";
 import { getServices } from "@/lib/content/services";
 import { getTools, type ToolSlug } from "@/lib/content/tools";
 import { getArea } from "@/lib/content/areas";
@@ -76,7 +76,6 @@ const icon = (d: string, fill = false) => (
 );
 
 export function SiteFooter() {
-  const { address } = siteConfig;
   return (
     <footer className="mt-auto bg-navy-deep text-mist">
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
@@ -112,7 +111,7 @@ export function SiteFooter() {
                 <a href={MAPS} target="_blank" rel="noopener" className={rowClass}>
                   <address className="not-italic">
                     <ContactRow label="Office" icon={icon("M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6")}>
-                      {address.street}, {address.city}
+                      {addressLine()}
                     </ContactRow>
                   </address>
                 </a>

@@ -27,4 +27,9 @@ describe("llms.txt", () => {
     expect(facts).toContain(siteConfig.maharera);
     for (const path of ["/contact", "/privacy-policy", "/terms"]) expect(body).toContain(`${siteConfig.url}${path}`);
   });
+
+  test("gives the office address with its PIN code", async () => {
+    const body = await (await GET()).text();
+    expect(body).toContain("Near M-Connect, Bavdhan, Pune 411021");
+  });
 });

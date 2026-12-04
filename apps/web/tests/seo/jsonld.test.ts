@@ -29,6 +29,13 @@ describe("JSON-LD builders", () => {
     expect(o.knowsAbout).toEqual(expect.arrayContaining(["MahaRERA", "Resale flats", "Stamp duty in Maharashtra"]));
   });
 
+  test("organization carries the office PIN code and map coordinates", () => {
+    const o = organizationJsonLd() as Record<string, any>;
+    expect(o.address.postalCode).toBe("411021");
+    expect(o.geo).toEqual({ "@type": "GeoCoordinates", latitude: 18.51358, longitude: 73.77336 });
+    expect(o.legalName).toBe("Nexus Horizon Advisors");
+  });
+
   test("website points at the site URL", () => {
     expect((websiteJsonLd() as Record<string, any>).url).toBe(siteConfig.url);
   });

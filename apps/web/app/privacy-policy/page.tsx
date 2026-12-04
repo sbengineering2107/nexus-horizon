@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@nh/ui";
-import { siteConfig } from "@/site.config";
+import { siteConfig, addressLine } from "@/site.config";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ATTRIBUTION_MAX_AGE } from "@/lib/leads/attribution";
@@ -176,7 +176,7 @@ export default function PrivacyPolicyPage() {
                 </a>
               </>
             ) : null}
-            , or write to us at {address.street}, {address.city}. We will respond as soon as we can, and within the time
+            , or write to us at {addressLine()}. We will respond as soon as we can, and within the time
             the law requires.
           </p>
         </Section>

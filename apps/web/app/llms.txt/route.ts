@@ -1,4 +1,4 @@
-import { siteConfig } from "@/site.config";
+import { siteConfig, addressLine } from "@/site.config";
 import { getServices } from "@/lib/content/services";
 import { getTools } from "@/lib/content/tools";
 import { getAreas, getAreasByZone, ZONES } from "@/lib/content/areas";
@@ -23,7 +23,7 @@ export function GET(): Response {
       `Pune-based real estate advisory. MahaRERA agent registration ${siteConfig.maharera}.`,
       `Phone and WhatsApp ${siteConfig.phone}.`,
       siteConfig.email && `Email ${siteConfig.email}.`,
-      `Office: ${siteConfig.address.street}, ${siteConfig.address.city}.`,
+      `Office: ${addressLine()}.`,
     ]
       .filter(Boolean)
       .join(" "),

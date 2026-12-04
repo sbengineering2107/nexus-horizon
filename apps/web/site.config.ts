@@ -6,7 +6,7 @@ import { resolveSiteUrl } from "./lib/seo/site-url";
  */
 export const siteConfig = {
   name: "Nexus Horizon Advisors",
-  legalName: "Nexus Horizon Advisors", // PLACEHOLDER: registered firm name
+  legalName: "Nexus Horizon Advisors",
   description:
     "Independent real estate advisors in Pune helping buyers choose new projects, ready-to-move homes, resale flats and commercial spaces with clarity.",
   url: resolveSiteUrl(process.env),
@@ -19,12 +19,11 @@ export const siteConfig = {
     locality: "Bavdhan",
     city: "Pune",
     region: "Maharashtra",
-    /** Bavdhan uses 411021 and the newer 411071; set the office's PIN when confirmed. */
-    postalCode: "",
+    postalCode: "411021",
     country: "IN",
   },
-  /** Exact office coordinates (from a Google Maps pin); omitted from structured data while null. */
-  geo: null as { lat: number; lng: number } | null,
+  /** Office coordinates, from the Google Maps pin. */
+  geo: { lat: 18.51358, lng: 73.77336 } as { lat: number; lng: number } | null,
   maharera: "A031262605250", // MahaRERA agent registration no.
   /** Official social profile URLs; published as sameAs once added. */
   socials: [
@@ -59,3 +58,9 @@ export const siteConfig = {
 };
 
 export type SiteConfig = typeof siteConfig;
+
+/** Office address as one line, e.g. "Near M-Connect, Bavdhan, Pune 411021". */
+export function addressLine(): string {
+  const { street, city, postalCode } = siteConfig.address;
+  return `${street}, ${city}${postalCode ? ` ${postalCode}` : ""}`;
+}

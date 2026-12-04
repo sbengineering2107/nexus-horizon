@@ -1,4 +1,4 @@
-import { siteConfig } from "@/site.config";
+import { siteConfig, addressLine } from "@/site.config";
 import { getServices } from "@/lib/content/services";
 import { getTools } from "@/lib/content/tools";
 import { areaFaqs, getAreasByZone, ZONES } from "@/lib/content/areas";
@@ -26,7 +26,7 @@ export function llmsFull(): string {
     "",
     `> ${siteConfig.description}`,
     "",
-    `Pune real estate advisory. MahaRERA agent registration ${siteConfig.maharera}. Office: ${siteConfig.address.street}, ${siteConfig.address.city}. Phone and WhatsApp ${siteConfig.phone}. Consultations are always free. Site: ${siteConfig.url}`,
+    `Pune real estate advisory. MahaRERA agent registration ${siteConfig.maharera}. Office: ${addressLine()}. Phone and WhatsApp ${siteConfig.phone}. Consultations are always free. Site: ${siteConfig.url}`,
     "",
     "## About",
     "",

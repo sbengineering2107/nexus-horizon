@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Container } from "@nh/ui";
-import { siteConfig } from "@/site.config";
+import { siteConfig, addressLine } from "@/site.config";
 import { getServices } from "@/lib/content/services";
 import { getAreas } from "@/lib/content/areas";
 import { callHref, whatsappChatHref } from "@/lib/cta";
@@ -80,7 +80,7 @@ export default function ContactPage() {
             >
               <span className="block text-sm text-slate">Office</span>
               <address className="mt-0.5 not-italic text-lg font-semibold text-navy-deep">
-                {siteConfig.address.street}, {siteConfig.address.city}
+                {addressLine()}
               </address>
               <span className="mt-1 block text-sm text-navy">Open in Google Maps</span>
             </a>
