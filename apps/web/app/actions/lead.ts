@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { alertConfig, sendLeadAlert } from "@/lib/leads/alert";
+import { crmPingUrl, pingCrm } from "@/lib/leads/crm-ping";
 import { getLeadStore } from "@/lib/leads/store";
 import { processLead, type LeadResult } from "@/lib/leads/submit";
 import { ATTRIBUTION_COOKIE, parseAttribution } from "@/lib/leads/attribution";
@@ -31,6 +32,9 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
     onStored: (lead) => {
       const config = alertConfig(process.env);
       if (config) after(() => sendLeadAlert(lead, config).then(() => undefined));
+      // Let the CRM send phone notifications for it.
+      const crmUrl = crmPingUrl(process.env);
+      if (crmUrl) after(() => pingCrm(crmUrl).then(() => undefined));
     },
   });
   if (result.status === "ok") redirect(`/thank-you?form=${result.formType}`);
