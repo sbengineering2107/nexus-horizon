@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_CRM_PING_URL, crmPingUrl, pingCrm } from "@/lib/leads/crm-ping";
 
 describe("CRM ping", () => {
-  it("uses the CRM by default, an override, or nothing when off", () => {
-    expect(crmPingUrl({})).toBe(DEFAULT_CRM_PING_URL);
+  it("pings the CRM on Vercel, an override anywhere, and nothing locally or when off", () => {
+    expect(crmPingUrl({ VERCEL_ENV: "production" })).toBe(DEFAULT_CRM_PING_URL);
+    expect(crmPingUrl({ VERCEL_ENV: "preview" })).toBe(DEFAULT_CRM_PING_URL);
+    expect(crmPingUrl({})).toBeNull();
     expect(crmPingUrl({ CRM_PING_URL: " https://example.com/x " })).toBe("https://example.com/x");
-    expect(crmPingUrl({ CRM_PING_URL: "off" })).toBeNull();
+    expect(crmPingUrl({ CRM_PING_URL: "off", VERCEL_ENV: "production" })).toBeNull();
   });
 
   it("posts with no lead data and never throws", async () => {
