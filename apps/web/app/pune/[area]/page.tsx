@@ -43,7 +43,7 @@ const SERVICE_PHRASE: Record<string, (area: string) => string> = {
 export default async function AreaPage({ params }: Props) {
   const a = getArea((await params).area);
   if (!a) notFound();
-  const areaProjects = getProjectsInArea(a.slug);
+  const areaProjects = await getProjectsInArea(a.slug);
   const path = `/pune/${a.slug}`;
   const zone = ZONES.find((z) => z.id === a.zone)!;
   const nearby = a.nearby.map((s) => getArea(s)).filter((x): x is NonNullable<typeof x> => x !== null);

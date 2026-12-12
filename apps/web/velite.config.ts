@@ -79,121 +79,6 @@ const posts = defineCollection({
   }),
 });
 
-const yearMonth = () => s.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "use YYYY-MM");
-
-/**
- * Developers and their projects. Files with `sample: true` are fictional demo data: they are shown only
- * when SHOW_SAMPLE_PROJECTS=1 outside production (see lib/projects/data.ts), never on the live site.
- */
-const developers = defineCollection({
-  name: "Developer",
-  pattern: "developers/*.json",
-  schema: s.object({
-    slug: s.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-    name: s.string().min(2).max(80),
-    sample: s.boolean().default(false),
-    founded: s.number().int().min(1900).max(2100).optional(),
-    website: s.string().url().optional(),
-    about: s.string().min(40).max(600),
-    promoterNames: s.array(s.string().min(2)).default([]),
-    pune: s.object({ completed: s.number().int().min(0), ongoing: s.number().int().min(0) }).optional(),
-    /** Past Pune projects: promised vs actual completion, from MahaRERA. */
-    deliveries: s
-      .array(s.object({ project: s.string().min(2), promised: yearMonth(), delivered: yearMonth().optional() }))
-      .default([]),
-    ourView: s.string().min(40).max(800).optional(),
-    updated: s.isodate(),
-  }),
-});
-
-const projects = defineCollection({
-  name: "Project",
-  pattern: "projects/*.json",
-  schema: s.object({
-    slug: s.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-    name: s.string().min(2).max(80),
-    developer: s.string(),
-    area: s.string(),
-    address: s.string().min(5).max(200),
-    geo: s.object({ lat: s.number(), lng: s.number() }).optional(),
-    type: s.enum(["residential", "commercial"]).default("residential"),
-    status: s.enum(["new-launch", "under-construction", "ready"]),
-    /** Shown on the live site only when true (and not a sample). */
-    published: s.boolean().default(false),
-    sample: s.boolean().default(false),
-    /** A developer Nexus Horizon works with as a channel partner; disclosed on the page. */
-    partner: s.boolean().default(false),
-    summary: s.string().min(40).max(300),
-    rera: s.object({
-      numbers: s.array(s.string().min(5)).min(1),
-      registeredOn: s.isodate().optional(),
-      originalCompletion: yearMonth(),
-      currentCompletion: yearMonth(),
-      extensions: s.number().int().min(0).default(0),
-      unitsTotal: s.number().int().min(1).optional(),
-      unitsBooked: s.number().int().min(0).optional(),
-      complaints: s.number().int().min(0).optional(),
-      litigation: s.boolean().optional(),
-      progressPct: s.number().min(0).max(100).optional(),
-      progressAsOf: s.isodate().optional(),
-      checkedOn: s.isodate(),
-    }),
-    /** The developer's own target date, often earlier than the MahaRERA date. */
-    developerPossession: yearMonth().optional(),
-    prices: s.object({
-      asOf: s.isodate(),
-      source: s.string().min(3).max(120),
-      rows: s
-        .array(
-          s.object({
-            label: s.string().min(3).max(40),
-            bhk: s.number().min(1).max(6),
-            carpetSqft: s.number().int().min(200).max(10000),
-            price: s.number().int().min(5_00_000),
-            soldOut: s.boolean().default(false),
-          }),
-        )
-        .min(1),
-      parking: s.number().int().min(0).default(0),
-      otherCharges: s.number().int().min(0).default(0),
-      maintenanceDeposit: s.number().int().min(0).default(0),
-      maintenancePerMonth: s.number().int().min(0).optional(),
-    }),
-    building: s.object({
-      landAcres: s.number().positive(),
-      towers: s.number().int().min(1),
-      floors: s.string().min(1).max(30),
-      units: s.number().int().min(1),
-      flatsPerFloor: s.number().int().min(1).optional(),
-      liftsPerTower: s.number().int().min(1).optional(),
-      openSpacePct: s.number().min(0).max(100).optional(),
-    }),
-    commute: s
-      .object({
-        recordedOn: s.isodate(),
-        items: s.array(s.object({ to: s.string().min(2), minutes: s.number().int().min(1), mode: s.enum(["car", "metro"]) })).min(1),
-      })
-      .optional(),
-    nearby: s.object({ metro: s.string().optional(), schools: s.array(s.string()).default([]), hospitals: s.array(s.string()).default([]) }).default({ schools: [], hospitals: [] }),
-    amenities: s.array(s.object({ group: s.string().min(2), items: s.array(s.string().min(2)).min(1) })).default([]),
-    banks: s.array(s.string().min(2)).default([]),
-    take: s.object({
-      strengths: s.array(s.string().min(10).max(200)).min(1).max(4),
-      watch: s.array(s.string().min(10).max(200)).min(1).max(4),
-      bestFor: s.string().min(10).max(200),
-      notFor: s.string().min(10).max(200),
-      delayRisk: s.enum(["low", "medium", "high"]),
-      delayRiskNote: s.string().min(10).max(240),
-      by: s.string().min(3).max(80),
-      reviewedOn: s.isodate(),
-    }),
-    siteVisitOn: s.isodate().optional(),
-    images: s.array(s.object({ src: s.image(), alt: s.string().min(5).max(160) })).default([]),
-    brochure: s.string().url().optional(),
-    updated: s.isodate(),
-  }),
-});
-
 export default defineConfig({
   mdx: { remarkPlugins: [remarkGfm] },
   root: "content",
@@ -204,7 +89,7 @@ export default defineConfig({
     name: "[name]-[hash:6].[ext]",
     clean: true,
   },
-  collections: { services, areas, posts, developers, projects },
+  collections: { services, areas, posts },
   // Fail the build on any schema error instead of skipping the entry.
   strict: true,
 });

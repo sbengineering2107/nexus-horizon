@@ -63,9 +63,9 @@ function buildRows(list: ProjectView[]): CompareRow[] {
   ];
 }
 
-export default function ComparePage() {
-  if (!projectsEnabled()) notFound();
-  const list = getVisibleProjects();
+export default async function ComparePage() {
+  if (!(await projectsEnabled())) notFound();
+  const list = await getVisibleProjects();
   return (
     <Container className="py-10 sm:py-14">
       <Breadcrumbs

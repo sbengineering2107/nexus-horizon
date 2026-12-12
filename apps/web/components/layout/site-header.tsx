@@ -20,9 +20,9 @@ const SECONDARY = [
   { href: "/contact", label: "Contact us" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
   // "New Projects" appears once real projects are published (samples only in preview builds).
-  const NAV = projectsEnabled() ? [{ href: "/projects", label: "New Projects" }, ...BASE_NAV] : BASE_NAV;
+  const NAV = (await projectsEnabled()) ? [{ href: "/projects", label: "New Projects" }, ...BASE_NAV] : BASE_NAV;
   return (
     <header data-fx="header-shadow" className="fx-header-shadow sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <a

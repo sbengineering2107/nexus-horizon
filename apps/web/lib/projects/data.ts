@@ -1,4 +1,5 @@
-import { developers, projects } from "#site/content";
+import { cache } from "react";
+import { createCatalogStore } from "@nh/db/catalog";
 import { getArea } from "@/lib/content/areas";
 import { carpetRate, density, monthsSlipped, pctBooked } from "./calc";
 import type { DeveloperRecord, ProjectRecord, ProjectView } from "./types";
@@ -13,9 +14,10 @@ export function samplesAllowed(env: Env = process.env): boolean {
   return env.SHOW_SAMPLE_PROJECTS === "1" && env.VERCEL_ENV !== "production";
 }
 
-const devBySlug = new Map((developers as DeveloperRecord[]).map((d) => [d.slug, d]));
+type Catalog = { projects: ProjectView[]; developers: DeveloperRecord[] };
+const EMPTY: Catalog = { projects: [], developers: [] };
 
-function toView(p: ProjectRecord): ProjectView {
+function toView(p: ProjectRecord, devName: string): ProjectView {
   const area = getArea(p.area);
   // Ranges cover what a buyer can still book; sold-out types count only if everything is sold out.
   const available = p.prices.rows.filter((r) => !r.soldOut);
@@ -23,7 +25,7 @@ function toView(p: ProjectRecord): ProjectView {
   const rates = rows.map((r) => carpetRate(r.price, r.carpetSqft) ?? 0);
   return {
     ...p,
-    developerName: devBySlug.get(p.developer)?.name ?? "",
+    developerName: devName,
     areaName: area?.name ?? p.area,
     civicBody: area?.civicBody ?? "Mixed",
     priceMin: Math.min(...rows.map((r) => r.price)),
@@ -39,40 +41,74 @@ function toView(p: ProjectRecord): ProjectView {
   };
 }
 
-const views = (projects as ProjectRecord[]).map(toView).sort((a, b) => a.name.localeCompare(b.name));
-
-/** Every project file, published or not, for content checks. */
-export function allProjectsForChecks(): ProjectView[] {
-  return views;
+async function fetchCatalog(url: string): Promise<Catalog> {
+  const store = await createCatalogStore(url);
+  const [projects, developers] = await Promise.all([store.listProjects(), store.listDevelopers()]);
+  const names = new Map(developers.map((d) => [d.slug, d.name]));
+  return {
+    projects: projects.map((p) => toView(p, names.get(p.developer) ?? "")).sort((a, b) => a.name.localeCompare(b.name)),
+    developers,
+  };
 }
 
-export function getVisibleProjects(env: Env = process.env): ProjectView[] {
+/*
+ * During `next build` every page renders the header, which asks whether listings exist, so one
+ * read is shared by all pages a build worker renders. At run time each render reads afresh
+ * (pages are cached and refreshed hourly or on /api/revalidate, so this is a few reads an hour).
+ */
+const buildCache = new Map<string, Promise<Catalog>>();
+const perRender = cache((url: string) => fetchCatalog(url));
+
+/**
+ * The whole catalogue from the database. No DATABASE_URL (e.g. a preview without a database)
+ * means no listings. A database error is thrown, not hidden: a failed refresh keeps serving the
+ * last good page instead of replacing it with an empty one.
+ */
+function loadCatalog(env: Env): Promise<Catalog> {
+  const url = env.DATABASE_URL;
+  if (!url) return Promise.resolve(EMPTY);
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    let hit = buildCache.get(url);
+    if (!hit) buildCache.set(url, (hit = fetchCatalog(url)));
+    return hit;
+  }
+  return perRender(url);
+}
+
+/** Every project in the database, published or not, for content checks. */
+export async function allProjectsForChecks(env: Env = process.env): Promise<ProjectView[]> {
+  return (await loadCatalog(env)).projects;
+}
+
+export async function getVisibleProjects(env: Env = process.env): Promise<ProjectView[]> {
   const samples = samplesAllowed(env);
-  return views.filter((p) => p.published && (!p.sample || samples));
+  return (await loadCatalog(env)).projects.filter((p) => p.published && (!p.sample || samples));
 }
 
 /** The listings section exists (nav, sitemap, pages) only once there is something to show. */
-export function projectsEnabled(env: Env = process.env): boolean {
-  return getVisibleProjects(env).length > 0;
+export async function projectsEnabled(env: Env = process.env): Promise<boolean> {
+  return (await getVisibleProjects(env)).length > 0;
 }
 
-export function getProject(slug: string, env: Env = process.env): ProjectView | undefined {
-  return getVisibleProjects(env).find((p) => p.slug === slug);
+export async function getProject(slug: string, env: Env = process.env): Promise<ProjectView | undefined> {
+  return (await getVisibleProjects(env)).find((p) => p.slug === slug);
 }
 
-export function getProjectsInArea(area: string, env: Env = process.env): ProjectView[] {
-  return getVisibleProjects(env).filter((p) => p.area === area);
+export async function getProjectsInArea(area: string, env: Env = process.env): Promise<ProjectView[]> {
+  return (await getVisibleProjects(env)).filter((p) => p.area === area);
 }
 
-export function getDevelopers(env: Env = process.env): DeveloperRecord[] {
-  const withProjects = new Set(getVisibleProjects(env).map((p) => p.developer));
-  return (developers as DeveloperRecord[]).filter((d) => withProjects.has(d.slug));
+export async function getDevelopers(env: Env = process.env): Promise<DeveloperRecord[]> {
+  const withProjects = new Set((await getVisibleProjects(env)).map((p) => p.developer));
+  return (await loadCatalog(env)).developers.filter((d) => withProjects.has(d.slug));
 }
 
-export function getDeveloper(slug: string, env: Env = process.env): DeveloperRecord | undefined {
-  return getDevelopers(env).find((d) => d.slug === slug);
+export async function getDeveloper(slug: string, env: Env = process.env): Promise<DeveloperRecord | undefined> {
+  return (await getDevelopers(env)).find((d) => d.slug === slug);
 }
 
-export function getDeveloperProjects(slug: string, env: Env = process.env): ProjectView[] {
-  return getVisibleProjects(env).filter((p) => p.developer === slug);
+export async function getDeveloperProjects(slug: string, env: Env = process.env): Promise<ProjectView[]> {
+  return (await getVisibleProjects(env)).filter((p) => p.developer === slug);
 }
+
+export type { ProjectView };

@@ -5,9 +5,14 @@ import { getAreas } from "@/lib/content/areas";
 import { CATEGORIES, getPosts, getPostsByCategory } from "@/lib/content/blog";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { PAGE_UPDATED } from "@/lib/seo/page-dates";
-import { getDevelopers, getVisibleProjects, projectsEnabled } from "@/lib/projects/data";
+import { getDevelopers, getVisibleProjects } from "@/lib/projects/data";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+/** Rebuilt hourly so newly published projects are listed without a redeploy. */
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const listed = await getVisibleProjects();
+  const listedDevelopers = await getDevelopers();
   const services = getServices();
   const latest = services.map((s) => s.updated).sort().at(-1);
   const home = [latest, PAGE_UPDATED["/"]].filter(Boolean).sort().at(-1);
@@ -41,21 +46,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     // Listings appear only once real projects are published (samples never reach production).
-    ...(projectsEnabled()
+    ...(listed.length > 0
       ? [
           {
             url: absoluteUrl("/projects"),
-            lastModified: getVisibleProjects().map((p) => p.updated).sort().at(-1),
+            lastModified: listed.map((p) => p.updated).sort().at(-1),
             changeFrequency: "weekly" as const,
             priority: 0.9,
           },
-          ...getVisibleProjects().map((p) => ({
+          ...listed.map((p) => ({
             url: absoluteUrl(`/projects/${p.slug}`),
             lastModified: p.updated,
             changeFrequency: "weekly" as const,
             priority: 0.8,
           })),
-          ...getDevelopers().map((d) => ({
+          ...listedDevelopers.map((d) => ({
             url: absoluteUrl(`/developers/${d.slug}`),
             lastModified: d.updated,
             changeFrequency: "monthly" as const,

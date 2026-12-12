@@ -33,11 +33,9 @@ export function ProjectCard({ p, headingLevel = 2, compare }: { p: CardProject; 
       {img && (
         <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block">
           <Image
-            src={img.src.src}
-            width={img.src.width}
-            height={img.src.height}
-            placeholder={img.src.blurDataURL ? "blur" : "empty"}
-            blurDataURL={img.src.blurDataURL}
+            src={img.url}
+            width={img.width}
+            height={img.height}
             alt=""
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
             quality={60}

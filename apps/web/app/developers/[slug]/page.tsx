@@ -11,14 +11,15 @@ import { ProjectCard } from "@/components/projects/project-card";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+/** Developers added after a deploy get their page on first visit; unknown slugs are 404s. */
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getDevelopers().map((d) => ({ slug: d.slug }));
+export async function generateStaticParams() {
+  return (await getDevelopers()).map((d) => ({ slug: d.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const d = getDeveloper((await params).slug);
+  const d = await getDeveloper((await params).slug);
   if (!d) return {};
   return buildMetadata({
     title: `${d.name}: Pune Projects and Delivery Record`,
@@ -34,9 +35,9 @@ function lateness(promised: string, delivered?: string): string {
 }
 
 export default async function DeveloperPage({ params }: Props) {
-  const d = getDeveloper((await params).slug);
+  const d = await getDeveloper((await params).slug);
   if (!d) notFound();
-  const projects = getDeveloperProjects(d.slug);
+  const projects = await getDeveloperProjects(d.slug);
   const delivered = d.deliveries.filter((x) => x.delivered);
   const onTime = delivered.filter((x) => monthsSlipped(x.promised, x.delivered!) <= 3).length;
 

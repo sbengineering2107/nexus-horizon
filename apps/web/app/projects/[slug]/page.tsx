@@ -28,14 +28,15 @@ import { TrueCost } from "@/components/projects/true-cost";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+/** Projects added after a deploy get their page on first visit; unknown slugs are 404s. */
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getVisibleProjects().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getVisibleProjects()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getProject((await params).slug);
+  const p = await getProject((await params).slug);
   if (!p) return {};
   return buildMetadata({
     title: `${p.name}, ${p.areaName}: Prices, MahaRERA Record and Our Take`,
@@ -75,12 +76,12 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 const RISK_LABEL = { low: "Low", medium: "Medium", high: "High" } as const;
 
 export default async function ProjectPage({ params }: Props) {
-  const p = getProject((await params).slug);
+  const p = await getProject((await params).slug);
   if (!p) notFound();
-  const dev = getDeveloper(p.developer);
+  const [dev, inArea, all] = await Promise.all([getDeveloper(p.developer), getProjectsInArea(p.area), getVisibleProjects()]);
   const path = `/projects/${p.slug}`;
-  const similar = getProjectsInArea(p.area).filter((o) => o.slug !== p.slug).slice(0, 3);
-  const others = similar.length ? similar : getVisibleProjects().filter((o) => o.slug !== p.slug).slice(0, 3);
+  const similar = inArea.filter((o) => o.slug !== p.slug).slice(0, 3);
+  const others = similar.length ? similar : all.filter((o) => o.slug !== p.slug).slice(0, 3);
   const r = p.rera;
 
   return (
@@ -130,11 +131,9 @@ export default async function ProjectPage({ params }: Props) {
           {p.images.slice(0, 3).map((img, n) => (
             <Image
               key={n}
-              src={img.src.src}
-              width={img.src.width}
-              height={img.src.height}
-              placeholder={img.src.blurDataURL ? "blur" : "empty"}
-              blurDataURL={img.src.blurDataURL}
+              src={img.url}
+              width={img.width}
+              height={img.height}
               alt={img.alt}
               priority={n === 0}
               sizes={p.images.length === 1 ? "(min-width: 1280px) 1200px, 100vw" : "(min-width: 640px) 33vw, 100vw"}

@@ -16,8 +16,8 @@ export const metadata: Metadata = buildMetadata({
 });
 
 /** Only what the listing needs, so the page doesn't ship every project's full write-up. */
-function forBrowser(): BrowserProject[] {
-  return getVisibleProjects().map((p) => ({
+async function forBrowser(): Promise<BrowserProject[]> {
+  return (await getVisibleProjects()).map((p) => ({
     slug: p.slug,
     name: p.name,
     developer: p.developer,
@@ -41,9 +41,9 @@ function forBrowser(): BrowserProject[] {
   }));
 }
 
-export default function ProjectsPage() {
-  if (!projectsEnabled()) notFound();
-  const projects = forBrowser();
+export default async function ProjectsPage() {
+  if (!(await projectsEnabled())) notFound();
+  const [projects, developers] = await Promise.all([forBrowser(), getDevelopers()]);
   return (
     <Container className="py-12 sm:py-16">
       <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "New projects", path: "/projects" }]} />
@@ -60,7 +60,7 @@ export default function ProjectsPage() {
           <ProjectsBrowser
             projects={projects}
             areas={getAreas().map((a) => ({ value: a.slug, label: a.name }))}
-            developers={getDevelopers().map((d) => ({ value: d.slug, label: d.name }))}
+            developers={developers.map((d) => ({ value: d.slug, label: d.name }))}
           />
         </Suspense>
       </div>
