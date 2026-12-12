@@ -26,8 +26,9 @@
   },
   "devDependencies": {
     "@nh/config": "workspace:*",
+    "@types/node": "^22.20.5",
     "drizzle-kit": "0.31.11",
-    "typescript": "^5.9.3",
-    "tsx": "4.23.15"
+    "tsx": "4.23.15",
+    "typescript": "^5.9.3"
   }
 }
