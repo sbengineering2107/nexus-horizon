@@ -1,0 +1,64 @@
+{
+  "slug": "cedarleaf-residences",
+  "name": "Cedarleaf Residences",
+  "developer": "sample-realty",
+  "area": "wakad",
+  "address": "Sample address, near the Wakad–Hinjewadi road, Wakad, Pune",
+  "status": "under-construction",
+  "published": true,
+  "sample": true,
+  "summary": "Sample project. A large gated community of 2 and 3 BHK homes on the Wakad–Hinjewadi side, with a possession date that has moved twice.",
+  "rera": {
+    "numbers": ["P52100XXXXXX (sample)", "P52100YYYYYY (sample)"],
+    "registeredOn": "2022-08-01",
+    "originalCompletion": "2026-12",
+    "currentCompletion": "2027-08",
+    "extensions": 2,
+    "unitsTotal": 640,
+    "unitsBooked": 512,
+    "complaints": 3,
+    "litigation": false,
+    "progressPct": 71,
+    "progressAsOf": "2026-09-30",
+    "checkedOn": "2026-12-10"
+  },
+  "developerPossession": "2027-03",
+  "prices": {
+    "asOf": "2026-11-20",
+    "source": "Developer price sheet",
+    "rows": [
+      { "label": "2 BHK", "bhk": 2, "carpetSqft": 690, "price": 7400000 },
+      { "label": "3 BHK", "bhk": 3, "carpetSqft": 960, "price": 10200000 }
+    ],
+    "parking": 300000,
+    "maintenanceDeposit": 90000,
+    "maintenancePerMonth": 3800
+  },
+  "building": { "landAcres": 4.1, "towers": 5, "floors": "2P + 24", "units": 640, "flatsPerFloor": 6, "liftsPerTower": 3, "openSpacePct": 55 },
+  "commute": {
+    "recordedOn": "2026-12-09",
+    "items": [
+      { "to": "Hinjewadi Phase 1", "minutes": 18, "mode": "car" },
+      { "to": "Hinjewadi Phase 3", "minutes": 31, "mode": "car" },
+      { "to": "Baner", "minutes": 26, "mode": "car" }
+    ]
+  },
+  "amenities": [
+    { "group": "Fitness", "items": ["Gym", "Swimming pool", "Cricket practice net"] },
+    { "group": "Family", "items": ["Clubhouse", "Children's play area"] }
+  ],
+  "take": {
+    "strengths": ["Lowest carpet rate of the three sample projects", "Close to Hinjewadi Phase 1", "71% built at the last quarterly report"],
+    "watch": ["Possession moved 8 months, with 2 extensions", "3 complaints on MahaRERA against this project", "Higher density at 156 flats an acre"],
+    "bestFor": "Buyers working in Hinjewadi who value price over space and can wait until late 2027.",
+    "notFor": "Anyone whose rent or loan plans depend on moving in by early 2027.",
+    "delayRisk": "medium",
+    "delayRiskNote": "Two extensions already, but construction is well advanced; plan for the August 2027 date, not the developer's March 2027.",
+    "by": "Nexus Horizon team",
+    "reviewedOn": "2026-12-10"
+  },
+  "images": [
+    { "src": "./images/sample-tower.jpg", "alt": "Sample image: residential tower under construction" }
+  ],
+  "updated": "2026-12-12"
+}

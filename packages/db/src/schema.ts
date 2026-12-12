@@ -21,6 +21,10 @@ export const leads = pgTable("leads", {
   budgetRange: text("budget_range"),
   timeline: text("timeline"),
   message: text("message"),
+  /** Project slug, for enquiries from a project page. */
+  project: text("project"),
+  /** Preferred site-visit date (YYYY-MM-DD), as the visitor gave it. */
+  visitDate: text("visit_date"),
   formType: formTypeEnum("form_type").notNull(),
   sourcePage: text("source_page").notNull(),
   utmSource: text("utm_source"),

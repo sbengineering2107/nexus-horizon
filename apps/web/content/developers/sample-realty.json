@@ -1,0 +1,15 @@
+{
+  "slug": "sample-realty",
+  "name": "Sample Realty LLP",
+  "sample": true,
+  "founded": 2012,
+  "about": "Sample developer used to preview the listings section. Builds larger gated communities along the Hinjewadi and Wakad corridor.",
+  "promoterNames": ["Sample Realty LLP"],
+  "pune": { "completed": 4, "ongoing": 2 },
+  "deliveries": [
+    { "project": "Example Orchard", "promised": "2020-12", "delivered": "2022-06" },
+    { "project": "Example Vista", "promised": "2023-06", "delivered": "2024-04" }
+  ],
+  "ourView": "Sample text. Good amenities and pricing, but its last two Pune projects were handed over 10 and 18 months after the original MahaRERA dates.",
+  "updated": "2026-12-12"
+}

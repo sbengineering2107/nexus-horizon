@@ -1,0 +1,89 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { allInCost, type ProjectStatus } from "@/lib/projects/calc";
+import type { CivicBody } from "@/lib/content/areas";
+import type { PriceRow } from "@/lib/projects/types";
+import type { Buyer } from "@/lib/calculators/stamp-duty";
+import { formatInr } from "@/lib/format";
+
+type Props = {
+  rows: PriceRow[];
+  parking: number;
+  otherCharges: number;
+  maintenanceDeposit: number;
+  status: ProjectStatus;
+  civicBody: CivicBody;
+};
+
+const selectClass =
+  "mt-1.5 w-full rounded-md border border-mist-strong bg-white px-3 py-2 text-[0.95rem] text-basalt focus:border-navy focus:outline-none";
+
+/** Everything a buyer pays to get the keys, itemised, for the flat type they pick. */
+export function TrueCost({ rows, parking, otherCharges, maintenanceDeposit, status, civicBody }: Props) {
+  const available = rows.filter((r) => !r.soldOut);
+  const choices = available.length ? available : rows;
+  const [i, setI] = useState(0);
+  const [buyer, setBuyer] = useState<Buyer>("man-or-joint");
+  const row = choices[i]!;
+  const cost = allInCost({ price: row.price, carpetSqft: row.carpetSqft, parking, otherCharges, maintenanceDeposit, status, civicBody, buyer });
+
+  return (
+    <div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="tc-row" className="text-sm font-semibold text-basalt">
+            Flat type
+          </label>
+          <select id="tc-row" value={i} onChange={(e) => setI(Number(e.target.value))} className={selectClass}>
+            {choices.map((r, n) => (
+              <option key={r.label} value={n}>
+                {r.label}, {r.carpetSqft} sq ft
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="tc-buyer" className="text-sm font-semibold text-basalt">
+            Buying as
+          </label>
+          <select id="tc-buyer" value={buyer} onChange={(e) => setBuyer(e.target.value as Buyer)} className={selectClass}>
+            <option value="man-or-joint">A man, or jointly</option>
+            <option value="woman-sole">A woman, in her sole name</option>
+          </select>
+        </div>
+      </div>
+      <table className="mt-6 w-full text-[0.95rem]">
+        <tbody>
+          {cost.items.map((it) => (
+            <tr key={it.key} className="border-b border-line">
+              <th scope="row" className="py-2.5 pr-4 text-left font-normal text-basalt">
+                {it.label}
+                {it.note && <span className="block text-sm text-slate">{it.note}</span>}
+              </th>
+              <td className="py-2.5 text-right tabular-nums text-basalt">{formatInr(it.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" className="pt-3 text-left text-lg font-semibold text-navy-deep">
+              Total
+            </th>
+            <td className="pt-3 text-right text-lg font-semibold tabular-nums text-navy-deep">{formatInr(cost.total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <p className="mt-4 text-sm text-slate">
+        Stamp duty and registration use our{" "}
+        <Link href="/calculators/stamp-duty-calculator" className="font-semibold text-navy underline-offset-4 hover:underline">
+          stamp duty calculator
+        </Link>
+        &apos;s rates, on the agreement value. If the ready reckoner value is higher, duty is charged on that instead.
+        {status !== "ready" && " GST no longer applies once a project has its completion certificate."} Monthly maintenance and the
+        home loan are not included.
+      </p>
+    </div>
+  );
+}

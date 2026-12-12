@@ -11,6 +11,8 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { FaqList } from "@/components/shared/faq-list";
 import { postsRelatedTo } from "@/lib/content/blog";
 import { RelatedGuides } from "@/components/blog/related-guides";
+import { getProjectsInArea } from "@/lib/projects/data";
+import { ProjectCard } from "@/components/projects/project-card";
 
 type Props = { params: Promise<{ area: string }> };
 
@@ -41,6 +43,7 @@ const SERVICE_PHRASE: Record<string, (area: string) => string> = {
 export default async function AreaPage({ params }: Props) {
   const a = getArea((await params).area);
   if (!a) notFound();
+  const areaProjects = getProjectsInArea(a.slug);
   const path = `/pune/${a.slug}`;
   const zone = ZONES.find((z) => z.id === a.zone)!;
   const nearby = a.nearby.map((s) => getArea(s)).filter((x): x is NonNullable<typeof x> => x !== null);
@@ -139,6 +142,24 @@ export default async function AreaPage({ params }: Props) {
                 ))}
               </ul>
             </section>
+
+            {areaProjects.length > 0 && (
+              <section aria-labelledby="area-projects" className="mt-12">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <h2 id="area-projects" className="text-2xl sm:text-3xl">
+                    New projects in {a.name}
+                  </h2>
+                  <Link href={`/projects?area=${a.slug}`} className="font-semibold text-navy underline-offset-4 hover:underline">
+                    See all projects in {a.name}
+                  </Link>
+                </div>
+                <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                  {areaProjects.slice(0, 4).map((p) => (
+                    <ProjectCard key={p.slug} p={p} headingLevel={3} />
+                  ))}
+                </div>
+              </section>
+            )}
 
             <div className="mt-14">
               <FaqList faqs={areaFaqs(a)} heading={`${a.name}: frequently asked questions`} />

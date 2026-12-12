@@ -6,7 +6,7 @@
  * (VERCEL_ENV=production) any localhost URL fails the build.
  * Usage: node scripts/check-seo.mjs [appDir]
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.argv[2] ?? ".next/server/app";
@@ -28,7 +28,10 @@ const files = walk(root).filter((f) => !SKIP.has(relative(root, f)));
 for (const file of files) {
   const html = readFileSync(file, "utf8");
   const page = relative(root, file);
-  const isNotFound = page === "_not-found.html";
+  // Pages built as "not found" (e.g. /projects before any real project is published) carry status 404 in their .meta file.
+  const meta = file.replace(/\.html$/, ".meta");
+  const builtAs404 = existsSync(meta) && JSON.parse(readFileSync(meta, "utf8")).status === 404;
+  const isNotFound = page === "_not-found.html" || builtAs404;
   const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
   const fail = (msg) => problems.push(`${page}: ${msg}`);
 
@@ -44,7 +47,7 @@ for (const file of files) {
   }
   if (isProductionBuild && LOCALHOST.test(html)) fail("production build contains localhost URLs; set NEXT_PUBLIC_SITE_URL");
   const h1s = count(html, /<h1[\s>]/g);
-  if (h1s !== 1) fail(`expected exactly one <h1>, found ${h1s}`);
+  if (h1s !== 1 && !builtAs404) fail(`expected exactly one <h1>, found ${h1s}`);
 
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {

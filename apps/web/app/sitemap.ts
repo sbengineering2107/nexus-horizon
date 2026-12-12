@@ -5,6 +5,7 @@ import { getAreas } from "@/lib/content/areas";
 import { CATEGORIES, getPosts, getPostsByCategory } from "@/lib/content/blog";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { PAGE_UPDATED } from "@/lib/seo/page-dates";
+import { getDevelopers, getVisibleProjects, projectsEnabled } from "@/lib/projects/data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const services = getServices();
@@ -39,6 +40,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
+    // Listings appear only once real projects are published (samples never reach production).
+    ...(projectsEnabled()
+      ? [
+          {
+            url: absoluteUrl("/projects"),
+            lastModified: getVisibleProjects().map((p) => p.updated).sort().at(-1),
+            changeFrequency: "weekly" as const,
+            priority: 0.9,
+          },
+          ...getVisibleProjects().map((p) => ({
+            url: absoluteUrl(`/projects/${p.slug}`),
+            lastModified: p.updated,
+            changeFrequency: "weekly" as const,
+            priority: 0.8,
+          })),
+          ...getDevelopers().map((d) => ({
+            url: absoluteUrl(`/developers/${d.slug}`),
+            lastModified: d.updated,
+            changeFrequency: "monthly" as const,
+            priority: 0.6,
+          })),
+        ]
+      : []),
     { url: absoluteUrl("/blog"), lastModified: getPosts()[0]?.updated ?? latest, changeFrequency: "weekly", priority: 0.8 },
     ...CATEGORIES.filter((c) => getPostsByCategory(c.id).length > 0).map((c) => ({
       url: absoluteUrl(`/blog/category/${c.id}`),

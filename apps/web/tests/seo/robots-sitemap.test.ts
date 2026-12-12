@@ -50,6 +50,11 @@ describe("sitemap", () => {
     expect(lastmod("/about")).toBe("2026-11-03");
   });
 
+  test("projects section stays out of the sitemap while only sample projects exist", () => {
+    const urls = sitemap().map((e) => e.url);
+    expect(urls.filter((u) => u.includes("/projects") || u.includes("/developers"))).toEqual([]);
+  });
+
   test("home page date is no older than its latest change", () => {
     expect(String(lastmod("/")) >= "2026-11-22").toBe(true);
   });

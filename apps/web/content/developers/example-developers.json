@@ -1,0 +1,17 @@
+{
+  "slug": "example-developers",
+  "name": "Example Developers",
+  "sample": true,
+  "founded": 2004,
+  "website": "https://example.com",
+  "about": "Sample developer used to preview the listings section. A mid-sized Pune developer building 2 and 3 BHK homes in West Pune, mostly in Baner, Bavdhan and Pashan.",
+  "promoterNames": ["Example Developers LLP"],
+  "pune": { "completed": 9, "ongoing": 3 },
+  "deliveries": [
+    { "project": "Example Park", "promised": "2019-06", "delivered": "2019-09" },
+    { "project": "Example Square", "promised": "2021-12", "delivered": "2022-02" },
+    { "project": "Example Greens", "promised": "2024-03", "delivered": "2024-03" }
+  ],
+  "ourView": "Sample text. Solid construction and specs in line with the brochure on the three projects we have visited. Handover paperwork has been slow, so we recommend checking the society formation timeline before booking.",
+  "updated": "2026-12-12"
+}

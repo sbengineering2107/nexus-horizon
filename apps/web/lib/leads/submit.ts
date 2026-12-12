@@ -1,3 +1,4 @@
+import { FORM_TYPES } from "@nh/db/constants";
 import type { LeadStore } from "@nh/db";
 import { leadSchema } from "./schema";
 import { CONSENT_VERSION, type FormType } from "./submit-text";
@@ -24,7 +25,7 @@ type Deps = {
  * Database problems return "failed" so the form can offer WhatsApp and call instead.
  */
 export async function processLead(fields: Record<string, unknown>, { store, now, attribution, onStored }: Deps): Promise<LeadResult> {
-  const formType = (["quick", "consultation", "calculator"] as const).find((t) => t === fields.formType) ?? "quick";
+  const formType = FORM_TYPES.find((t) => t === fields.formType) ?? "quick";
   if (typeof fields.nh_hp_extra === "string" && fields.nh_hp_extra.trim() !== "") return { status: "ok", formType };
 
   const parsed = leadSchema.safeParse(fields);
@@ -51,6 +52,8 @@ export async function processLead(fields: Record<string, unknown>, { store, now,
       budgetRange: d.budgetRange,
       timeline: d.timeline,
       message: d.message,
+      project: d.project,
+      visitDate: d.visitDate,
       formType: d.formType,
       sourcePage: d.sourcePage,
       utmSource: attribution.utm_source,

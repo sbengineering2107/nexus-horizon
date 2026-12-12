@@ -34,6 +34,22 @@ describe("processLead", () => {
     );
   });
 
+  test("a site-visit enquiry stores its project and preferred date", async () => {
+    let saved: Record<string, unknown> | undefined;
+    const r = await processLead(
+      { ...form, formType: "site-visit", project: "riverstone-heights", visitDate: "2026-12-20", sourcePage: "/projects/riverstone-heights" },
+      { store: { insertLead: async (v) => void (saved = v as Record<string, unknown>) }, now, attribution: {} },
+    );
+    expect(r).toEqual({ status: "ok", formType: "site-visit" });
+    expect(saved).toMatchObject({ formType: "site-visit", project: "riverstone-heights", visitDate: "2026-12-20" });
+  });
+
+  test("rejects a malformed project or visit date", async () => {
+    const store = { insertLead: async () => {} };
+    const bad = await processLead({ ...form, formType: "site-visit", project: "Bad Slug!", visitDate: "20-12-2026" }, { store, now, attribution: {} });
+    expect(bad.status).toBe("invalid");
+  });
+
   test("hands the stored lead to onStored (for the email alert)", async () => {
     const onStored = vi.fn();
     await processLead(form, { store: { insertLead: async () => {} }, now, attribution: { utm_source: "google" }, onStored });

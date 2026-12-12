@@ -1,0 +1,52 @@
+import { formatInrShort } from "@/lib/format";
+import type { ProjectView } from "./types";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2027-08" → "Aug 2027". */
+export function monthLabel(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  return `${MONTHS[m! - 1]} ${y}`;
+}
+
+/** "2026-11-20" (or a full ISO timestamp, as the content system stores dates) → "20 Nov 2026". */
+export function dayLabel(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${d} ${MONTHS[m! - 1]} ${y}`;
+}
+
+export function priceRange(p: Pick<ProjectView, "priceMin" | "priceMax">): string {
+  return p.priceMin === p.priceMax ? formatInrShort(p.priceMin) : `${formatInrShort(p.priceMin)} – ${formatInrShort(p.priceMax)}`;
+}
+
+export const inrNumber = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+export function rateRange(p: Pick<ProjectView, "rateMin" | "rateMax">): string {
+  return p.rateMin === p.rateMax ? inrNumber(p.rateMin) : `${inrNumber(p.rateMin)} – ${inrNumber(p.rateMax)}`;
+}
+
+/** Neutral wording: the facts, without alarm. */
+export function slipLabel(p: Pick<ProjectView, "slip">): string {
+  if (p.slip === 0) return "On its MahaRERA date";
+  return `MahaRERA date moved ${p.slip} month${p.slip === 1 ? "" : "s"}`;
+}
+
+/** Value under a "Possession" label: "Aug 2027" or "Ready to move". */
+export function possessionValue(p: Pick<ProjectView, "status" | "rera">): string {
+  return p.status === "ready" ? "Ready to move" : monthLabel(p.rera.currentCompletion);
+}
+
+export function possessionLabel(p: Pick<ProjectView, "status" | "rera">): string {
+  return p.status === "ready" ? "Ready to move" : `Possession ${monthLabel(p.rera.currentCompletion)}`;
+}
+
+export const STATUS_LABEL: Record<ProjectView["status"], string> = {
+  "new-launch": "New launch",
+  "under-construction": "Under construction",
+  ready: "Ready to move",
+};
+
+export const bhkLabel = (bhks: number[]) => `${bhks.join(", ")} BHK`;
+
+/** MahaRERA's public site, where buyers can check a project by its registration number. */
+export const MAHARERA_URL = "https://maharera.maharashtra.gov.in";

@@ -19,6 +19,8 @@ export type AlertLead = {
   budgetRange?: string;
   timeline?: string;
   message?: string;
+  project?: string;
+  visitDate?: string;
   formType: string;
   sourcePage: string;
   utmSource?: string;
@@ -60,6 +62,12 @@ function indiaTime(d: Date): string {
   return `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}, ${h % 12 || 12}:${m} ${h < 12 ? "am" : "pm"}`;
 }
 
+/** "2026-12-20" → "20 Dec 2026". */
+const shortDate = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m! - 1]} ${y}`;
+};
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function buildLeadAlert(lead: AlertLead, receivedAt: Date) {
@@ -78,6 +86,8 @@ export function buildLeadAlert(lead: AlertLead, receivedAt: Date) {
     ["Budget", label(BUDGETS, lead.budgetRange)],
     ["Timeline", label(TIMELINES, lead.timeline)],
     ["Message", lead.message],
+    ["Project", lead.project],
+    ["Preferred visit", lead.visitDate ? shortDate(lead.visitDate) : undefined],
     ["Form", `${lead.formType} form on ${lead.sourcePage}`],
     ["Campaign", [source, lead.utmCampaign].filter(Boolean).join(", ") || undefined],
     ["Came from", lead.referrer],
@@ -86,7 +96,8 @@ export function buildLeadAlert(lead: AlertLead, receivedAt: Date) {
   ];
   const filled = rows.filter((r): r is [string, string] => Boolean(r[1]));
 
-  const subject = `New lead: ${lead.name}${service ? ` – ${service}` : ""} (${lead.formType} form)`;
+  const what = lead.project ? `site visit to ${lead.project}` : service;
+  const subject = `New lead: ${lead.name}${what ? ` – ${what}` : ""} (${lead.formType} form)`;
   const text = [
     subject,
     "",
