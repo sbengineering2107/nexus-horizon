@@ -17,7 +17,8 @@
   },
   "devDependencies": {
     "@nh/config": "workspace:*",
-    "@types/react": "^19"
+    "@types/react": "^19",
+    "typescript": "^5.9.3"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
