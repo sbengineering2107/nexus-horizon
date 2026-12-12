@@ -8,12 +8,15 @@
     "./schema": "./src/schema.ts",
     "./constants": "./src/constants.ts",
     "./catalog": "./src/catalog.ts",
-    "./migrate": "./src/migrate.ts"
+    "./migrate": "./src/migrate.ts",
+    "./import": "./src/import.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "generate": "drizzle-kit generate",
-    "migrate": "node scripts/migrate.mjs"
+    "migrate": "node scripts/migrate.mjs",
+    "import-catalog": "tsx scripts/import-catalog.ts",
+    "seed-samples": "tsx scripts/seed-samples.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.10",
@@ -24,6 +27,7 @@
   "devDependencies": {
     "@nh/config": "workspace:*",
     "drizzle-kit": "0.31.11",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "tsx": "4.23.15"
   }
 }
