@@ -7,7 +7,7 @@
     "build": "node ../../packages/db/scripts/migrate.mjs && next build && node scripts/check-seo.mjs",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "node scripts/content.mjs && tsc --noEmit",
+    "typecheck": "node scripts/content.mjs && next typegen && tsc --noEmit",
     "test": "node scripts/content.mjs && vitest run",
     "e2e": "playwright test",
     "content": "node scripts/content.mjs"
