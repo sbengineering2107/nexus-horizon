@@ -1,4 +1,18 @@
-import { boolean, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  boolean,
+  date,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { FORM_TYPES, LEAD_STATUSES, SERVICE_SLUGS } from "./constants";
 
@@ -44,3 +58,160 @@ export const leads = pgTable("leads", {
 
 export type Lead = typeof leads.$inferSelect;
 export type NewLead = typeof leads.$inferInsert;
+
+/* ───────────────────────── Project listings ─────────────────────────
+ * Developers and their projects, loaded from developer material by the import command
+ * (scripts/import-catalog.ts). Prices and MahaRERA checks keep their history: a change adds
+ * a row, and the site shows the latest one.
+ */
+
+export const projectStatusEnum = pgEnum("project_status", ["new-launch", "under-construction", "ready"]);
+export const delayRiskEnum = pgEnum("delay_risk", ["low", "medium", "high"]);
+
+export type ProjectTake = {
+  strengths: string[];
+  watch: string[];
+  bestFor: string;
+  notFor: string;
+  delayRisk: "low" | "medium" | "high";
+  delayRiskNote: string;
+  by: string;
+  reviewedOn: string;
+};
+export type ProjectBuilding = {
+  landAcres: number;
+  towers: number;
+  floors: string;
+  units: number;
+  flatsPerFloor?: number;
+  liftsPerTower?: number;
+  openSpacePct?: number;
+};
+export type ProjectCommute = { recordedOn: string; items: { to: string; minutes: number; mode: "car" | "metro" }[] };
+export type ProjectNearby = { metro?: string; schools: string[]; hospitals: string[] };
+export type ProjectImageRef = { url: string; alt: string; width: number; height: number };
+
+export const developers = pgTable("developers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  sample: boolean("sample").notNull().default(false),
+  founded: integer("founded"),
+  website: text("website"),
+  about: text("about").notNull(),
+  promoterNames: jsonb("promoter_names").$type<string[]>().notNull().default([]),
+  puneCompleted: integer("pune_completed"),
+  puneOngoing: integer("pune_ongoing"),
+  ourView: text("our_view"),
+  /** When the facts were last revised (shown on the page and in the sitemap). */
+  updatedOn: date("updated_on").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Past projects of a developer: completion promised to MahaRERA vs actual. */
+export const developerDeliveries = pgTable(
+  "developer_deliveries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    developerId: uuid("developer_id")
+      .notNull()
+      .references(() => developers.id, { onDelete: "cascade" }),
+    project: text("project").notNull(),
+    promised: text("promised").notNull(), // YYYY-MM
+    delivered: text("delivered"), // YYYY-MM, null while not delivered
+  },
+  (t) => [uniqueIndex("developer_deliveries_dev_project").on(t.developerId, t.project)],
+);
+
+export const projects = pgTable(
+  "projects",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    developerId: uuid("developer_id")
+      .notNull()
+      .references(() => developers.id),
+    area: text("area").notNull(), // area guide slug, e.g. "baner"
+    address: text("address").notNull(),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    type: text("type").notNull().default("residential"),
+    status: projectStatusEnum("status").notNull(),
+    published: boolean("published").notNull().default(false),
+    sample: boolean("sample").notNull().default(false),
+    partner: boolean("partner").notNull().default(false),
+    summary: text("summary").notNull(),
+    reraNumbers: jsonb("rera_numbers").$type<string[]>().notNull(),
+    reraRegisteredOn: date("rera_registered_on"),
+    developerPossession: text("developer_possession"), // YYYY-MM
+    parking: integer("parking").notNull().default(0),
+    otherCharges: integer("other_charges").notNull().default(0),
+    maintenanceDeposit: integer("maintenance_deposit").notNull().default(0),
+    maintenancePerMonth: integer("maintenance_per_month"),
+    building: jsonb("building").$type<ProjectBuilding>().notNull(),
+    commute: jsonb("commute").$type<ProjectCommute>(),
+    nearby: jsonb("nearby").$type<ProjectNearby>().notNull().default({ schools: [], hospitals: [] }),
+    amenities: jsonb("amenities").$type<{ group: string; items: string[] }[]>().notNull().default([]),
+    banks: jsonb("banks").$type<string[]>().notNull().default([]),
+    take: jsonb("take").$type<ProjectTake>().notNull(),
+    siteVisitOn: date("site_visit_on"),
+    images: jsonb("images").$type<ProjectImageRef[]>().notNull().default([]),
+    brochure: text("brochure"),
+    /** When the facts were last revised (shown on the page and in the sitemap). */
+    updatedOn: date("updated_on").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("projects_area").on(t.area), index("projects_developer").on(t.developerId)],
+);
+
+/**
+ * A price sheet: one row per flat type per price-sheet date. The site shows the latest date's
+ * rows; older dates stay as price history.
+ */
+export const projectPrices = pgTable(
+  "project_prices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    asOf: date("as_of").notNull(),
+    source: text("source").notNull(),
+    label: text("label").notNull(),
+    bhk: doublePrecision("bhk").notNull(),
+    carpetSqft: integer("carpet_sqft").notNull(),
+    price: bigint("price", { mode: "number" }).notNull(),
+    soldOut: boolean("sold_out").notNull().default(false),
+  },
+  (t) => [uniqueIndex("project_prices_unique").on(t.projectId, t.asOf, t.label)],
+);
+
+/** What MahaRERA showed on a given day. The site shows the latest check; earlier ones are history. */
+export const projectReraChecks = pgTable(
+  "project_rera_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    checkedOn: date("checked_on").notNull(),
+    originalCompletion: text("original_completion").notNull(), // YYYY-MM
+    currentCompletion: text("current_completion").notNull(), // YYYY-MM
+    extensions: integer("extensions").notNull().default(0),
+    unitsTotal: integer("units_total"),
+    unitsBooked: integer("units_booked"),
+    complaints: integer("complaints"),
+    litigation: boolean("litigation"),
+    progressPct: doublePrecision("progress_pct"),
+    progressAsOf: date("progress_as_of"),
+  },
+  (t) => [uniqueIndex("project_rera_checks_unique").on(t.projectId, t.checkedOn)],
+);
+
+export type Developer = typeof developers.$inferSelect;
+export type Project = typeof projects.$inferSelect;
+export type ProjectPrice = typeof projectPrices.$inferSelect;
+export type ProjectReraCheck = typeof projectReraChecks.$inferSelect;
