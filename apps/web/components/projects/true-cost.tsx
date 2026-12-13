@@ -7,6 +7,18 @@ import type { CivicBody } from "@/lib/content/areas";
 import type { PriceRow } from "@/lib/projects/types";
 import type { Buyer } from "@/lib/calculators/stamp-duty";
 import { formatInr } from "@/lib/format";
+import { costSegments } from "@/lib/projects/visuals";
+
+/** One colour per part of the cost, matching the swatches in the list. */
+const SEGMENT = {
+  agreement: "bg-navy",
+  gst: "bg-navy-soft",
+  stampDuty: "bg-gold",
+  registration: "bg-gold-deep",
+  deposit: "bg-mist-strong",
+} as const;
+
+const SHORT = { agreement: "price", gst: "GST", stampDuty: "stamp duty", registration: "registration", deposit: "deposit" } as const;
 
 type Props = {
   rows: PriceRow[];
@@ -54,11 +66,24 @@ export function TrueCost({ rows, parking, otherCharges, maintenanceDeposit, stat
           </select>
         </div>
       </div>
-      <table className="mt-6 w-full text-[0.95rem]">
+      <div className="mt-6" aria-hidden="true">
+        <div className="flex h-4 overflow-hidden rounded-full bg-mist">
+          {costSegments(cost.items).map((it) => (
+            <span key={it.key} className={`${SEGMENT[it.key]} h-full transition-[width] duration-300 motion-reduce:transition-none`} style={{ width: `${it.pct}%` }} />
+          ))}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate">
+          {costSegments(cost.items).map((it) => (
+            <span key={it.key}>{Math.round(it.pct * 10) / 10}% {SHORT[it.key]}</span>
+          ))}
+        </div>
+      </div>
+      <table className="mt-4 w-full text-[0.95rem]">
         <tbody>
           {cost.items.map((it) => (
             <tr key={it.key} className="border-b border-line">
               <th scope="row" className="py-2.5 pr-4 text-left font-normal text-basalt">
+                <span aria-hidden="true" className={`mr-2 inline-block h-2.5 w-2.5 rounded-sm align-middle ${SEGMENT[it.key]}`} />
                 {it.label}
                 {it.note && <span className="block text-sm text-slate">{it.note}</span>}
               </th>

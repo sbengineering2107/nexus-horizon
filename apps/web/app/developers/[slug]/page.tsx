@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { Container } from "@nh/ui";
 import { getDeveloper, getDeveloperProjects, getDevelopers } from "@/lib/projects/data";
 import { monthsSlipped } from "@/lib/projects/calc";
-import { dayLabel, monthLabel } from "@/lib/projects/format";
+import { dayLabel } from "@/lib/projects/format";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { DeliveryRecord } from "@/components/projects/visuals";
 import { ProjectCard } from "@/components/projects/project-card";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,12 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `${d.name}'s projects in Pune, checked on MahaRERA: promised vs actual completion dates of past projects, current projects and our view.`,
     path: `/developers/${d.slug}`,
   });
-}
-
-function lateness(promised: string, delivered?: string): string {
-  if (!delivered) return "Not yet delivered";
-  const m = monthsSlipped(promised, delivered);
-  return m === 0 ? "On time" : `${m} month${m === 1 ? "" : "s"} late`;
 }
 
 export default async function DeveloperPage({ params }: Props) {
@@ -92,27 +87,8 @@ export default async function DeveloperPage({ params }: Props) {
             Delivery record
           </h2>
           <p className="mt-2 text-slate">Past Pune projects: the completion date promised to MahaRERA against when the project was actually completed.</p>
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[30rem] text-[0.95rem]">
-              <thead>
-                <tr className="border-b border-line text-left text-sm text-slate">
-                  <th scope="col" className="py-2 pr-4 font-semibold">Project</th>
-                  <th scope="col" className="py-2 pr-4 font-semibold">Promised</th>
-                  <th scope="col" className="py-2 pr-4 font-semibold">Completed</th>
-                  <th scope="col" className="py-2 font-semibold">Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.deliveries.map((x) => (
-                  <tr key={x.project} className="border-b border-line">
-                    <th scope="row" className="py-2.5 pr-4 text-left font-normal">{x.project}</th>
-                    <td className="py-2.5 pr-4 tabular-nums">{monthLabel(x.promised)}</td>
-                    <td className="py-2.5 pr-4 tabular-nums">{x.delivered ? monthLabel(x.delivered) : "–"}</td>
-                    <td className="py-2.5">{lateness(x.promised, x.delivered)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-6">
+            <DeliveryRecord deliveries={d.deliveries} />
           </div>
         </section>
       )}

@@ -7,7 +7,6 @@ import { getDeveloper, getProject, getProjectsInArea, getVisibleProjects } from 
 import {
   bhkLabel,
   dayLabel,
-  inrNumber,
   MAHARERA_URL,
   monthLabel,
   possessionLabel,
@@ -17,7 +16,6 @@ import {
   rateRange,
   STATUS_LABEL,
 } from "@/lib/projects/format";
-import { carpetRate } from "@/lib/projects/calc";
 import { formatInr, formatInrShort } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { leadsEnabled } from "@/lib/leads/store";
@@ -26,6 +24,25 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { LeadForm } from "@/components/leads/lead-form";
 import { ProjectCard } from "@/components/projects/project-card";
 import { TrueCost } from "@/components/projects/true-cost";
+import {
+  AmenityGrid,
+  CommuteBars,
+  DeliveryRecord,
+  DensityMeter,
+  FactTiles,
+  FitCards,
+  IconStat,
+  KeyFacts,
+  Meter,
+  NearbyList,
+  PointList,
+  PriceBars,
+  ProgressRing,
+  ReraTimeline,
+  RiskMeter,
+  type FactTile,
+  type KeyFact,
+} from "@/components/projects/visuals";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -74,7 +91,10 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-const RISK_LABEL = { low: "Low", medium: "Medium", high: "High" } as const;
+/** Today in India, for the "Today" marker on the MahaRERA timeline (pages refresh hourly). */
+function todayIst(): string {
+  return new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+}
 
 export default async function ProjectPage({ params }: Props) {
   const p = await getProject((await params).slug);
@@ -84,6 +104,27 @@ export default async function ProjectPage({ params }: Props) {
   const similar = inArea.filter((o) => o.slug !== p.slug).slice(0, 3);
   const others = similar.length ? similar : all.filter((o) => o.slug !== p.slug).slice(0, 3);
   const r = p.rera;
+  const keyFacts: KeyFact[] = [
+    { icon: "price", label: "Price", value: priceRange(p) },
+    { icon: "area", label: "Homes", value: `${bhkLabel(p.bhks)}, ${p.carpetMin}–${p.carpetMax} sq ft` },
+    { icon: "possession", label: "Possession", value: possessionValue(p) },
+    p.slip > 0
+      ? { icon: "reraLate", label: "MahaRERA date", value: `Moved ${p.slip} months` }
+      : { icon: "rera", label: "MahaRERA date", value: "On schedule" },
+    { icon: "price", label: "₹/sq ft carpet", value: rateRange(p) },
+    ...(p.booked !== null ? [{ icon: "booked" as const, label: "Flats booked", value: `${p.booked}%` }] : []),
+  ];
+  const factTiles: FactTile[] = [
+    { icon: "land", label: "Land", value: `${p.building.landAcres} acres` },
+    { icon: "towers", label: "Towers", value: p.building.towers },
+    { icon: "floors", label: "Floors", value: p.building.floors },
+    { icon: "flats", label: "Flats", value: p.building.units },
+    ...(p.building.flatsPerFloor ? [{ icon: "perFloor" as const, label: "Flats per floor", value: p.building.flatsPerFloor }] : []),
+    ...(p.building.liftsPerTower ? [{ icon: "lifts" as const, label: "Lifts per tower", value: p.building.liftsPerTower }] : []),
+    ...(p.building.openSpacePct !== undefined
+      ? [{ icon: "open" as const, label: "Open space", value: `${p.building.openSpacePct}% (developer)` }]
+      : []),
+  ];
 
   return (
     <Container className="py-10 sm:py-14">
@@ -95,7 +136,7 @@ export default async function ProjectPage({ params }: Props) {
         ]}
       />
 
-      <header className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <header className="mt-8">
         <div>
           <p className="text-slate">
             <Link href={`/pune/${p.area}`} className="underline-offset-4 hover:underline">
@@ -117,14 +158,12 @@ export default async function ProjectPage({ params }: Props) {
           <p className="mt-4 max-w-2xl text-lg text-basalt">{p.summary}</p>
           {p.sample && <p className="mt-3 inline-block rounded-md bg-mist px-3 py-1 text-sm text-slate">Sample project for preview: all names and figures are fictional.</p>}
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-line bg-white p-6">
-          <Fact label="Price" value={priceRange(p)} />
-          <Fact label="₹/sq ft carpet" value={rateRange(p)} />
-          <Fact label="Homes" value={`${bhkLabel(p.bhks)}, ${p.carpetMin}–${p.carpetMax} sq ft`} />
-          <Fact label="Possession" value={possessionValue(p)} />
-          <Fact label="MahaRERA no." value={r.numbers.join(", ")} />
-          <Fact label="Checked on" value={dayLabel(r.checkedOn)} />
-        </dl>
+        <div className="mt-8">
+          <KeyFacts facts={keyFacts} />
+          <p className="mt-3 text-sm text-slate">
+            MahaRERA no. <span className="font-semibold text-basalt">{r.numbers.join(", ")}</span>, checked {dayLabel(r.checkedOn)}
+          </p>
+        </div>
       </header>
 
       {p.images.length > 0 && (
@@ -152,41 +191,19 @@ export default async function ProjectPage({ params }: Props) {
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <h3 className="text-lg">Strengths</h3>
-                <ul className="mt-3 space-y-2">
-                  {p.take.strengths.map((s) => (
-                    <li key={s} className="flex gap-2.5 text-basalt">
-                      <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-emerald-700" />
-                      {s}
-                    </li>
-                  ))}
-                </ul>
+                <PointList items={p.take.strengths} tone="good" />
               </div>
               <div>
                 <h3 className="text-lg">Things to watch</h3>
-                <ul className="mt-3 space-y-2">
-                  {p.take.watch.map((s) => (
-                    <li key={s} className="flex gap-2.5 text-basalt">
-                      <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gold" />
-                      {s}
-                    </li>
-                  ))}
-                </ul>
+                <PointList items={p.take.watch} tone="watch" />
               </div>
             </div>
-            <dl className="mt-6 grid gap-4 rounded-lg bg-paper p-5 sm:grid-cols-2">
-              <div>
-                <dt className="text-sm font-semibold text-basalt">Best for</dt>
-                <dd className="mt-1 text-basalt">{p.take.bestFor}</dd>
-              </div>
-              <div>
-                <dt className="text-sm font-semibold text-basalt">Not for</dt>
-                <dd className="mt-1 text-basalt">{p.take.notFor}</dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-sm font-semibold text-basalt">Delay risk: {RISK_LABEL[p.take.delayRisk]}</dt>
-                <dd className="mt-1 text-basalt">{p.take.delayRiskNote}</dd>
-              </div>
-            </dl>
+            <div className="mt-6">
+              <FitCards bestFor={p.take.bestFor} notFor={p.take.notFor} />
+            </div>
+            <div className="mt-6 rounded-lg border border-line bg-white p-5">
+              <RiskMeter level={p.take.delayRisk} note={p.take.delayRiskNote} />
+            </div>
             <p className="mt-4 text-sm text-slate">
               {p.take.by}, reviewed {dayLabel(p.take.reviewedOn)}. Our opinion, given independently of the developer.
             </p>
@@ -211,7 +228,22 @@ export default async function ProjectPage({ params }: Props) {
               </>
             }
           >
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+            <ReraTimeline registeredOn={r.registeredOn} original={r.originalCompletion} current={r.currentCompletion} today={todayIst()} />
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              {r.progressPct !== undefined && (
+                <ProgressRing
+                  pct={r.progressPct}
+                  label="Construction progress"
+                  note={r.progressAsOf ? `As reported to MahaRERA, ${dayLabel(r.progressAsOf)}` : "As reported to MahaRERA"}
+                />
+              )}
+              {p.booked !== null && (
+                <div className="self-center">
+                  <Meter pct={p.booked} label="Flats booked" value={`${p.booked}% (${r.unitsBooked} of ${r.unitsTotal})`} />
+                </div>
+              )}
+            </div>
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
               <Fact label="Original completion date" value={monthLabel(r.originalCompletion)} />
               <Fact label="Current completion date" value={monthLabel(r.currentCompletion)} />
               <Fact
@@ -219,14 +251,16 @@ export default async function ProjectPage({ params }: Props) {
                 value={p.slip === 0 ? "None" : `Moved ${p.slip} month${p.slip === 1 ? "" : "s"}, ${r.extensions} extension${r.extensions === 1 ? "" : "s"}`}
               />
               {p.developerPossession && <Fact label="Developer's own target" value={monthLabel(p.developerPossession)} />}
-              {r.progressPct !== undefined && (
-                <Fact label="Construction" value={`${r.progressPct}%${r.progressAsOf ? ` (as of ${dayLabel(r.progressAsOf)})` : ""}`} />
-              )}
-              {p.booked !== null && <Fact label="Flats booked" value={`${p.booked}% (${r.unitsBooked} of ${r.unitsTotal})`} />}
-              {r.complaints !== undefined && <Fact label="Complaints on MahaRERA" value={r.complaints} />}
-              {r.litigation !== undefined && <Fact label="Litigation declared" value={r.litigation ? "Yes" : "No"} />}
               {r.registeredOn && <Fact label="Registered on" value={dayLabel(r.registeredOn)} />}
             </dl>
+            {(r.complaints !== undefined || r.litigation !== undefined) && (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {r.complaints !== undefined && (
+                  <IconStat good={r.complaints === 0} label="Complaints on MahaRERA" value={r.complaints === 0 ? "None" : r.complaints} />
+                )}
+                {r.litigation !== undefined && <IconStat good={!r.litigation} label="Litigation declared" value={r.litigation ? "Yes" : "No"} />}
+              </div>
+            )}
             {p.slip > 0 && (
               <p className="mt-5 rounded-lg bg-paper p-4 text-[0.95rem] text-basalt">
                 For context: {DELAY_CONTEXT.text}{" "}
@@ -243,32 +277,8 @@ export default async function ProjectPage({ params }: Props) {
             title="Prices and flat types"
             intro={`Price as of ${dayLabel(p.prices.asOf)}. Source: ${p.prices.source}. Rates are per sq ft of RERA carpet area, so they compare fairly with other projects.`}
           >
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[32rem] text-[0.95rem]">
-                <thead>
-                  <tr className="border-b border-line text-left text-sm text-slate">
-                    <th scope="col" className="py-2 pr-4 font-semibold">Flat type</th>
-                    <th scope="col" className="py-2 pr-4 text-right font-semibold">Carpet area</th>
-                    <th scope="col" className="py-2 pr-4 text-right font-semibold">Price</th>
-                    <th scope="col" className="py-2 text-right font-semibold">₹/sq ft carpet</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {p.prices.rows.map((row) => (
-                    <tr key={row.label} className="border-b border-line">
-                      <th scope="row" className="py-2.5 pr-4 text-left font-normal text-basalt">
-                        {row.label}
-                        {row.soldOut && <span className="ml-2 rounded bg-mist px-1.5 py-0.5 text-xs text-slate">Sold out</span>}
-                      </th>
-                      <td className="py-2.5 pr-4 text-right tabular-nums">{row.carpetSqft} sq ft</td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums">{formatInrShort(row.price)}</td>
-                      <td className="py-2.5 text-right tabular-nums">{inrNumber(carpetRate(row.price, row.carpetSqft)!)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <PriceBars rows={p.prices.rows} />
+            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
               {p.prices.parking > 0 && <Fact label="Parking" value={formatInr(p.prices.parking)} />}
               {p.prices.otherCharges > 0 && <Fact label="Other charges" value={formatInr(p.prices.otherCharges)} />}
               {p.prices.maintenanceDeposit > 0 && <Fact label="Maintenance deposit" value={formatInr(p.prices.maintenanceDeposit)} />}
@@ -301,23 +311,10 @@ export default async function ProjectPage({ params }: Props) {
               title="Location and commute"
               intro={`Drive times on a weekday at 9 am, recorded ${dayLabel(p.commute.recordedOn)}. ${p.address}.`}
             >
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {p.commute.items.map((c) => (
-                  <li key={c.to} className="flex items-baseline justify-between gap-4 rounded-lg border border-line bg-white px-4 py-3">
-                    <span className="text-basalt">{c.to}</span>
-                    <span className="font-semibold tabular-nums text-basalt">
-                      {c.minutes} min {c.mode === "metro" ? "by metro" : "by car"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {(p.nearby.metro || p.nearby.schools.length > 0 || p.nearby.hospitals.length > 0) && (
-                <dl className="mt-5 grid gap-4 sm:grid-cols-3">
-                  {p.nearby.metro && <Fact label="Nearest metro" value={p.nearby.metro} />}
-                  {p.nearby.schools.length > 0 && <Fact label="Schools nearby" value={p.nearby.schools.join(", ")} />}
-                  {p.nearby.hospitals.length > 0 && <Fact label="Hospitals nearby" value={p.nearby.hospitals.join(", ")} />}
-                </dl>
-              )}
+              <CommuteBars items={p.commute.items} />
+              <div className="mt-6">
+                <NearbyList metro={p.nearby.metro} schools={p.nearby.schools} hospitals={p.nearby.hospitals} />
+              </div>
               <p className="mt-4 text-sm">
                 <Link href={`/pune/${p.area}`} className="font-semibold text-navy underline-offset-4 hover:underline">
                   Read our {p.areaName} area guide
@@ -327,28 +324,15 @@ export default async function ProjectPage({ params }: Props) {
           )}
 
           <Section id="facts" title="Project facts">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-              <Fact label="Land" value={`${p.building.landAcres} acres`} />
-              <Fact label="Towers" value={p.building.towers} />
-              <Fact label="Floors" value={p.building.floors} />
-              <Fact label="Flats" value={p.building.units} />
-              {p.densityPerAcre !== null && <Fact label="Flats per acre" value={p.densityPerAcre} />}
-              {p.building.flatsPerFloor && <Fact label="Flats per floor" value={p.building.flatsPerFloor} />}
-              {p.building.liftsPerTower && <Fact label="Lifts per tower" value={p.building.liftsPerTower} />}
-              {p.building.openSpacePct !== undefined && <Fact label="Open space (developer's figure)" value={`${p.building.openSpacePct}%`} />}
-            </dl>
+            <FactTiles tiles={factTiles} />
+            {p.densityPerAcre !== null && (
+              <div className="mt-5">
+                <DensityMeter perAcre={p.densityPerAcre} />
+              </div>
+            )}
             {p.amenities.length > 0 && (
-              <div className="mt-8 grid gap-6 sm:grid-cols-3">
-                {p.amenities.map((g) => (
-                  <div key={g.group}>
-                    <h3 className="text-lg">{g.group}</h3>
-                    <ul className="mt-2 space-y-1 text-basalt">
-                      {g.items.map((it) => (
-                        <li key={it}>{it}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+              <div className="mt-8">
+                <AmenityGrid groups={p.amenities} />
               </div>
             )}
             {p.banks.length > 0 && <p className="mt-6 text-basalt">Home loans approved by: {p.banks.join(", ")}.</p>}
@@ -362,6 +346,14 @@ export default async function ProjectPage({ params }: Props) {
                 {dev.pune && <Fact label="Pune projects completed" value={dev.pune.completed} />}
                 {dev.pune && <Fact label="Ongoing" value={dev.pune.ongoing} />}
               </dl>
+              {dev.deliveries.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="text-lg">Past projects: promised vs completed</h3>
+                  <div className="mt-3">
+                    <DeliveryRecord deliveries={dev.deliveries.slice(-3)} />
+                  </div>
+                </div>
+              )}
               <p className="mt-4">
                 <Link href={`/developers/${dev.slug}`} className="font-semibold text-navy underline-offset-4 hover:underline">
                   See {dev.name}&apos;s delivery record
