@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { createCatalogStore } from "@nh/db/catalog";
+import { createCatalogStore, parseCatalogFile } from "@nh/db/catalog";
+import sampleFile from "@nh/db/samples";
 import { getArea } from "@/lib/content/areas";
 import { carpetRate, density, monthsSlipped, pctBooked } from "./calc";
 import type { DeveloperRecord, ProjectRecord, ProjectView } from "./types";
@@ -49,6 +50,22 @@ function isMissingTable(error: unknown): boolean {
   return false;
 }
 
+function toCatalog(projects: ProjectRecord[], developers: DeveloperRecord[]): Catalog {
+  const names = new Map(developers.map((d) => [d.slug, d.name]));
+  return {
+    projects: projects.map((p) => toView(p, names.get(p.developer) ?? "")).sort((a, b) => a.name.localeCompare(b.name)),
+    developers,
+  };
+}
+
+/**
+ * A Vercel preview link with SHOW_SAMPLE_PROJECTS=1 shows the fictional samples straight from the
+ * sample file, so the listing can be reviewed without putting fake projects in the real database.
+ */
+function samplePreview(env: Env): boolean {
+  return env.VERCEL_ENV === "preview" && samplesAllowed(env);
+}
+
 async function fetchCatalog(url: string): Promise<Catalog> {
   const store = await createCatalogStore(url);
   let projects, developers;
@@ -59,11 +76,7 @@ async function fetchCatalog(url: string): Promise<Catalog> {
     if (isMissingTable(error)) return EMPTY;
     throw error;
   }
-  const names = new Map(developers.map((d) => [d.slug, d.name]));
-  return {
-    projects: projects.map((p) => toView(p, names.get(p.developer) ?? "")).sort((a, b) => a.name.localeCompare(b.name)),
-    developers,
-  };
+  return toCatalog(projects, developers);
 }
 
 /*
@@ -80,6 +93,10 @@ const perRender = cache((url: string) => fetchCatalog(url));
  * last good page instead of replacing it with an empty one.
  */
 function loadCatalog(env: Env): Promise<Catalog> {
+  if (samplePreview(env)) {
+    const file = parseCatalogFile(sampleFile);
+    return Promise.resolve(toCatalog(file.projects, file.developers));
+  }
   const url = env.DATABASE_URL;
   if (!url) return Promise.resolve(EMPTY);
   if (process.env.NEXT_PHASE === "phase-production-build") {

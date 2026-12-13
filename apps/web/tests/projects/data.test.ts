@@ -30,6 +30,21 @@ describe("before the listing tables exist (e.g. a preview build that skips migra
   }, 60_000);
 });
 
+describe("on a Vercel preview link", () => {
+  test("samples show from the sample file when switched on, without touching the database", async () => {
+    const preview = { VERCEL_ENV: "preview", SHOW_SAMPLE_PROJECTS: "1", DATABASE_URL: "postgresql://unused@example.invalid/db" };
+    const list = await getVisibleProjects(preview);
+    expect(list.map((p) => p.slug).sort()).toEqual(["cedarleaf-residences", "example-greens", "riverstone-heights"]);
+    expect(list.every((p) => p.sample)).toBe(true);
+    expect((await getDevelopers(preview)).length).toBe(2);
+  });
+
+  test("not without the switch, and never in production", async () => {
+    expect(await getVisibleProjects({ VERCEL_ENV: "preview" })).toEqual([]);
+    expect(await getVisibleProjects({ VERCEL_ENV: "production", SHOW_SAMPLE_PROJECTS: "1" })).toEqual([]);
+  });
+});
+
 describe("without a database", () => {
   test("the listings section is simply off", async () => {
     expect(await getVisibleProjects({ SHOW_SAMPLE_PROJECTS: "1" })).toEqual([]);
