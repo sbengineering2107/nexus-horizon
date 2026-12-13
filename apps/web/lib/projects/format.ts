@@ -50,3 +50,14 @@ export const bhkLabel = (bhks: number[]) => `${bhks.join(", ")} BHK`;
 
 /** MahaRERA's public site, where buyers can check a project by its registration number. */
 export const MAHARERA_URL = "https://maharera.maharashtra.gov.in";
+
+/** Search title for a project page, the most descriptive one that fits in 60 characters. */
+export function projectTitle(name: string, area: string): string {
+  const options = [
+    `${name}, ${area}: Prices, MahaRERA Record and Our Take`,
+    `${name}, ${area}: Prices and MahaRERA Record`,
+    `${name}, ${area}: Prices`,
+    `${name}, ${area}`,
+  ];
+  return options.find((t) => t.length <= 60) ?? name;
+}

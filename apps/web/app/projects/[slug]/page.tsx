@@ -13,6 +13,7 @@ import {
   possessionLabel,
   possessionValue,
   priceRange,
+  projectTitle,
   rateRange,
   STATUS_LABEL,
 } from "@/lib/projects/format";
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProject((await params).slug);
   if (!p) return {};
   return buildMetadata({
-    title: `${p.name}, ${p.areaName}: Prices, MahaRERA Record and Our Take`,
+    title: projectTitle(p.name, p.areaName),
     description: `${p.name} by ${p.developerName} in ${p.areaName}, Pune: ${bhkLabel(p.bhks)} from ${formatInrShort(p.priceMin)}, ${rateRange(p)} per sq ft carpet. ${possessionLabel(p)}.`,
     path: `/projects/${p.slug}`,
   });

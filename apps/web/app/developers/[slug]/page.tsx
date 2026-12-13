@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await getDeveloper((await params).slug);
   if (!d) return {};
   return buildMetadata({
-    title: `${d.name}: Pune Projects and Delivery Record`,
+    title: [`${d.name}: Pune Projects and Delivery Record`, `${d.name}: Pune Projects`].find((t) => t.length <= 60) ?? d.name,
     description: `${d.name}'s projects in Pune, checked on MahaRERA: promised vs actual completion dates of past projects, current projects and our view.`,
     path: `/developers/${d.slug}`,
   });
