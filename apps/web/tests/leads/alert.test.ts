@@ -54,6 +54,12 @@ describe("buildLeadAlert", () => {
     expect(a.html).toContain("Asha &lt;b&gt;Kulkarni&lt;/b&gt;");
     expect(a.html).not.toContain("<b>Kulkarni</b>");
   });
+  test("site-visit alerts name the project and preferred date", () => {
+    const v = buildLeadAlert({ name: "Ravi", phone: "+919000000000", formType: "site-visit", sourcePage: "/projects/riverstone-heights", project: "riverstone-heights", visitDate: "2026-12-20" }, at);
+    expect(v.subject).toBe("New lead: Ravi – site visit to riverstone-heights (site-visit form)");
+    expect(v.text).toContain("Preferred visit: 20 Dec 2026");
+  });
+
   test("leaves out fields the visitor didn't fill", () => {
     const b = buildLeadAlert({ name: "Ravi", phone: "+919000000000", formType: "quick", sourcePage: "/" }, at);
     expect(b.subject).toBe("New lead: Ravi (quick form)");

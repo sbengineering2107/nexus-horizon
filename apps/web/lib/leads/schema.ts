@@ -47,6 +47,9 @@ export const leadSchema = z.object({
   budgetRange: optional(z.enum(values(BUDGETS), "Please choose a budget from the list")),
   timeline: optional(z.enum(values(TIMELINES), "Please choose a timeline from the list")),
   message: optional(z.string().check(z.maxLength(2000, "Please keep the message under 2,000 characters"))),
+  /** Project slug, sent by the site-visit form on a project page. */
+  project: optional(z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), z.maxLength(80))),
+  visitDate: optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/, "Please choose a date"))),
   formType: z.enum(FORM_TYPES),
   sourcePage: z.string().check(z.regex(/^\/[\w\-/]*$/), z.maxLength(200)),
   consent: z.literal(["on", "true", true], { error: "Please agree so we can contact you" }),

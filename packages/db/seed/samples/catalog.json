@@ -1,0 +1,480 @@
+{
+  "developers": [
+    {
+      "slug": "example-developers",
+      "name": "Example Developers",
+      "sample": true,
+      "founded": 2004,
+      "website": "https://example.com",
+      "about": "Sample developer used to preview the listings section. A mid-sized Pune developer building 2 and 3 BHK homes in West Pune, mostly in Baner, Bavdhan and Pashan.",
+      "promoterNames": [
+        "Example Developers LLP"
+      ],
+      "pune": {
+        "completed": 9,
+        "ongoing": 3
+      },
+      "deliveries": [
+        {
+          "project": "Example Park",
+          "promised": "2019-06",
+          "delivered": "2019-09"
+        },
+        {
+          "project": "Example Square",
+          "promised": "2021-12",
+          "delivered": "2022-02"
+        },
+        {
+          "project": "Example Greens",
+          "promised": "2024-03",
+          "delivered": "2024-03"
+        }
+      ],
+      "ourView": "Sample text. Solid construction and specs in line with the brochure on the three projects we have visited. Handover paperwork has been slow, so we recommend checking the society formation timeline before booking.",
+      "updated": "2026-12-12"
+    },
+    {
+      "slug": "sample-realty",
+      "name": "Sample Realty LLP",
+      "sample": true,
+      "founded": 2012,
+      "about": "Sample developer used to preview the listings section. Builds larger gated communities along the Hinjewadi and Wakad corridor.",
+      "promoterNames": [
+        "Sample Realty LLP"
+      ],
+      "pune": {
+        "completed": 4,
+        "ongoing": 2
+      },
+      "deliveries": [
+        {
+          "project": "Example Orchard",
+          "promised": "2020-12",
+          "delivered": "2022-06"
+        },
+        {
+          "project": "Example Vista",
+          "promised": "2023-06",
+          "delivered": "2024-04"
+        }
+      ],
+      "ourView": "Sample text. Good amenities and pricing, but its last two Pune projects were handed over 10 and 18 months after the original MahaRERA dates.",
+      "updated": "2026-12-12"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "cedarleaf-residences",
+      "name": "Cedarleaf Residences",
+      "developer": "sample-realty",
+      "area": "wakad",
+      "address": "Sample address, near the Wakad–Hinjewadi road, Wakad, Pune",
+      "status": "under-construction",
+      "published": true,
+      "sample": true,
+      "summary": "Sample project. A large gated community of 2 and 3 BHK homes on the Wakad–Hinjewadi side, with a possession date that has moved twice.",
+      "rera": {
+        "numbers": [
+          "P52100XXXXXX (sample)",
+          "P52100YYYYYY (sample)"
+        ],
+        "registeredOn": "2022-08-01",
+        "originalCompletion": "2026-12",
+        "currentCompletion": "2027-08",
+        "extensions": 2,
+        "unitsTotal": 640,
+        "unitsBooked": 512,
+        "complaints": 3,
+        "litigation": false,
+        "progressPct": 71,
+        "progressAsOf": "2026-09-30",
+        "checkedOn": "2026-12-10"
+      },
+      "developerPossession": "2027-03",
+      "prices": {
+        "asOf": "2026-11-20",
+        "source": "Developer price sheet",
+        "rows": [
+          {
+            "label": "2 BHK",
+            "bhk": 2,
+            "carpetSqft": 690,
+            "price": 7400000
+          },
+          {
+            "label": "3 BHK",
+            "bhk": 3,
+            "carpetSqft": 960,
+            "price": 10200000
+          }
+        ],
+        "parking": 300000,
+        "maintenanceDeposit": 90000,
+        "maintenancePerMonth": 3800
+      },
+      "building": {
+        "landAcres": 4.1,
+        "towers": 5,
+        "floors": "2P + 24",
+        "units": 640,
+        "flatsPerFloor": 6,
+        "liftsPerTower": 3,
+        "openSpacePct": 55
+      },
+      "commute": {
+        "recordedOn": "2026-12-09",
+        "items": [
+          {
+            "to": "Hinjewadi Phase 1",
+            "minutes": 18,
+            "mode": "car"
+          },
+          {
+            "to": "Hinjewadi Phase 3",
+            "minutes": 31,
+            "mode": "car"
+          },
+          {
+            "to": "Baner",
+            "minutes": 26,
+            "mode": "car"
+          }
+        ]
+      },
+      "amenities": [
+        {
+          "group": "Fitness",
+          "items": [
+            "Gym",
+            "Swimming pool",
+            "Cricket practice net"
+          ]
+        },
+        {
+          "group": "Family",
+          "items": [
+            "Clubhouse",
+            "Children's play area"
+          ]
+        }
+      ],
+      "take": {
+        "strengths": [
+          "Lowest carpet rate of the three sample projects",
+          "Close to Hinjewadi Phase 1",
+          "71% built at the last quarterly report"
+        ],
+        "watch": [
+          "Possession moved 8 months, with 2 extensions",
+          "3 complaints on MahaRERA against this project",
+          "Higher density at 156 flats an acre"
+        ],
+        "bestFor": "Buyers working in Hinjewadi who value price over space and can wait until late 2027.",
+        "notFor": "Anyone whose rent or loan plans depend on moving in by early 2027.",
+        "delayRisk": "medium",
+        "delayRiskNote": "Two extensions already, but construction is well advanced; plan for the August 2027 date, not the developer's March 2027.",
+        "by": "Nexus Horizon team",
+        "reviewedOn": "2026-12-10"
+      },
+      "images": [
+        {
+          "url": "/project-samples/sample-tower.jpg",
+          "alt": "Sample image: residential tower under construction",
+          "width": 1152,
+          "height": 864
+        }
+      ],
+      "updated": "2026-12-12"
+    },
+    {
+      "slug": "example-greens",
+      "name": "Example Greens",
+      "developer": "example-developers",
+      "area": "bavdhan",
+      "address": "Sample address, near Chandni Chowk, Bavdhan, Pune",
+      "status": "ready",
+      "published": true,
+      "sample": true,
+      "partner": true,
+      "summary": "Sample project. A completed, ready-to-move society in Bavdhan with a few 2 and 3 BHK homes left, handed over on its MahaRERA date.",
+      "rera": {
+        "numbers": [
+          "P52100XXXXXX (sample)"
+        ],
+        "originalCompletion": "2024-03",
+        "currentCompletion": "2024-03",
+        "extensions": 0,
+        "unitsTotal": 180,
+        "unitsBooked": 171,
+        "complaints": 0,
+        "progressPct": 100,
+        "checkedOn": "2026-12-10"
+      },
+      "prices": {
+        "asOf": "2026-12-01",
+        "source": "Developer price sheet",
+        "rows": [
+          {
+            "label": "2 BHK",
+            "bhk": 2,
+            "carpetSqft": 760,
+            "price": 9200000
+          },
+          {
+            "label": "3 BHK",
+            "bhk": 3,
+            "carpetSqft": 1050,
+            "price": 12800000
+          }
+        ],
+        "parking": 350000,
+        "maintenanceDeposit": 100000,
+        "maintenancePerMonth": 4200
+      },
+      "building": {
+        "landAcres": 1.9,
+        "towers": 2,
+        "floors": "P + 14",
+        "units": 180,
+        "flatsPerFloor": 6,
+        "liftsPerTower": 2,
+        "openSpacePct": 48
+      },
+      "commute": {
+        "recordedOn": "2026-12-09",
+        "items": [
+          {
+            "to": "Kothrud",
+            "minutes": 14,
+            "mode": "car"
+          },
+          {
+            "to": "Hinjewadi Phase 1",
+            "minutes": 32,
+            "mode": "car"
+          },
+          {
+            "to": "Pune station",
+            "minutes": 41,
+            "mode": "car"
+          }
+        ]
+      },
+      "amenities": [
+        {
+          "group": "Everyday",
+          "items": [
+            "Gym",
+            "Clubhouse",
+            "Garden",
+            "Power backup"
+          ]
+        }
+      ],
+      "take": {
+        "strengths": [
+          "Ready to move: no GST and no waiting",
+          "Delivered on its MahaRERA date",
+          "Quiet side of Bavdhan near the hills"
+        ],
+        "watch": [
+          "Only 9 flats left, mostly on lower floors",
+          "Smaller clubhouse than newer projects",
+          "Chandni Chowk junction traffic at peak hours"
+        ],
+        "bestFor": "Families who want to move in now and prefer an established, quieter area.",
+        "notFor": "Buyers looking for large amenity-led townships.",
+        "delayRisk": "low",
+        "delayRiskNote": "Already complete; no delay risk.",
+        "by": "Nexus Horizon team",
+        "reviewedOn": "2026-12-10"
+      },
+      "images": [
+        {
+          "url": "/project-samples/sample-ready.jpg",
+          "alt": "Sample image: empty finished apartment",
+          "width": 1152,
+          "height": 864
+        }
+      ],
+      "updated": "2026-12-12"
+    },
+    {
+      "slug": "riverstone-heights",
+      "name": "Riverstone Heights",
+      "developer": "example-developers",
+      "area": "baner",
+      "address": "Sample address, off Baner Road, Baner, Pune",
+      "geo": {
+        "lat": 18.559,
+        "lng": 73.786
+      },
+      "status": "under-construction",
+      "published": true,
+      "sample": true,
+      "partner": true,
+      "summary": "Sample project. Two towers of 2 and 3 BHK homes off Baner Road, close to the Balewadi High Street offices, with possession on track for December 2027.",
+      "rera": {
+        "numbers": [
+          "P52100XXXXXX (sample)"
+        ],
+        "registeredOn": "2024-02-10",
+        "originalCompletion": "2027-12",
+        "currentCompletion": "2027-12",
+        "extensions": 0,
+        "unitsTotal": 312,
+        "unitsBooked": 204,
+        "complaints": 0,
+        "litigation": false,
+        "progressPct": 46,
+        "progressAsOf": "2026-09-30",
+        "checkedOn": "2026-12-10"
+      },
+      "developerPossession": "2027-06",
+      "prices": {
+        "asOf": "2026-12-01",
+        "source": "Developer price sheet",
+        "rows": [
+          {
+            "label": "2 BHK",
+            "bhk": 2,
+            "carpetSqft": 745,
+            "price": 9600000
+          },
+          {
+            "label": "2 BHK large",
+            "bhk": 2,
+            "carpetSqft": 820,
+            "price": 10500000,
+            "soldOut": true
+          },
+          {
+            "label": "3 BHK",
+            "bhk": 3,
+            "carpetSqft": 1080,
+            "price": 13900000
+          }
+        ],
+        "parking": 400000,
+        "otherCharges": 150000,
+        "maintenanceDeposit": 120000,
+        "maintenancePerMonth": 4500
+      },
+      "building": {
+        "landAcres": 2.6,
+        "towers": 2,
+        "floors": "2P + 22",
+        "units": 312,
+        "flatsPerFloor": 7,
+        "liftsPerTower": 4,
+        "openSpacePct": 62
+      },
+      "commute": {
+        "recordedOn": "2026-12-09",
+        "items": [
+          {
+            "to": "Balewadi High Street",
+            "minutes": 12,
+            "mode": "car"
+          },
+          {
+            "to": "Hinjewadi Phase 1",
+            "minutes": 34,
+            "mode": "car"
+          },
+          {
+            "to": "Shivajinagar",
+            "minutes": 38,
+            "mode": "car"
+          },
+          {
+            "to": "Pune airport",
+            "minutes": 62,
+            "mode": "car"
+          }
+        ]
+      },
+      "nearby": {
+        "metro": "Sample metro station, about 1.8 km",
+        "schools": [
+          "Sample school A",
+          "Sample school B"
+        ],
+        "hospitals": [
+          "Sample hospital"
+        ]
+      },
+      "amenities": [
+        {
+          "group": "Fitness",
+          "items": [
+            "Gym",
+            "Swimming pool",
+            "Jogging track"
+          ]
+        },
+        {
+          "group": "Family",
+          "items": [
+            "Children's play area",
+            "Clubhouse",
+            "Indoor games"
+          ]
+        },
+        {
+          "group": "Practical",
+          "items": [
+            "EV charging",
+            "Power backup for lifts",
+            "Rainwater harvesting"
+          ]
+        }
+      ],
+      "banks": [
+        "Sample bank A",
+        "Sample bank B"
+      ],
+      "take": {
+        "strengths": [
+          "On track: MahaRERA date unchanged since registration",
+          "Low density for Baner at 120 flats an acre",
+          "Short drive to Balewadi High Street offices"
+        ],
+        "watch": [
+          "Developer's own date is 6 months earlier than MahaRERA's; plan for the later one",
+          "Larger 2 BHKs are sold out",
+          "Baner Road is congested at peak hours"
+        ],
+        "bestFor": "Families working around Baner and Balewadi who want a 2025-era build with space around the towers.",
+        "notFor": "Anyone who needs to move in before 2028 or commutes daily to Hinjewadi Phase 3.",
+        "delayRisk": "low",
+        "delayRiskNote": "No extensions so far, 46% built at the last quarterly report, and the developer's last three Pune projects were within 3 months of their dates.",
+        "by": "Nexus Horizon team",
+        "reviewedOn": "2026-12-10"
+      },
+      "siteVisitOn": "2026-12-06",
+      "images": [
+        {
+          "url": "/project-samples/sample-tower.jpg",
+          "alt": "Sample image: residential tower under construction",
+          "width": 1152,
+          "height": 864
+        },
+        {
+          "url": "/project-samples/sample-interior.jpg",
+          "alt": "Sample image: furnished living room",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "url": "/project-samples/sample-balcony.jpg",
+          "alt": "Sample image: balcony with plants",
+          "width": 1152,
+          "height": 864
+        }
+      ],
+      "updated": "2026-12-12"
+    }
+  ]
+}

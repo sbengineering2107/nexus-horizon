@@ -1,0 +1,129 @@
+import { cache } from "react";
+import { createCatalogStore } from "@nh/db/catalog";
+import { getArea } from "@/lib/content/areas";
+import { carpetRate, density, monthsSlipped, pctBooked } from "./calc";
+import type { DeveloperRecord, ProjectRecord, ProjectView } from "./types";
+
+type Env = Record<string, string | undefined>;
+
+/**
+ * Fictional sample projects are for previews and tests only: shown when SHOW_SAMPLE_PROJECTS=1,
+ * and never in a production build, whatever the setting.
+ */
+export function samplesAllowed(env: Env = process.env): boolean {
+  return env.SHOW_SAMPLE_PROJECTS === "1" && env.VERCEL_ENV !== "production";
+}
+
+type Catalog = { projects: ProjectView[]; developers: DeveloperRecord[] };
+const EMPTY: Catalog = { projects: [], developers: [] };
+
+function toView(p: ProjectRecord, devName: string): ProjectView {
+  const area = getArea(p.area);
+  // Ranges cover what a buyer can still book; sold-out types count only if everything is sold out.
+  const available = p.prices.rows.filter((r) => !r.soldOut);
+  const rows = available.length ? available : p.prices.rows;
+  const rates = rows.map((r) => carpetRate(r.price, r.carpetSqft) ?? 0);
+  return {
+    ...p,
+    developerName: devName,
+    areaName: area?.name ?? p.area,
+    civicBody: area?.civicBody ?? "Mixed",
+    priceMin: Math.min(...rows.map((r) => r.price)),
+    priceMax: Math.max(...rows.map((r) => r.price)),
+    rateMin: Math.min(...rates),
+    rateMax: Math.max(...rates),
+    bhks: [...new Set(p.prices.rows.map((r) => r.bhk))].sort((a, b) => a - b),
+    carpetMin: Math.min(...rows.map((r) => r.carpetSqft)),
+    carpetMax: Math.max(...rows.map((r) => r.carpetSqft)),
+    slip: monthsSlipped(p.rera.originalCompletion, p.rera.currentCompletion),
+    booked: p.rera.unitsBooked !== undefined && p.rera.unitsTotal ? pctBooked(p.rera.unitsBooked, p.rera.unitsTotal) : null,
+    densityPerAcre: density(p.building.units, p.building.landAcres),
+  };
+}
+
+/** Postgres "relation does not exist" (42P01), possibly wrapped by Drizzle as the error's cause. */
+function isMissingTable(error: unknown): boolean {
+  for (let e = error; e && typeof e === "object"; e = (e as { cause?: unknown }).cause) {
+    if ((e as { code?: unknown }).code === "42P01") return true;
+  }
+  return false;
+}
+
+async function fetchCatalog(url: string): Promise<Catalog> {
+  const store = await createCatalogStore(url);
+  let projects, developers;
+  try {
+    [projects, developers] = await Promise.all([store.listProjects(), store.listDevelopers()]);
+  } catch (error) {
+    // Listing tables not created yet (Vercel previews skip migrations): no listings, not a failed build.
+    if (isMissingTable(error)) return EMPTY;
+    throw error;
+  }
+  const names = new Map(developers.map((d) => [d.slug, d.name]));
+  return {
+    projects: projects.map((p) => toView(p, names.get(p.developer) ?? "")).sort((a, b) => a.name.localeCompare(b.name)),
+    developers,
+  };
+}
+
+/*
+ * During `next build` every page renders the header, which asks whether listings exist, so one
+ * read is shared by all pages a build worker renders. At run time each render reads afresh
+ * (pages are cached and refreshed hourly or on /api/revalidate, so this is a few reads an hour).
+ */
+const buildCache = new Map<string, Promise<Catalog>>();
+const perRender = cache((url: string) => fetchCatalog(url));
+
+/**
+ * The whole catalogue from the database. No DATABASE_URL (e.g. a preview without a database)
+ * means no listings. A database error is thrown, not hidden: a failed refresh keeps serving the
+ * last good page instead of replacing it with an empty one.
+ */
+function loadCatalog(env: Env): Promise<Catalog> {
+  const url = env.DATABASE_URL;
+  if (!url) return Promise.resolve(EMPTY);
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    let hit = buildCache.get(url);
+    if (!hit) buildCache.set(url, (hit = fetchCatalog(url)));
+    return hit;
+  }
+  return perRender(url);
+}
+
+/** Every project in the database, published or not, for content checks. */
+export async function allProjectsForChecks(env: Env = process.env): Promise<ProjectView[]> {
+  return (await loadCatalog(env)).projects;
+}
+
+export async function getVisibleProjects(env: Env = process.env): Promise<ProjectView[]> {
+  const samples = samplesAllowed(env);
+  return (await loadCatalog(env)).projects.filter((p) => p.published && (!p.sample || samples));
+}
+
+/** The listings section exists (nav, sitemap, pages) only once there is something to show. */
+export async function projectsEnabled(env: Env = process.env): Promise<boolean> {
+  return (await getVisibleProjects(env)).length > 0;
+}
+
+export async function getProject(slug: string, env: Env = process.env): Promise<ProjectView | undefined> {
+  return (await getVisibleProjects(env)).find((p) => p.slug === slug);
+}
+
+export async function getProjectsInArea(area: string, env: Env = process.env): Promise<ProjectView[]> {
+  return (await getVisibleProjects(env)).filter((p) => p.area === area);
+}
+
+export async function getDevelopers(env: Env = process.env): Promise<DeveloperRecord[]> {
+  const withProjects = new Set((await getVisibleProjects(env)).map((p) => p.developer));
+  return (await loadCatalog(env)).developers.filter((d) => withProjects.has(d.slug));
+}
+
+export async function getDeveloper(slug: string, env: Env = process.env): Promise<DeveloperRecord | undefined> {
+  return (await getDevelopers(env)).find((d) => d.slug === slug);
+}
+
+export async function getDeveloperProjects(slug: string, env: Env = process.env): Promise<ProjectView[]> {
+  return (await getVisibleProjects(env)).filter((p) => p.developer === slug);
+}
+
+export type { ProjectView };

@@ -8,6 +8,20 @@
       "when": 1794214502242,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797075792408,
+      "tag": "0001_project_site_visit",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797091270413,
+      "tag": "0002_project_catalog",
+      "breakpoints": true
     }
   ]
 }

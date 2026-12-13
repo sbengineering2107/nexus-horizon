@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const FORMS = ["quick", "consultation", "calculator"] as const;
+const FORMS = ["quick", "consultation", "calculator", "site-visit"] as const;
 
 export default async function ThankYouPage({ searchParams }: { searchParams: Promise<{ form?: string }> }) {
   const raw = (await searchParams).form;

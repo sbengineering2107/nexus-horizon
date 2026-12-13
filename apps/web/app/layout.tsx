@@ -28,6 +28,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#1B2A41" };
 
+/**
+ * Pages are pre-built and refreshed at most hourly, so project listings (from the database) and
+ * the "New Projects" link appear without a redeploy. /api/revalidate refreshes them at once.
+ */
+export const revalidate = 3600;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-IN" className={`${googleSans.variable} ${rupeeGlyph.variable} h-full antialiased`}>

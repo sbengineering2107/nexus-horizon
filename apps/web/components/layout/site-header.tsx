@@ -4,8 +4,9 @@ import { ConsultLink } from "@/components/contact/consult-link";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { leadsEnabled } from "@/lib/leads/store";
+import { projectsEnabled } from "@/lib/projects/data";
 
-const NAV = [
+const BASE_NAV = [
   { href: "/services", label: "Our Services" },
   { href: "/calculators", label: "Home Loan Calculators" },
   { href: "/pune", label: "Areas We Serve" },
@@ -19,7 +20,9 @@ const SECONDARY = [
   { href: "/contact", label: "Contact us" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  // "New Projects" appears once real projects are published (samples only in preview builds).
+  const NAV = (await projectsEnabled()) ? [{ href: "/projects", label: "New Projects" }, ...BASE_NAV] : BASE_NAV;
   return (
     <header data-fx="header-shadow" className="fx-header-shadow sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <a

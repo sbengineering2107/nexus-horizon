@@ -23,6 +23,10 @@ type Props = {
   submitLabel?: string;
   /** Compact layout for asides. */
   compact?: boolean;
+  /** Project slug, for the site-visit form on a project page. */
+  project?: string;
+  /** Accessible name for the form, e.g. "Book a site visit". */
+  label?: string;
 };
 
 type Errors = Partial<Record<FieldName, string>>;
@@ -77,7 +81,7 @@ function Field({
  * re-checked live while they fix it, using the server's own rules and wording; the server
  * validates again on submit. On a database problem it offers WhatsApp and call instead.
  */
-export function LeadForm({ formType, sourcePage, service, services, areas, message, submitLabel, compact }: Props) {
+export function LeadForm({ formType, sourcePage, service, services, areas, message, submitLabel, compact, project, label }: Props) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, { status: "idle" });
   const { chat } = usePageWhatsApp();
   const full = formType === "consultation";
@@ -192,6 +196,7 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
       onBlur={onBlur}
       onChange={onChange}
       noValidate
+      aria-label={label}
       className={compact ? "space-y-4" : "space-y-5"}
       data-testid={`lead-form-${formType}`}
     >
@@ -204,6 +209,7 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
       <input type="hidden" name="sourcePage" value={sourcePage} />
       {service && <input type="hidden" name="service" value={service} />}
       {message !== undefined && <input type="hidden" name="message" value={message} />}
+      {project && <input type="hidden" name="project" value={project} />}
       {/* Honeypot: hidden from people and screen readers; bots fill it in. Name avoids autofill. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
@@ -234,6 +240,11 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
             />
           )}
         </Field>
+        {formType === "site-visit" && (
+          <Field label="Preferred visit date" name="visitDate" error={errors.visitDate} optional>
+            {(p) => <input {...p} name="visitDate" type="date" min={new Date().toISOString().slice(0, 10)} className={inputClass} />}
+          </Field>
+        )}
         {full && (
           <Field label="Email" name="email" error={errors.email} optional>
             {(p) => <input {...p} name="email" type="email" maxLength={120} autoComplete="email" data-valid={valid("email")} className={inputClass} />}
