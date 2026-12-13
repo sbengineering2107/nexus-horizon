@@ -41,9 +41,24 @@ function toView(p: ProjectRecord, devName: string): ProjectView {
   };
 }
 
+/** Postgres "relation does not exist" (42P01), possibly wrapped by Drizzle as the error's cause. */
+function isMissingTable(error: unknown): boolean {
+  for (let e = error; e && typeof e === "object"; e = (e as { cause?: unknown }).cause) {
+    if ((e as { code?: unknown }).code === "42P01") return true;
+  }
+  return false;
+}
+
 async function fetchCatalog(url: string): Promise<Catalog> {
   const store = await createCatalogStore(url);
-  const [projects, developers] = await Promise.all([store.listProjects(), store.listDevelopers()]);
+  let projects, developers;
+  try {
+    [projects, developers] = await Promise.all([store.listProjects(), store.listDevelopers()]);
+  } catch (error) {
+    // Listing tables not created yet (Vercel previews skip migrations): no listings, not a failed build.
+    if (isMissingTable(error)) return EMPTY;
+    throw error;
+  }
   const names = new Map(developers.map((d) => [d.slug, d.name]));
   return {
     projects: projects.map((p) => toView(p, names.get(p.developer) ?? "")).sort((a, b) => a.name.localeCompare(b.name)),

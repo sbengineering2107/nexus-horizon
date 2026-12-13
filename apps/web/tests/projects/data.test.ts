@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeAll, describe, expect, test } from "vitest";
 import { seedSamples } from "@nh/db/import";
 import {
@@ -18,6 +21,14 @@ const PROD = { DATABASE_URL, SHOW_SAMPLE_PROJECTS: "1", VERCEL_ENV: "production"
 beforeAll(async () => {
   await seedSamples(DATABASE_URL);
 }, 60_000);
+
+describe("before the listing tables exist (e.g. a preview build that skips migrations)", () => {
+  test("the listings section is off instead of failing the build", async () => {
+    const unmigrated = { DATABASE_URL: `pglite:${mkdtempSync(join(tmpdir(), "nh-unmigrated-"))}` };
+    expect(await getVisibleProjects(unmigrated)).toEqual([]);
+    expect(await getDevelopers(unmigrated)).toEqual([]);
+  }, 60_000);
+});
 
 describe("without a database", () => {
   test("the listings section is simply off", async () => {
