@@ -6,8 +6,9 @@ import { allInCost, type ProjectStatus } from "@/lib/projects/calc";
 import type { CivicBody } from "@/lib/content/areas";
 import type { PriceRow } from "@/lib/projects/types";
 import type { Buyer } from "@/lib/calculators/stamp-duty";
-import { formatInr } from "@/lib/format";
 import { costSegments } from "@/lib/projects/visuals";
+import { budgetFit, estimateEmi, EMI_ASSUMPTION } from "@/lib/projects/signals";
+import { formatInr, formatInrShort } from "@/lib/format";
 
 /** One colour per part of the cost, matching the swatches in the list. */
 const SEGMENT = {
@@ -38,6 +39,7 @@ export function TrueCost({ rows, parking, otherCharges, maintenanceDeposit, stat
   const choices = available.length ? available : rows;
   const [i, setI] = useState(0);
   const [buyer, setBuyer] = useState<Buyer>("man-or-joint");
+  const [budgetLakh, setBudgetLakh] = useState("");
   const row = choices[i]!;
   const cost = allInCost({ price: row.price, carpetSqft: row.carpetSqft, parking, otherCharges, maintenanceDeposit, status, civicBody, buyer });
 
@@ -100,6 +102,7 @@ export function TrueCost({ rows, parking, otherCharges, maintenanceDeposit, stat
           </tr>
         </tfoot>
       </table>
+      <BudgetCheck total={cost.total} agreement={cost.items.find((x) => x.key === "agreement")!.amount} budgetLakh={budgetLakh} onChange={setBudgetLakh} />
       <p className="mt-4 text-sm text-slate">
         Stamp duty and registration use our{" "}
         <Link href="/calculators/stamp-duty-calculator" className="font-semibold text-navy underline-offset-4 hover:underline">
@@ -108,6 +111,51 @@ export function TrueCost({ rows, parking, otherCharges, maintenanceDeposit, stat
         &apos;s rates, on the agreement value. If the ready reckoner value is higher, duty is charged on that instead.
         {status !== "ready" && " GST no longer applies once a project has its completion certificate."} Monthly maintenance and the
         home loan are not included.
+      </p>
+    </div>
+  );
+}
+
+/** "Does it fit me?": the buyer's budget against the total, plus a rough EMI. Typed figures stay in the browser. */
+function BudgetCheck({ total, agreement, budgetLakh, onChange }: { total: number; agreement: number; budgetLakh: string; onChange: (v: string) => void }) {
+  const budget = Number(budgetLakh) * 1e5;
+  const fit = budget > 0 ? budgetFit(total, budget) : null;
+  return (
+    <div className="mt-6 rounded-xl border border-line bg-white p-5">
+      <label htmlFor="tc-budget" className="font-semibold text-basalt">
+        Does it fit your budget?
+      </label>
+      <div className="mt-2 flex max-w-xs items-center gap-2">
+        <span className="text-slate">₹</span>
+        <input
+          id="tc-budget"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="e.g. 90"
+          value={budgetLakh}
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9.]/g, ""))}
+          className="w-full rounded-md border border-mist-strong bg-white px-3 py-2 tabular-nums text-basalt focus:border-navy focus:outline-none"
+          aria-describedby="tc-budget-note"
+        />
+        <span className="text-slate">lakh</span>
+      </div>
+      <p className="mt-3 min-h-6" aria-live="polite">
+        {fit &&
+          (fit.fits ? (
+            <span className="font-semibold text-emerald-800">Within your budget, with {formatInrShort(fit.diff)} to spare.</span>
+          ) : (
+            <span className="font-semibold text-gold-deep">{formatInrShort(fit.diff)} over your budget.</span>
+          ))}
+      </p>
+      <p className="text-basalt">
+        Rough EMI: <span className="font-semibold tabular-nums">{formatInr(estimateEmi(agreement))} a month</span>
+      </p>
+      <p id="tc-budget-note" className="mt-1 text-sm text-slate">
+        Assumes a {EMI_ASSUMPTION.loanPct}% loan at {EMI_ASSUMPTION.ratePct}% for {EMI_ASSUMPTION.years} years.{" "}
+        <Link href="/calculators/emi-calculator" className="font-semibold text-navy underline-offset-4 hover:underline">
+          Try your own figures
+        </Link>
+        . Your budget is not saved or sent anywhere.
       </p>
     </div>
   );

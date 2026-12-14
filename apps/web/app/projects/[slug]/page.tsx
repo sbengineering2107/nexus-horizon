@@ -24,9 +24,12 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { LeadForm } from "@/components/leads/lead-form";
 import { ProjectCard } from "@/components/projects/project-card";
 import { TrueCost } from "@/components/projects/true-cost";
+import { AtAGlance, Takeaway } from "@/components/projects/decision";
+import { Checklist } from "@/components/projects/checklist";
+import { CommutePicker } from "@/components/projects/commute-picker";
+import { checklistSteps, projectSignals, takeaways, type SectionId } from "@/lib/projects/signals";
 import {
   AmenityGrid,
-  CommuteBars,
   DeliveryRecord,
   DensityMeter,
   FactTiles,
@@ -70,7 +73,19 @@ const DELAY_CONTEXT = {
   label: "Moneylife analysis, Nov 2026",
 };
 
-function Section({ id, title, children, intro }: { id: string; title: string; intro?: React.ReactNode; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  children,
+  intro,
+  takeaway,
+}: {
+  id: string;
+  title: string;
+  intro?: React.ReactNode;
+  takeaway?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border-t border-line pt-10">
       <h2 id={`${id}-h`} className="text-2xl sm:text-[1.75rem]">
@@ -78,6 +93,9 @@ function Section({ id, title, children, intro }: { id: string; title: string; in
       </h2>
       {intro && <p className="mt-2 max-w-2xl text-slate">{intro}</p>}
       <div className="mt-6">{children}</div>
+      {takeaway && <Takeaway text={takeaway} />}
+      {/* The checklist ticks this section once its end has been seen. */}
+      <span data-check-end={id} aria-hidden="true" className="block h-px" />
     </section>
   );
 }
@@ -104,6 +122,9 @@ export default async function ProjectPage({ params }: Props) {
   const similar = inArea.filter((o) => o.slug !== p.slug).slice(0, 3);
   const others = similar.length ? similar : all.filter((o) => o.slug !== p.slug).slice(0, 3);
   const r = p.rera;
+  const signals = projectSignals(p, all, dev);
+  const steps = checklistSteps(p, Boolean(dev));
+  const take: Partial<Record<SectionId, string>> = takeaways(p, dev);
   const keyFacts: KeyFact[] = [
     { icon: "price", label: "Price", value: priceRange(p) },
     { icon: "area", label: "Homes", value: `${bhkLabel(p.bhks)}, ${p.carpetMin}–${p.carpetMax} sq ft` },
@@ -184,6 +205,10 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       )}
 
+      <div className="mt-12">
+        <AtAGlance signals={signals} />
+      </div>
+
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_22rem]">
         {/* min-w-0 lets wide tables scroll inside their box instead of widening the page on phones. */}
         <div className="min-w-0 space-y-12">
@@ -218,6 +243,7 @@ export default async function ProjectPage({ params }: Props) {
           <Section
             id="maharera"
             title="MahaRERA record"
+            takeaway={take.maharera}
             intro={
               <>
                 As registered with MahaRERA, checked on {dayLabel(r.checkedOn)}.{" "}
@@ -275,6 +301,7 @@ export default async function ProjectPage({ params }: Props) {
           <Section
             id="prices"
             title="Prices and flat types"
+            takeaway={take.prices}
             intro={`Price as of ${dayLabel(p.prices.asOf)}. Source: ${p.prices.source}. Rates are per sq ft of RERA carpet area, so they compare fairly with other projects.`}
           >
             <PriceBars rows={p.prices.rows} />
@@ -294,7 +321,7 @@ export default async function ProjectPage({ params }: Props) {
             )}
           </Section>
 
-          <Section id="true-cost" title="True cost" intro="What you pay in total to get the keys, for the flat type you pick.">
+          <Section id="true-cost" title="True cost" takeaway={take["true-cost"]} intro="What you pay in total to get the keys, for the flat type you pick.">
             <TrueCost
               rows={p.prices.rows}
               parking={p.prices.parking}
@@ -309,9 +336,10 @@ export default async function ProjectPage({ params }: Props) {
             <Section
               id="location"
               title="Location and commute"
+              takeaway={take.location}
               intro={`Drive times on a weekday at 9 am, recorded ${dayLabel(p.commute.recordedOn)}. ${p.address}.`}
             >
-              <CommuteBars items={p.commute.items} />
+              <CommutePicker items={p.commute.items} />
               <div className="mt-6">
                 <NearbyList metro={p.nearby.metro} schools={p.nearby.schools} hospitals={p.nearby.hospitals} />
               </div>
@@ -323,7 +351,7 @@ export default async function ProjectPage({ params }: Props) {
             </Section>
           )}
 
-          <Section id="facts" title="Project facts">
+          <Section id="facts" title="Project facts" takeaway={take.facts}>
             <FactTiles tiles={factTiles} />
             {p.densityPerAcre !== null && (
               <div className="mt-5">
@@ -339,7 +367,7 @@ export default async function ProjectPage({ params }: Props) {
           </Section>
 
           {dev && (
-            <Section id="developer" title={`About ${dev.name}`}>
+            <Section id="developer" title={`About ${dev.name}`} takeaway={take.developer}>
               <p className="max-w-2xl text-basalt">{dev.about}</p>
               <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {dev.founded && <Fact label="Founded" value={dev.founded} />}
@@ -363,8 +391,8 @@ export default async function ProjectPage({ params }: Props) {
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-xl border border-line bg-white p-6">
+        <aside className="flex flex-col gap-5">
+          <div id="visit" className="scroll-mt-24 rounded-xl border border-line bg-white p-6">
             <h2 className="text-xl">Visit {p.name} with an advisor</h2>
             <p className="mt-2 text-[0.95rem] text-slate">
               Free site visit, no charge to you. One advisor calls you; we never share your number.
@@ -387,6 +415,9 @@ export default async function ProjectPage({ params }: Props) {
                 WhatsApp
               </a>
             </div>
+          </div>
+          <div className="lg:sticky lg:top-24">
+            <Checklist steps={steps} />
           </div>
         </aside>
       </div>

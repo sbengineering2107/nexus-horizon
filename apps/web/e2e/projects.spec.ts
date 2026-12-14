@@ -111,3 +111,22 @@ test.describe("on a desktop screen", () => {
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "New Projects" })).toHaveAttribute("href", "/projects");
 });
 });
+
+test("decision aids: signals, budget check, commute pick and the checklist", async ({ page }) => {
+  await page.goto("/projects/cedarleaf-residences");
+  const glance = page.getByRole("region", { name: "At a glance" });
+  await expect(glance).toContainText("Moved 8 months");
+  await expect(glance).toContainText("2 of 2 past projects late");
+
+  await page.getByLabel("Does it fit your budget?").fill("80");
+  await expect(page.getByRole("region", { name: "True cost" })).toContainText("₹7.4 L over your budget.");
+
+  await page.getByRole("button", { name: "Hinjewadi Phase 1" }).click();
+  await expect(page.getByRole("region", { name: "Location and commute" })).toContainText("a short daily commute");
+
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 500);
+  await page.locator('[data-check-end="developer"]').scrollIntoViewIfNeeded();
+  const list = page.getByRole("navigation", { name: "Your checklist" });
+  if (await list.isVisible()) await expect(list).toContainText("All checked");
+  else await expect(page.locator("[data-checklist-bar]")).toContainText("All checked");
+});
