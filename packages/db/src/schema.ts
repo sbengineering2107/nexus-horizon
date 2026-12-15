@@ -79,10 +79,10 @@ export type ProjectTake = {
   reviewedOn: string;
 };
 export type ProjectBuilding = {
-  landAcres: number;
+  landAcres?: number;
   towers: number;
-  floors: string;
-  units: number;
+  floors?: string;
+  units?: number;
   flatsPerFloor?: number;
   liftsPerTower?: number;
   openSpacePct?: number;

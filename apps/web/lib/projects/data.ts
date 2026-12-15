@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { createCatalogStore, parseCatalogFile } from "@nh/db/catalog";
 import sampleFile from "@nh/db/samples";
+import realFile from "@nh/db/data";
 import { getArea } from "@/lib/content/areas";
 import { carpetRate, density, monthsSlipped, pctBooked } from "./calc";
 import type { DeveloperRecord, ProjectRecord, ProjectView } from "./types";
@@ -39,7 +40,7 @@ function toView(p: ProjectRecord, devName: string): ProjectView {
     slip: p.rera.originalCompletion && p.rera.currentCompletion ? monthsSlipped(p.rera.originalCompletion, p.rera.currentCompletion) : null,
     ...possessionOf(p),
     booked: p.rera.unitsBooked !== undefined && p.rera.unitsTotal ? pctBooked(p.rera.unitsBooked, p.rera.unitsTotal) : null,
-    densityPerAcre: p.building ? density(p.building.units, p.building.landAcres) : null,
+    densityPerAcre: p.building?.units && p.building.landAcres ? density(p.building.units, p.building.landAcres) : null,
   };
 }
 
@@ -110,8 +111,12 @@ const perRender = cache((url: string) => fetchCatalog(url));
  */
 function loadCatalog(env: Env): Promise<Catalog> {
   if (samplePreview(env)) {
-    const file = parseCatalogFile(sampleFile);
-    return Promise.resolve(toCatalog(file.projects, file.developers));
+    // Preview links show the samples plus every project in the import file, drafts included, so
+    // new projects can be reviewed before they are imported and published.
+    const samples = parseCatalogFile(sampleFile);
+    const real = parseCatalogFile(realFile);
+    const drafts = real.projects.map((p) => ({ ...p, published: true, draft: !p.published }));
+    return Promise.resolve(toCatalog([...samples.projects, ...drafts], [...samples.developers, ...real.developers]));
   }
   const url = env.DATABASE_URL;
   if (!url) return Promise.resolve(EMPTY);

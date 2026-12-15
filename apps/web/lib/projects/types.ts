@@ -9,6 +9,8 @@ export type PriceRow = ProjectRecord["prices"]["rows"][number];
 
 /** A project from the database, plus the figures the pages derive from it. */
 export type ProjectView = ProjectRecord & {
+  /** Preview links only: in the import file but not published on the live site. */
+  draft?: boolean;
   developerName: string;
   areaName: string;
   civicBody: "PMC" | "PCMC" | "PMRDA" | "Mixed";

@@ -119,10 +119,10 @@ export const projectInput = z.object({
   paymentPlan: z.array(z.object({ stage: z.string().min(2).max(80), pct: z.number().positive().max(100) })).default([]),
   conditions: z.array(z.string().min(10).max(300)).default([]),
   building: z.object({
-    landAcres: z.number().positive(),
+    landAcres: z.number().positive().optional(),
     towers: int(1),
-    floors: z.string().min(1).max(30),
-    units: int(1),
+    floors: z.string().min(1).max(30).optional(),
+    units: int(1).optional(),
     flatsPerFloor: int(1).optional(),
     liftsPerTower: int(1).optional(),
     openSpacePct: z.number().min(0).max(100).optional(),

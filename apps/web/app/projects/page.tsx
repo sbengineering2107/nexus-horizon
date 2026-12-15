@@ -51,9 +51,9 @@ export default async function ProjectsPage() {
       <div className="mt-8 max-w-3xl">
         <h1 className="text-4xl sm:text-5xl">New projects in Pune</h1>
         <p className="mt-4 text-lg text-slate">
-          {projects.length} {projects.length === 1 ? "project" : "projects"}, each checked by our team: prices on carpet area,
-          the MahaRERA record as of the date shown, and our honest take. Brochures and price sheets are never behind a form,
-          and site visits with an advisor are free.
+          {projects.length} {projects.length === 1 ? "project" : "projects"} with prices on carpet area, the MahaRERA record
+          once we have checked it, and our honest take where we have visited. Brochures and price sheets are never behind a
+          form, and site visits with an advisor are free.
         </p>
       </div>
       <div className="mt-10">

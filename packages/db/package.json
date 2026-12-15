@@ -10,7 +10,8 @@
     "./catalog": "./src/catalog.ts",
     "./migrate": "./src/migrate.ts",
     "./import": "./src/import.ts",
-    "./samples": "./seed/samples/catalog.json"
+    "./samples": "./seed/samples/catalog.json",
+    "./data": "./data/catalog.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

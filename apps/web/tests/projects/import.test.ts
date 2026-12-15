@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, test } from "vitest";
 import { createCatalogStore } from "@nh/db/catalog";
-import { importCatalog, seedSamples } from "@nh/db/import";
+import { importCatalog, SAMPLES_FILE, seedSamples } from "@nh/db/import";
 import { migrateDb } from "@nh/db/migrate";
 
 const samples = JSON.parse(readFileSync(join(__dirname, "../../../../packages/db/seed/samples/catalog.json"), "utf8"));
@@ -75,4 +75,14 @@ describe("review before publishing", () => {
     expect(r.missing).toEqual([]);
     expect(r.score).toBe(100);
   });
+});
+
+test("the real import file is valid, and every published project shows a MahaRERA number", async () => {
+  const { parseCatalogFile } = await import("@nh/db/catalog");
+  const file = parseCatalogFile(JSON.parse(readFileSync(join(SAMPLES_FILE, "..", "..", "..", "data", "catalog.json"), "utf8")));
+  expect(file.projects.length).toBeGreaterThan(0);
+  for (const p of file.projects.filter((x) => x.published)) {
+    expect(p.rera.numbers.length + p.towers.filter((t) => t.reraNumber).length, p.slug).toBeGreaterThan(0);
+    expect(p.sample, p.slug).toBe(false);
+  }
 });

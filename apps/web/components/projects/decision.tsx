@@ -19,7 +19,9 @@ export function AtAGlance({ signals }: { signals: Signal[] }) {
           At a glance
         </h2>
         <p className="text-sm text-slate">
-          {good} good sign{good === 1 ? "" : "s"}, {watch} worth checking. Tap one to see the detail.
+          {good + watch > 0
+            ? `${good} good sign${good === 1 ? "" : "s"}, ${watch} worth checking. Tap one to see the detail.`
+            : "More signals appear once we have checked the project on MahaRERA."}
         </p>
       </div>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -93,3 +93,8 @@ test("a pre-launch project without a MahaRERA check gets a grey possession signa
     "Possession is expected between Dec 2027 and May 2030, depending on the tower. Ask us to confirm on MahaRERA before you pay a token.",
   );
 });
+
+test("fictional samples are never used to rank a real project's price", () => {
+  const real = { ...cedar, slug: "real-one", sample: false };
+  expect(byKey(projectSignals(real, [...all, real], sampleRealty)).price).toBeUndefined();
+});

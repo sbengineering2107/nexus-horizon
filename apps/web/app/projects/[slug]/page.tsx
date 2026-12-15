@@ -151,10 +151,10 @@ export default async function ProjectPage({ params }: Props) {
   const b = p.building;
   const factTiles: FactTile[] = b
     ? [
-        { icon: "land", label: "Land", value: `${b.landAcres} acres` },
+        ...(b.landAcres ? [{ icon: "land" as const, label: "Land", value: `${b.landAcres} acres` }] : []),
         { icon: "towers", label: "Towers", value: b.towers },
-        { icon: "floors", label: "Floors", value: b.floors },
-        { icon: "flats", label: "Flats", value: b.units },
+        ...(b.floors ? [{ icon: "floors" as const, label: "Floors", value: b.floors }] : []),
+        ...(b.units ? [{ icon: "flats" as const, label: "Flats", value: b.units }] : []),
         ...(b.flatsPerFloor ? [{ icon: "perFloor" as const, label: "Flats per floor", value: b.flatsPerFloor }] : []),
         ...(b.liftsPerTower ? [{ icon: "lifts" as const, label: "Lifts per tower", value: b.liftsPerTower }] : []),
         ...(b.openSpacePct !== undefined ? [{ icon: "open" as const, label: "Open space", value: `${b.openSpacePct}% (developer)` }] : []),
@@ -193,6 +193,11 @@ export default async function ProjectPage({ params }: Props) {
             )}
           </p>
           <p className="mt-4 max-w-2xl text-lg text-basalt">{p.summary}</p>
+          {p.draft && (
+            <p className="mt-3 inline-block rounded-md bg-gold/15 px-3 py-1 text-sm text-gold-deep">
+              Draft for review: not on the live site until it has its MahaRERA number and is published.
+            </p>
+          )}
           {p.sample && <p className="mt-3 inline-block rounded-md bg-mist px-3 py-1 text-sm text-slate">Sample project for preview: all names and figures are fictional.</p>}
         </div>
         <div className="mt-8">

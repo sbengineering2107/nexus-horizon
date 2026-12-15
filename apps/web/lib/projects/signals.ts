@@ -109,7 +109,7 @@ export function projectSignals(p: ProjectView, peers: ProjectView[], dev: Develo
     });
   }
 
-  const sameArea = peers.filter((o) => o.area === p.area);
+  const sameArea = peers.filter((o) => o.area === p.area && o.sample === p.sample);
   if (sameArea.length >= 2) {
     const sorted = [...sameArea].sort((a, b) => a.rateMin - b.rateMin);
     const rank = sorted.findIndex((o) => o.slug === p.slug);
