@@ -258,8 +258,3 @@
     padding-bottom: 4.5rem;
   }
 }
-
-/* Team area: no floating Call/WhatsApp buttons. */
-body:has([data-admin]) [data-testid="floating-contact"] {
-  display: none;
-}

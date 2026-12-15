@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "review_status" text DEFAULT 'draft' NOT NULL;

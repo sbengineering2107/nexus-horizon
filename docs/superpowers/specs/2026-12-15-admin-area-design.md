@@ -1,4 +1,7 @@
-# Team admin area — design
+# Team admin area — design (superseded)
+
+> Superseded the same day: project management moves into the CRM, which already has sign-in and roles.
+> The website exposes endpoints for it instead; see `docs/crm-projects-api.md`.
 
 Agreed with Suyash on 15 Dec 2026.
 

@@ -242,36 +242,3 @@ export type Developer = typeof developers.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type ProjectPrice = typeof projectPrices.$inferSelect;
 export type ProjectReraCheck = typeof projectReraChecks.$inferSelect;
-
-/* ───────────────────────── Team admin area ─────────────────────────
- * Sign-in is by one-time emailed link; only hashes of tokens are stored.
- */
-export const adminRoleEnum = pgEnum("admin_role", ["owner", "editor"]);
-
-export const adminUsers = pgTable("admin_users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull().unique(),
-  name: text("name"),
-  role: adminRoleEnum("role").notNull().default("editor"),
-  disabled: boolean("disabled").notNull().default(false),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
-});
-
-export const adminLoginTokens = pgTable("admin_login_tokens", {
-  tokenHash: text("token_hash").primaryKey(),
-  email: text("email").notNull(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  usedAt: timestamp("used_at", { withTimezone: true }),
-});
-
-export const adminSessions = pgTable("admin_sessions", {
-  tokenHash: text("token_hash").primaryKey(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => adminUsers.id, { onDelete: "cascade" }),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export type AdminUser = typeof adminUsers.$inferSelect;
