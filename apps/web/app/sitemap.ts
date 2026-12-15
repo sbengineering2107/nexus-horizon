@@ -5,7 +5,7 @@ import { getAreas } from "@/lib/content/areas";
 import { CATEGORIES, getPosts, getPostsByCategory } from "@/lib/content/blog";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { PAGE_UPDATED } from "@/lib/seo/page-dates";
-import { getDevelopers, getVisibleProjects } from "@/lib/projects/data";
+import { getDevelopers, getVisibleProjects, unlistedMode } from "@/lib/projects/data";
 import { awaitingRegistration } from "@/lib/projects/format";
 
 /** Rebuilt hourly so newly published projects are listed without a redeploy. */
@@ -13,8 +13,8 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Pre-launch projects without a MahaRERA number stay out of search until they are registered.
-  const listed = (await getVisibleProjects()).filter((p) => !awaitingRegistration(p));
-  const listedDevelopers = await getDevelopers();
+  const listed = unlistedMode() ? [] : (await getVisibleProjects()).filter((p) => !awaitingRegistration(p));
+  const listedDevelopers = unlistedMode() ? [] : await getDevelopers();
   const services = getServices();
   const latest = services.map((s) => s.updated).sort().at(-1);
   const home = [latest, PAGE_UPDATED["/"]].filter(Boolean).sort().at(-1);

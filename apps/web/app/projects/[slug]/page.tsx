@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@nh/ui";
-import { getDeveloper, getProject, getProjectsInArea, getVisibleProjects } from "@/lib/projects/data";
+import { getDeveloper, getProject, getProjectsInArea, getVisibleProjects, unlistedMode } from "@/lib/projects/data";
 import {
   bhkLabel,
   dayLabel,
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `${p.name} by ${p.developerName} in ${p.areaName}, Pune: ${bhkLabel(p.bhks)} from ${formatInrShort(p.priceMin)}, ${rateRange(p)} per sq ft carpet. ${possessionLabel(p)}.`,
     path: `/projects/${p.slug}`,
     // Pre-launch projects stay out of search until they have a MahaRERA number.
-    noindex: awaitingRegistration(p),
+    noindex: unlistedMode() || awaitingRegistration(p),
   });
 }
 
@@ -207,7 +207,7 @@ export default async function ProjectPage({ params }: Props) {
           )}
           {p.draft && (
             <p className="mt-3 inline-block rounded-md bg-gold/15 px-3 py-1 text-sm text-gold-deep">
-              Draft for review: not on the live site until it has its MahaRERA number and is published.
+              Draft: details are still being checked by our team.
             </p>
           )}
           {p.sample && <p className="mt-3 inline-block rounded-md bg-mist px-3 py-1 text-sm text-slate">Sample project for preview: all names and figures are fictional.</p>}

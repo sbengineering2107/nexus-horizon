@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@nh/ui";
 import { getAreas } from "@/lib/content/areas";
-import { getDevelopers, getVisibleProjects, projectsEnabled } from "@/lib/projects/data";
+import { getDevelopers, getVisibleProjects, projectsEnabled, unlistedMode } from "@/lib/projects/data";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ProjectsBrowser, type BrowserProject } from "@/components/projects/projects-browser";
@@ -13,6 +13,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     "New and ready projects in Pune with prices on carpet area, MahaRERA dates checked by our team, and an advisor's honest take on each. Free site visits.",
   path: "/projects",
+  noindex: unlistedMode(),
 });
 
 /** Only what the listing needs, so the page doesn't ship every project's full write-up. */

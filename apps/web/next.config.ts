@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
     // Project photos uploaded to Vercel Blob.
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
+  // Unlisted project pages (PROJECTS_UNLISTED=1): tell every crawler not to index or follow them,
+  // on top of the noindex meta tag.
+  async headers() {
+    if (process.env.PROJECTS_UNLISTED !== "1") return [];
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
+    return ["/projects", "/projects/:path*", "/developers/:path*"].map((source) => ({ source, headers: noindex }));
+  },
   // Calculators moved from /tools to /calculators (better search match); keep old links working.
   async redirects() {
     return [
