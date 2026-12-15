@@ -51,15 +51,21 @@ function buildRows(list: ProjectView[]): CompareRow[] {
     row("Homes", (p) => `${bhkLabel(p.bhks)}, ${p.carpetMin}–${p.carpetMax} sq ft`),
     row("True cost, cheapest flat", cheapestAllIn),
     row("Possession", possessionValue),
-    row("MahaRERA date", (p) => (p.slip === 0 ? `On its date (${monthLabel(p.rera.currentCompletion)})` : `Moved ${p.slip} months, to ${monthLabel(p.rera.currentCompletion)}`)),
+    row("MahaRERA date", (p) =>
+      p.slip === null || !p.rera.currentCompletion
+        ? "Awaiting check"
+        : p.slip === 0
+          ? `On its date (${monthLabel(p.rera.currentCompletion)})`
+          : `Moved ${p.slip} months, to ${monthLabel(p.rera.currentCompletion)}`,
+    ),
     row("Flats booked", (p) => (p.booked === null ? undefined : `${p.booked}%`)),
     row("Complaints on MahaRERA", (p) => (p.rera.complaints === undefined ? undefined : String(p.rera.complaints))),
     row("Flats per acre", (p) => (p.densityPerAcre === null ? undefined : String(p.densityPerAcre))),
-    row("Open space", (p) => (p.building.openSpacePct === undefined ? undefined : `${p.building.openSpacePct}% (developer's figure)`)),
+    row("Open space", (p) => (p.building?.openSpacePct === undefined ? undefined : `${p.building.openSpacePct}% (developer's figure)`)),
     row("Commute at 9 am", (p) => p.commute?.items.map((c) => `${c.to}: ${c.minutes} min`).join("; ")),
-    row("Delay risk (our view)", (p) => `${p.take.delayRisk[0]!.toUpperCase()}${p.take.delayRisk.slice(1)}`),
-    row("Main strength", (p) => p.take.strengths[0]),
-    row("Main thing to watch", (p) => p.take.watch[0]),
+    row("Delay risk (our view)", (p) => (p.take ? `${p.take.delayRisk[0]!.toUpperCase()}${p.take.delayRisk.slice(1)}` : undefined)),
+    row("Main strength", (p) => p.take?.strengths[0]),
+    row("Main thing to watch", (p) => p.take?.watch[0]),
   ];
 }
 

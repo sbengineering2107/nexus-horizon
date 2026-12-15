@@ -3,7 +3,7 @@
  * database. The website reads through listProjects/listDevelopers; the import command writes
  * through upsertDeveloper/upsertProject.
  */
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { getDb } from "./connection";
@@ -39,39 +39,60 @@ export const projectInput = z.object({
   address: z.string().min(5).max(200),
   geo: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).optional(),
   type: z.enum(["residential", "commercial"]).default("residential"),
-  status: z.enum(["new-launch", "under-construction", "ready"]),
+  /** pre-launch: tokens/EOI open, MahaRERA details may still be awaited. */
+  status: z.enum(["pre-launch", "new-launch", "under-construction", "ready"]),
   /** Shown on the live site only when true (and not a sample). */
   published: z.boolean().default(false),
   sample: z.boolean().default(false),
   /** A developer Nexus Horizon works with as a channel partner; disclosed on the page. */
   partner: z.boolean().default(false),
   summary: z.string().min(40).max(300),
-  rera: z.object({
-    numbers: z.array(z.string().min(5)).min(1),
-    registeredOn: day.optional(),
-    originalCompletion: yearMonth,
-    currentCompletion: yearMonth,
-    extensions: int().default(0),
+  /** Project background: the township or phase, the developer's pitch in plain words. */
+  background: z.string().min(40).max(1500).optional(),
+  highlights: z.array(z.string().min(3).max(120)).max(8).default([]),
+  /** MahaRERA as checked by us. Completion dates and the check date come together, or not at all. */
+  rera: z
+    .object({
+      numbers: z.array(z.string().min(5)).default([]),
+      registeredOn: day.optional(),
+      originalCompletion: yearMonth.optional(),
+      currentCompletion: yearMonth.optional(),
+    extensions: int().optional(),
     unitsTotal: int(1).optional(),
     unitsBooked: int().optional(),
     complaints: int().optional(),
     litigation: z.boolean().optional(),
     progressPct: z.number().min(0).max(100).optional(),
-    progressAsOf: day.optional(),
-    checkedOn: day,
-  }),
+      progressAsOf: day.optional(),
+      checkedOn: day.optional(),
+    })
+    .refine(
+      (r) => [r.originalCompletion, r.currentCompletion, r.checkedOn].every((v) => v === undefined) || [r.originalCompletion, r.currentCompletion, r.checkedOn].every((v) => v !== undefined),
+      "originalCompletion, currentCompletion and checkedOn go together: give all three or none",
+    )
+    .refine(
+      (r) =>
+        r.checkedOn !== undefined ||
+        [r.unitsTotal, r.unitsBooked, r.complaints, r.litigation, r.progressPct, r.progressAsOf].every((v) => v === undefined),
+      "MahaRERA figures (units, complaints, progress…) need the dates and checkedOn of that check",
+    ),
   /** The developer's own target date, often earlier than the MahaRERA date. */
   developerPossession: yearMonth.optional(),
   prices: z.object({
     asOf: day,
     source: z.string().min(3).max(120),
+    /** How firm the prices are: exact sheet, "onwards", launch price (may change), or negotiable. */
+    priceType: z.enum(["exact", "onwards", "launch", "negotiable"]).default("exact"),
     rows: z
       .array(
         z.object({
           label: z.string().min(3).max(40),
           bhk: z.number().min(1).max(6),
           carpetSqft: z.number().int().min(200).max(10000),
+          carpetSqftMax: z.number().int().min(200).max(10000).optional(),
           price: z.number().int().min(5_00_000),
+          priceMax: z.number().int().min(5_00_000).optional(),
+          tower: z.string().min(1).max(40).optional(),
           soldOut: z.boolean().default(false),
         }),
       )
@@ -81,15 +102,31 @@ export const projectInput = z.object({
     maintenanceDeposit: int().default(0),
     maintenancePerMonth: int().optional(),
   }),
+  towers: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(40),
+        reraNumber: z.string().min(5).optional(),
+        possession: yearMonth.optional(),
+        status: z.enum(["available", "sold-out", "pre-launch"]),
+        note: z.string().max(160).optional(),
+      }),
+    )
+    .default([]),
+  booking: z
+    .object({ tokens: z.array(z.object({ label: z.string().min(2).max(40), amount: int(1) })).min(1), note: z.string().max(200).optional() })
+    .optional(),
+  paymentPlan: z.array(z.object({ stage: z.string().min(2).max(80), pct: z.number().positive().max(100) })).default([]),
+  conditions: z.array(z.string().min(10).max(300)).default([]),
   building: z.object({
-    landAcres: z.number().positive(),
+    landAcres: z.number().positive().optional(),
     towers: int(1),
-    floors: z.string().min(1).max(30),
-    units: int(1),
+    floors: z.string().min(1).max(30).optional(),
+    units: int(1).optional(),
     flatsPerFloor: int(1).optional(),
     liftsPerTower: int(1).optional(),
     openSpacePct: z.number().min(0).max(100).optional(),
-  }),
+  }).optional(),
   commute: z
     .object({
       recordedOn: day,
@@ -110,7 +147,7 @@ export const projectInput = z.object({
     delayRiskNote: z.string().min(10).max(240),
     by: z.string().min(3).max(80),
     reviewedOn: day,
-  }),
+  }).optional(),
   siteVisitOn: day.optional(),
   /** Image URLs: site paths (/project-samples/…) or https URLs (e.g. Vercel Blob). */
   images: z
@@ -157,6 +194,10 @@ export type CatalogStore = {
   /** Every price sheet for a project, oldest first. */
   priceHistory(projectSlug: string): Promise<PriceSheet[]>;
   upsertDeveloper(d: DeveloperInput): Promise<void>;
+  /** Team area: every project with its workflow state, newest change first. */
+  adminSummaries(): Promise<{ slug: string; name: string; status: string; published: boolean; reviewStatus: "draft" | "ready"; updatedAt: Date }[]>;
+  setPublished(slug: string, published: boolean): Promise<void>;
+  setReviewStatus(slug: string, status: "draft" | "ready"): Promise<void>;
   upsertProject(p: ProjectInput): Promise<void>;
 };
 
@@ -196,7 +237,7 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
         const latestAsOf = own.at(-1)?.asOf;
         const sheet = own.filter((x) => x.asOf === latestAsOf);
         const check = checks.filter((c) => c.projectId === p.id).at(-1);
-        if (!sheet.length || !check) throw new Error(`Project "${p.slug}" has no price sheet or MahaRERA check.`);
+        if (!sheet.length) throw new Error(`Project "${p.slug}" has no price sheet.`);
 
         return clean({
           slug: p.slug,
@@ -211,36 +252,56 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
           sample: p.sample,
           partner: p.partner,
           summary: p.summary,
-          rera: clean({
-            numbers: p.reraNumbers,
-            registeredOn: opt(p.reraRegisteredOn),
-            originalCompletion: check.originalCompletion,
-            currentCompletion: check.currentCompletion,
-            extensions: check.extensions,
-            unitsTotal: opt(check.unitsTotal),
-            unitsBooked: opt(check.unitsBooked),
-            complaints: opt(check.complaints),
-            litigation: opt(check.litigation),
-            progressPct: opt(check.progressPct),
-            progressAsOf: opt(check.progressAsOf),
-            checkedOn: check.checkedOn,
-          }),
+          background: opt(p.background),
+          highlights: p.highlights,
+          towers: p.towers.map((t) => clean(t)),
+          booking: opt(p.booking),
+          paymentPlan: p.paymentPlan,
+          conditions: p.conditions,
+          rera: check
+            ? clean({
+                numbers: p.reraNumbers,
+                registeredOn: opt(p.reraRegisteredOn),
+                originalCompletion: check.originalCompletion,
+                currentCompletion: check.currentCompletion,
+                extensions: check.extensions,
+                unitsTotal: opt(check.unitsTotal),
+                unitsBooked: opt(check.unitsBooked),
+                complaints: opt(check.complaints),
+                litigation: opt(check.litigation),
+                progressPct: opt(check.progressPct),
+                progressAsOf: opt(check.progressAsOf),
+                checkedOn: check.checkedOn,
+              })
+            : clean({ numbers: p.reraNumbers, registeredOn: opt(p.reraRegisteredOn) }),
           developerPossession: opt(p.developerPossession),
           prices: clean({
             asOf: sheet[0]!.asOf,
             source: sheet[0]!.source,
-            rows: sheet.map((r) => ({ label: r.label, bhk: r.bhk, carpetSqft: r.carpetSqft, price: r.price, soldOut: r.soldOut })),
+            priceType: p.priceType as ProjectRecord["prices"]["priceType"],
+            rows: sheet.map((r) =>
+              clean({
+                label: r.label,
+                bhk: r.bhk,
+                carpetSqft: r.carpetSqft,
+                carpetSqftMax: opt(r.carpetSqftMax),
+                price: r.price,
+                priceMax: opt(r.priceMax),
+                tower: opt(r.tower),
+                soldOut: r.soldOut,
+              }),
+            ),
             parking: p.parking,
             otherCharges: p.otherCharges,
             maintenanceDeposit: p.maintenanceDeposit,
             maintenancePerMonth: opt(p.maintenancePerMonth),
           }),
-          building: clean(p.building),
+          building: p.building ? clean(p.building) : undefined,
           commute: opt(p.commute),
           nearby: p.nearby,
           amenities: p.amenities,
           banks: p.banks,
-          take: p.take,
+          take: opt(p.take),
           siteVisitOn: opt(p.siteVisitOn),
           images: p.images,
           brochure: opt(p.brochure),
@@ -289,6 +350,22 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
       return sheets;
     },
 
+    async adminSummaries() {
+      const rows = await db
+        .select({ slug: projects.slug, name: projects.name, status: projects.status, published: projects.published, reviewStatus: projects.reviewStatus, updatedAt: projects.updatedAt })
+        .from(projects)
+        .orderBy(desc(projects.updatedAt));
+      return rows.map((r) => ({ ...r, reviewStatus: r.reviewStatus === "ready" ? ("ready" as const) : ("draft" as const) }));
+    },
+
+    async setPublished(slug, published) {
+      await db.update(projects).set({ published, updatedAt: new Date() }).where(eq(projects.slug, slug));
+    },
+
+    async setReviewStatus(slug, status) {
+      await db.update(projects).set({ reviewStatus: status }).where(eq(projects.slug, slug));
+    },
+
     async upsertDeveloper(d) {
       const values = {
         slug: d.slug,
@@ -334,6 +411,13 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
         sample: p.sample,
         partner: p.partner,
         summary: p.summary,
+        background: p.background ?? null,
+        highlights: p.highlights,
+        towers: p.towers,
+        booking: p.booking ?? null,
+        paymentPlan: p.paymentPlan,
+        conditions: p.conditions,
+        priceType: p.prices.priceType,
         reraNumbers: p.rera.numbers,
         reraRegisteredOn: p.rera.registeredOn ?? null,
         developerPossession: p.developerPossession ?? null,
@@ -341,12 +425,12 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
         otherCharges: p.prices.otherCharges,
         maintenanceDeposit: p.prices.maintenanceDeposit,
         maintenancePerMonth: p.prices.maintenancePerMonth ?? null,
-        building: p.building,
+        building: p.building ?? null,
         commute: p.commute ?? null,
         nearby: p.nearby,
         amenities: p.amenities,
         banks: p.banks,
-        take: p.take,
+        take: p.take ?? null,
         siteVisitOn: p.siteVisitOn ?? null,
         images: p.images,
         brochure: p.brochure ?? null,
@@ -364,26 +448,42 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
       // a new date adds a sheet and keeps the old ones as history.
       await db.delete(projectPrices).where(and(eq(projectPrices.projectId, projectId), eq(projectPrices.asOf, p.prices.asOf)));
       await db.insert(projectPrices).values(
-        p.prices.rows.map((r) => ({ projectId, asOf: p.prices.asOf, source: p.prices.source, ...r })),
+        p.prices.rows.map((row) => ({
+          projectId,
+          asOf: p.prices.asOf,
+          source: p.prices.source,
+          label: row.label,
+          bhk: row.bhk,
+          carpetSqft: row.carpetSqft,
+          carpetSqftMax: row.carpetSqftMax ?? null,
+          price: row.price,
+          priceMax: row.priceMax ?? null,
+          tower: row.tower ?? null,
+          soldOut: row.soldOut,
+        })),
       );
 
-      const check = {
-        projectId,
-        checkedOn: p.rera.checkedOn,
-        originalCompletion: p.rera.originalCompletion,
-        currentCompletion: p.rera.currentCompletion,
-        extensions: p.rera.extensions,
-        unitsTotal: p.rera.unitsTotal ?? null,
-        unitsBooked: p.rera.unitsBooked ?? null,
-        complaints: p.rera.complaints ?? null,
-        litigation: p.rera.litigation ?? null,
-        progressPct: p.rera.progressPct ?? null,
-        progressAsOf: p.rera.progressAsOf ?? null,
-      };
-      await db
-        .insert(projectReraChecks)
-        .values(check)
-        .onConflictDoUpdate({ target: [projectReraChecks.projectId, projectReraChecks.checkedOn], set: check });
+      // MahaRERA checks are history: one row per check date. Pre-launch projects may have none yet.
+      const r = p.rera;
+      if (r.checkedOn && r.originalCompletion && r.currentCompletion) {
+        const check = {
+          projectId,
+          checkedOn: r.checkedOn,
+          originalCompletion: r.originalCompletion,
+          currentCompletion: r.currentCompletion,
+          extensions: r.extensions ?? 0,
+          unitsTotal: r.unitsTotal ?? null,
+          unitsBooked: r.unitsBooked ?? null,
+          complaints: r.complaints ?? null,
+          litigation: r.litigation ?? null,
+          progressPct: r.progressPct ?? null,
+          progressAsOf: r.progressAsOf ?? null,
+        };
+        await db
+          .insert(projectReraChecks)
+          .values(check)
+          .onConflictDoUpdate({ target: [projectReraChecks.projectId, projectReraChecks.checkedOn], set: check });
+      }
     },
   };
 }

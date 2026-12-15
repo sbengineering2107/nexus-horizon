@@ -28,7 +28,7 @@ describe("catalog store", () => {
     expect(r.prices.rows.map((x) => x.label)).toEqual(["2 BHK", "2 BHK large", "3 BHK"]);
     expect(r.prices.rows[1]).toMatchObject({ carpetSqft: 820, price: 10500000, soldOut: true });
     expect(r.rera).toMatchObject({ originalCompletion: "2027-12", currentCompletion: "2027-12", unitsBooked: 204, checkedOn: "2026-12-10" });
-    expect(r.take.strengths).toHaveLength(3);
+    expect(r.take?.strengths).toHaveLength(3);
     expect(r.images[0]).toEqual({ url: "/project-samples/sample-tower.jpg", alt: expect.any(String), width: 1152, height: 864 });
     expect(r.sample).toBe(true);
   });
@@ -74,4 +74,72 @@ describe("catalog store", () => {
     const p = parseCatalogFile(samples).projects[0]!;
     await expect(store.upsertProject({ ...p, slug: "orphan", developer: "no-such-developer" })).rejects.toThrow(/no-such-developer/);
   });
+});
+
+describe("projects with towers, pre-launch status and missing details", () => {
+  const minimal = {
+    slug: "test-prelaunch",
+    name: "Test Prelaunch",
+    developer: "sample-realty",
+    area: "balewadi",
+    address: "Near the riverside road, Balewadi, Pune",
+    status: "pre-launch",
+    summary: "A pre-launch project with only a price list so far, used to test that nothing else is required.",
+    background: "Phase 3 of a larger township. Expression-of-interest tokens are open; MahaRERA details are awaited for the new towers.",
+    highlights: ["Riverside location", "Double-balcony 3 BHK"],
+    rera: { numbers: [] },
+    prices: {
+      asOf: "2026-12-15",
+      source: "Developer launch message",
+      priceType: "launch",
+      rows: [
+        { label: "3 BHK", bhk: 3, carpetSqft: 1162, carpetSqftMax: 1218, price: 19900000, tower: "Phase 3" },
+        { label: "4 BHK", bhk: 4, carpetSqft: 1700, price: 26900000, priceMax: 28100000, tower: "C3" },
+      ],
+    },
+    towers: [
+      { name: "C1", reraNumber: "P52100047987", possession: "2027-12", status: "available" },
+      { name: "Verve", status: "sold-out", note: "All flats sold" },
+    ],
+    booking: { tokens: [{ label: "Gold token", amount: 72000 }], note: "Refundable as per developer terms" },
+    paymentPlan: [
+      { stage: "At booking", pct: 10 },
+      { stage: "On agreement", pct: 90 },
+    ],
+    conditions: ["Maintenance of ₹5 per sq ft for 18 months is paid in advance at possession."],
+    updated: "2026-12-15",
+  };
+
+  test("only the essentials are required, and everything round-trips", async () => {
+    const file = parseCatalogFile({ developers: [], projects: [minimal] });
+    await store.upsertProject(file.projects[0]!);
+    const p = (await store.listProjects()).find((x) => x.slug === "test-prelaunch")!;
+    expect(p.status).toBe("pre-launch");
+    expect(p.rera).toEqual({ numbers: [] });
+    expect(p.take).toBeUndefined();
+    expect(p.building).toBeUndefined();
+    expect(p.prices.priceType).toBe("launch");
+    expect(p.prices.rows[0]).toMatchObject({ carpetSqftMax: 1218, tower: "Phase 3" });
+    expect(p.prices.rows[1]).toMatchObject({ priceMax: 28100000 });
+    expect(p.towers).toEqual(minimal.towers);
+    expect(p.booking).toEqual(minimal.booking);
+    expect(p.paymentPlan).toEqual(minimal.paymentPlan);
+    expect(p.conditions).toEqual(minimal.conditions);
+    expect(p.background).toBe(minimal.background);
+    expect(p.highlights).toEqual(minimal.highlights);
+  });
+
+  test("a partial MahaRERA record is refused: the original and current dates and the check date go together", () => {
+    const bad = { ...minimal, rera: { numbers: ["P1"], originalCompletion: "2027-12" } };
+    expect(() => parseCatalogFile({ projects: [bad] })).toThrow(/rera/);
+  });
+});
+
+test("team workflow: review status and publishing are tracked per project", async () => {
+  await store.setReviewStatus("riverstone-heights", "ready");
+  await store.setPublished("riverstone-heights", false);
+  const r = (await store.adminSummaries()).find((x) => x.slug === "riverstone-heights")!;
+  expect(r).toMatchObject({ reviewStatus: "ready", published: false });
+  expect((await store.listProjects()).find((x) => x.slug === "riverstone-heights")!.published).toBe(false);
+  await store.setPublished("riverstone-heights", true);
 });

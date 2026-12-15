@@ -30,6 +30,24 @@ describe("before the listing tables exist (e.g. a preview build that skips migra
   }, 60_000);
 });
 
+describe("on a Vercel preview link", () => {
+  test("samples and import-file projects show from files when switched on, without touching the database", async () => {
+    const preview = { VERCEL_ENV: "preview", SHOW_SAMPLE_PROJECTS: "1", DATABASE_URL: "postgresql://unused@example.invalid/db" };
+    const list = await getVisibleProjects(preview);
+    expect(list.filter((p) => p.sample).map((p) => p.slug).sort()).toEqual(["cedarleaf-residences", "example-greens", "riverstone-heights"]);
+    // Projects from the import file show too, drafts marked as such.
+    const vtp = list.find((p) => p.slug === "vtp-vibrance");
+    expect(vtp).toMatchObject({ draft: true, sample: false });
+    expect(list.find((p) => p.slug === "dream-velmore")?.draft).toBe(false);
+    expect((await getDevelopers(preview)).length).toBeGreaterThanOrEqual(6);
+  });
+
+  test("not without the switch, and never in production", async () => {
+    expect(await getVisibleProjects({ VERCEL_ENV: "preview" })).toEqual([]);
+    expect(await getVisibleProjects({ VERCEL_ENV: "production", SHOW_SAMPLE_PROJECTS: "1" })).toEqual([]);
+  });
+});
+
 describe("without a database", () => {
   test("the listings section is simply off", async () => {
     expect(await getVisibleProjects({ SHOW_SAMPLE_PROJECTS: "1" })).toEqual([]);
@@ -75,7 +93,7 @@ describe("which projects are visible", () => {
     for (const p of await allProjectsForChecks(SHOW)) {
       expect(getArea(p.area), `${p.slug}: area ${p.area}`).not.toBeNull();
       expect(p.developerName, `${p.slug}: developer ${p.developer}`).toBeTruthy();
-      expect(p.rera.currentCompletion >= p.rera.originalCompletion || p.slip === 0, p.slug).toBe(true);
+      expect(p.slip === null || p.slip >= 0, p.slug).toBe(true);
       if (p.rera.unitsBooked !== undefined && p.rera.unitsTotal !== undefined) {
         expect(p.rera.unitsBooked, p.slug).toBeLessThanOrEqual(p.rera.unitsTotal);
       }

@@ -1,5 +1,7 @@
 import { cache } from "react";
-import { createCatalogStore } from "@nh/db/catalog";
+import { createCatalogStore, parseCatalogFile } from "@nh/db/catalog";
+import sampleFile from "@nh/db/samples";
+import realFile from "@nh/db/data";
 import { getArea } from "@/lib/content/areas";
 import { carpetRate, density, monthsSlipped, pctBooked } from "./calc";
 import type { DeveloperRecord, ProjectRecord, ProjectView } from "./types";
@@ -29,16 +31,32 @@ function toView(p: ProjectRecord, devName: string): ProjectView {
     areaName: area?.name ?? p.area,
     civicBody: area?.civicBody ?? "Mixed",
     priceMin: Math.min(...rows.map((r) => r.price)),
-    priceMax: Math.max(...rows.map((r) => r.price)),
+    priceMax: Math.max(...rows.map((r) => r.priceMax ?? r.price)),
     rateMin: Math.min(...rates),
     rateMax: Math.max(...rates),
     bhks: [...new Set(p.prices.rows.map((r) => r.bhk))].sort((a, b) => a - b),
     carpetMin: Math.min(...rows.map((r) => r.carpetSqft)),
-    carpetMax: Math.max(...rows.map((r) => r.carpetSqft)),
-    slip: monthsSlipped(p.rera.originalCompletion, p.rera.currentCompletion),
+    carpetMax: Math.max(...rows.map((r) => r.carpetSqftMax ?? r.carpetSqft)),
+    slip: p.rera.originalCompletion && p.rera.currentCompletion ? monthsSlipped(p.rera.originalCompletion, p.rera.currentCompletion) : null,
+    ...possessionOf(p),
     booked: p.rera.unitsBooked !== undefined && p.rera.unitsTotal ? pctBooked(p.rera.unitsBooked, p.rera.unitsTotal) : null,
-    densityPerAcre: density(p.building.units, p.building.landAcres),
+    densityPerAcre: p.building?.units && p.building.landAcres ? density(p.building.units, p.building.landAcres) : null,
   };
+}
+
+/** When to expect possession, from the best source we have. */
+function possessionOf(p: ProjectRecord): { possession: string | null; possessionLatest: string | null } {
+  const towerDates = p.towers
+    .filter((t) => t.status !== "sold-out" && t.possession)
+    .map((t) => t.possession!)
+    .sort();
+  if (p.rera.currentCompletion) return { possession: p.rera.currentCompletion, possessionLatest: null };
+  if (towerDates.length) {
+    const first = towerDates[0]!;
+    const last = towerDates.at(-1)!;
+    return { possession: first, possessionLatest: last !== first ? last : null };
+  }
+  return { possession: p.developerPossession ?? null, possessionLatest: null };
 }
 
 /** Postgres "relation does not exist" (42P01), possibly wrapped by Drizzle as the error's cause. */
@@ -47,6 +65,22 @@ function isMissingTable(error: unknown): boolean {
     if ((e as { code?: unknown }).code === "42P01") return true;
   }
   return false;
+}
+
+function toCatalog(projects: ProjectRecord[], developers: DeveloperRecord[]): Catalog {
+  const names = new Map(developers.map((d) => [d.slug, d.name]));
+  return {
+    projects: projects.map((p) => toView(p, names.get(p.developer) ?? "")).sort((a, b) => a.name.localeCompare(b.name)),
+    developers,
+  };
+}
+
+/**
+ * A Vercel preview link with SHOW_SAMPLE_PROJECTS=1 shows the fictional samples straight from the
+ * sample file, so the listing can be reviewed without putting fake projects in the real database.
+ */
+function samplePreview(env: Env): boolean {
+  return env.VERCEL_ENV === "preview" && samplesAllowed(env);
 }
 
 async function fetchCatalog(url: string): Promise<Catalog> {
@@ -59,11 +93,7 @@ async function fetchCatalog(url: string): Promise<Catalog> {
     if (isMissingTable(error)) return EMPTY;
     throw error;
   }
-  const names = new Map(developers.map((d) => [d.slug, d.name]));
-  return {
-    projects: projects.map((p) => toView(p, names.get(p.developer) ?? "")).sort((a, b) => a.name.localeCompare(b.name)),
-    developers,
-  };
+  return toCatalog(projects, developers);
 }
 
 /*
@@ -80,6 +110,14 @@ const perRender = cache((url: string) => fetchCatalog(url));
  * last good page instead of replacing it with an empty one.
  */
 function loadCatalog(env: Env): Promise<Catalog> {
+  if (samplePreview(env)) {
+    // Preview links show the samples plus every project in the import file, drafts included, so
+    // new projects can be reviewed before they are imported and published.
+    const samples = parseCatalogFile(sampleFile);
+    const real = parseCatalogFile(realFile);
+    const drafts = real.projects.map((p) => ({ ...p, published: true, draft: !p.published }));
+    return Promise.resolve(toCatalog([...samples.projects, ...drafts], [...samples.developers, ...real.developers]));
+  }
   const url = env.DATABASE_URL;
   if (!url) return Promise.resolve(EMPTY);
   if (process.env.NEXT_PHASE === "phase-production-build") {

@@ -16,7 +16,11 @@ import { ProjectCard } from "@/components/projects/project-card";
 
 type Props = { params: Promise<{ area: string }> };
 
-export const dynamicParams = false;
+/**
+ * true, not false: with false, refreshing pages on demand (after a project import or publish) turns
+ * these pre-built pages into 404s. Unknown slugs still get notFound() below.
+ */
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return getAreas().map((a) => ({ area: a.slug }));

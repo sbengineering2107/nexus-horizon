@@ -27,3 +27,14 @@ describe("projectTitle", () => {
     }
   });
 });
+
+describe("pre-launch without a MahaRERA number", () => {
+  test("is flagged, and the card says so", async () => {
+    const { awaitingRegistration, slipLabel } = await import("@/lib/projects/format");
+    const pre = { status: "pre-launch" as const, slip: null, rera: { numbers: [] }, towers: [] };
+    expect(awaitingRegistration(pre)).toBe(true);
+    expect(slipLabel(pre)).toBe("MahaRERA registration not yet received");
+    expect(awaitingRegistration({ ...pre, towers: [{ name: "A", status: "pre-launch" as const, reraNumber: "P52100000001" }] })).toBe(false);
+    expect(awaitingRegistration({ ...pre, status: "new-launch" as const })).toBe(false);
+  });
+});

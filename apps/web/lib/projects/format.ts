@@ -25,22 +25,34 @@ export function rateRange(p: Pick<ProjectView, "rateMin" | "rateMax">): string {
   return p.rateMin === p.rateMax ? inrNumber(p.rateMin) : `${inrNumber(p.rateMin)} – ${inrNumber(p.rateMax)}`;
 }
 
+/** A pre-launch project whose MahaRERA registration has not been received (no number anywhere). */
+export function awaitingRegistration(p: Pick<ProjectView, "status" | "rera" | "towers">): boolean {
+  return p.status === "pre-launch" && p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber);
+}
+
 /** Neutral wording: the facts, without alarm. */
-export function slipLabel(p: Pick<ProjectView, "slip">): string {
+export function slipLabel(p: Pick<ProjectView, "slip"> & Partial<Pick<ProjectView, "status" | "rera" | "towers">>): string {
+  if (p.slip === null && p.status && p.rera && p.towers && awaitingRegistration({ status: p.status, rera: p.rera, towers: p.towers })) {
+    return "MahaRERA registration not yet received";
+  }
+  if (p.slip === null) return "MahaRERA details awaited";
   if (p.slip === 0) return "On its MahaRERA date";
   return `MahaRERA date moved ${p.slip} month${p.slip === 1 ? "" : "s"}`;
 }
 
 /** Value under a "Possession" label: "Aug 2027" or "Ready to move". */
-export function possessionValue(p: Pick<ProjectView, "status" | "rera">): string {
-  return p.status === "ready" ? "Ready to move" : monthLabel(p.rera.currentCompletion);
+export function possessionValue(p: Pick<ProjectView, "status" | "possession" | "possessionLatest">): string {
+  if (p.status === "ready") return "Ready to move";
+  if (!p.possession) return "To be announced";
+  return p.possessionLatest ? `${monthLabel(p.possession)} – ${monthLabel(p.possessionLatest)}` : monthLabel(p.possession);
 }
 
-export function possessionLabel(p: Pick<ProjectView, "status" | "rera">): string {
-  return p.status === "ready" ? "Ready to move" : `Possession ${monthLabel(p.rera.currentCompletion)}`;
+export function possessionLabel(p: Pick<ProjectView, "status" | "possession" | "possessionLatest">): string {
+  return p.status === "ready" ? "Ready to move" : `Possession ${possessionValue(p)}`;
 }
 
 export const STATUS_LABEL: Record<ProjectView["status"], string> = {
+  "pre-launch": "Pre-launch",
   "new-launch": "New launch",
   "under-construction": "Under construction",
   ready: "Ready to move",

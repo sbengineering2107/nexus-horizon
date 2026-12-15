@@ -1,0 +1,559 @@
+{
+  "developers": [
+    {
+      "slug": "kumar-world",
+      "name": "Kumar World",
+      "about": "Pune developer active since 1966. Its brochure cites 135+ completed projects, 35 million+ sq ft built and 40,000+ customers. Kumar Parth Towers in Baner is developed with Potnis.",
+      "founded": 1966,
+      "website": "https://www.kumarworld.in",
+      "updated": "2026-12-15"
+    },
+    {
+      "slug": "mantra-properties",
+      "name": "Mantra Properties",
+      "about": "Pune developer marketing Meridian at Balewadi Riverside, a multi-phase project whose first phase is registered on MahaRERA as The Midas Residences Phase 1.",
+      "website": "https://mantraproperties.in",
+      "updated": "2026-12-15"
+    },
+    {
+      "slug": "vtp-realty",
+      "name": "VTP Realty",
+      "about": "Pune developer whose brochure cites 30 delivered projects, 1.2 crore sq ft delivered, 3 crore sq ft under development and 20,000+ customers, and calls itself Pune's top brand by sales revenue.",
+      "updated": "2026-12-15"
+    },
+    {
+      "slug": "dream-works-realtors",
+      "name": "Dream Works Realtors",
+      "about": "West Pune developer whose brochure cites 40 lakh+ sq ft under development and 1,000+ families. Dream Velmore in Balewadi is built with a joint-venture partner.",
+      "website": "https://www.dreamvelmore.com",
+      "updated": "2026-12-15"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "kumar-parth-towers",
+      "name": "Kumar Parth Towers",
+      "developer": "kumar-world",
+      "area": "baner",
+      "address": "Beside Kumar Pinakin, Mohan Nagar Co-op Society, Baner, Pune 411045",
+      "status": "new-launch",
+      "published": true,
+      "summary": "Three towers on 2 acres in Baner with 2, 3 and 4 BHK homes and duplexes. Tower C3 is the new launch, with possession given as May 2030.",
+      "background": "Kumar Parth Towers is a gated development of three towers, C1, C2 and C3, on about 2 acres in Baner, by Kumar World with Potnis. C1 and C2 were launched first; C3 is the new tower now open for booking. Each tower has a double-height entrance lobby, and the project has 35+ amenities across the ground, podium and rooftop levels.",
+      "highlights": [
+        "Three towers (C1, C2, C3) on about 2 acres",
+        "Double-height entrance lobby in every tower",
+        "35+ amenities on the ground, podium and rooftop",
+        "Floor-wise prices: higher floors cost up to ₹5 L more"
+      ],
+      "rera": {
+        "numbers": [
+          "P52100047987",
+          "P52100052945",
+          "PR1260002500333"
+        ]
+      },
+      "towers": [
+        {
+          "name": "C1",
+          "reraNumber": "P52100047987",
+          "possession": "2027-12",
+          "status": "available"
+        },
+        {
+          "name": "C2",
+          "reraNumber": "P52100052945",
+          "possession": "2028-03",
+          "status": "available"
+        },
+        {
+          "name": "C3",
+          "reraNumber": "PR1260002500333",
+          "possession": "2030-05",
+          "status": "available",
+          "note": "New launch"
+        }
+      ],
+      "prices": {
+        "asOf": "2026-12-15",
+        "source": "Developer price sheet and sales message",
+        "priceType": "negotiable",
+        "otherCharges": 7500,
+        "rows": [
+          {
+            "label": "2 BHK",
+            "bhk": 2,
+            "carpetSqft": 774,
+            "price": 11300000,
+            "priceMax": 11700000
+          },
+          {
+            "label": "3 BHK",
+            "bhk": 3,
+            "carpetSqft": 1091,
+            "price": 16300000,
+            "priceMax": 16800000,
+            "tower": "C3"
+          },
+          {
+            "label": "3 BHK large",
+            "bhk": 3,
+            "carpetSqft": 1177,
+            "price": 17300000,
+            "priceMax": 17500000,
+            "tower": "C2"
+          },
+          {
+            "label": "2+2 BHK duplex",
+            "bhk": 4,
+            "carpetSqft": 1548,
+            "price": 23100000,
+            "priceMax": 24100000
+          },
+          {
+            "label": "4 BHK",
+            "bhk": 4,
+            "carpetSqft": 1707,
+            "price": 26900000,
+            "priceMax": 28100000,
+            "tower": "C3"
+          }
+        ]
+      },
+      "paymentPlan": [
+        {
+          "stage": "At booking",
+          "pct": 10
+        },
+        {
+          "stage": "On agreement",
+          "pct": 10
+        },
+        {
+          "stage": "Basement to 1st floor roof slab",
+          "pct": 10
+        },
+        {
+          "stage": "2nd and 3rd floor slabs",
+          "pct": 5
+        },
+        {
+          "stage": "4th and 5th floor slabs",
+          "pct": 5
+        },
+        {
+          "stage": "6th and 7th floor slabs",
+          "pct": 5
+        },
+        {
+          "stage": "8th and 9th floor slabs",
+          "pct": 5
+        },
+        {
+          "stage": "10th and 11th floor slabs",
+          "pct": 5
+        },
+        {
+          "stage": "12th and 13th floor slabs",
+          "pct": 5
+        },
+        {
+          "stage": "14th and 16th floor slabs",
+          "pct": 3
+        },
+        {
+          "stage": "17th and 19th floor slabs",
+          "pct": 3
+        },
+        {
+          "stage": "20th and 22nd floor slabs",
+          "pct": 2
+        },
+        {
+          "stage": "23rd and 25th floor slabs",
+          "pct": 2
+        },
+        {
+          "stage": "Brickwork",
+          "pct": 5
+        },
+        {
+          "stage": "Electrical and plumbing",
+          "pct": 5
+        },
+        {
+          "stage": "Internal plaster",
+          "pct": 5
+        },
+        {
+          "stage": "Flooring",
+          "pct": 5
+        },
+        {
+          "stage": "Doors and windows",
+          "pct": 5
+        },
+        {
+          "stage": "On possession",
+          "pct": 5
+        }
+      ],
+      "conditions": [
+        "Maintenance of ₹5 per sq ft plus GST for 18 months is paid in advance at possession (six post-dated cheques).",
+        "Registration must be completed within 20 days of booking; legal fees of ₹7,500 are paid on the registration day.",
+        "The home loan must come from the developer's approved bank, or a ₹30,000 penalty applies.",
+        "Stamp duty, registration and GST are extra; GST is collected with each instalment."
+      ],
+      "building": {
+        "towers": 3,
+        "landAcres": 2
+      },
+      "amenities": [
+        {
+          "group": "Podium",
+          "items": [
+            "Plunge infinity pool",
+            "Fully equipped gym",
+            "Senior citizen area",
+            "Reading and art-craft room",
+            "Indoor board games",
+            "Table tennis",
+            "Snooker",
+            "Party lawn with deck",
+            "Amphitheatre",
+            "Yoga and wellness terrace"
+          ]
+        },
+        {
+          "group": "Ground",
+          "items": [
+            "Clubhouse with co-working spaces",
+            "Multipurpose court",
+            "Net cricket pitch",
+            "Children's play area",
+            "Party lawn",
+            "Tree courts",
+            "Temple"
+          ]
+        },
+        {
+          "group": "Rooftop",
+          "items": [
+            "Barbecue deck",
+            "Star-gazing deck",
+            "Party lawn with deck",
+            "Children's play zone",
+            "Walking track",
+            "Acupressure path"
+          ]
+        }
+      ],
+      "updated": "2026-12-15"
+    },
+    {
+      "slug": "mantra-meridian",
+      "name": "Mantra Meridian, Phase 3",
+      "developer": "mantra-properties",
+      "area": "balewadi",
+      "address": "Balewadi Riverside, Balewadi, Pune",
+      "status": "pre-launch",
+      "published": false,
+      "summary": "Phase 3 of Meridian at Balewadi Riverside: new towers A8 to A10 with 2, 3 and 4 BHK homes, now taking expression-of-interest tokens.",
+      "background": "Meridian is a multi-phase project by Mantra Properties at Balewadi Riverside. Phase 3 launches new towers A8, A9 and A10, including 3 BHK homes with a double balcony. Bookings are by expression of interest (EOI) for now. Note that Phase 1 is registered on MahaRERA under the name The Midas Residences Phase 1 (P52100045688); Phase 3's registration details are awaited.",
+      "highlights": [
+        "Riverside location in Balewadi",
+        "New 3 BHK layout with a double balcony",
+        "Expression-of-interest tokens open for Phase 3",
+        "Developer's MahaRERA possession for Phase 3: June 2031"
+      ],
+      "rera": {
+        "numbers": []
+      },
+      "towers": [
+        {
+          "name": "Phase 1 (A1–A6)",
+          "reraNumber": "P52100045688",
+          "status": "available",
+          "note": "Registered as The Midas Residences Phase 1"
+        },
+        {
+          "name": "A8",
+          "possession": "2031-06",
+          "status": "pre-launch"
+        },
+        {
+          "name": "A9",
+          "possession": "2031-06",
+          "status": "pre-launch"
+        },
+        {
+          "name": "A10",
+          "possession": "2031-06",
+          "status": "pre-launch"
+        }
+      ],
+      "prices": {
+        "asOf": "2026-12-15",
+        "source": "Developer launch message and unit plans",
+        "priceType": "launch",
+        "rows": [
+          {
+            "label": "2 BHK",
+            "bhk": 2,
+            "carpetSqft": 767,
+            "carpetSqftMax": 771,
+            "price": 13600000,
+            "tower": "Phase 3"
+          },
+          {
+            "label": "3 BHK",
+            "bhk": 3,
+            "carpetSqft": 1076,
+            "carpetSqftMax": 1098,
+            "price": 19900000,
+            "tower": "Phase 3"
+          },
+          {
+            "label": "4 BHK",
+            "bhk": 4,
+            "carpetSqft": 1554,
+            "price": 27500000
+          }
+        ]
+      },
+      "updated": "2026-12-15"
+    },
+    {
+      "slug": "vtp-vibrance",
+      "name": "VTP Vibrance",
+      "developer": "vtp-realty",
+      "area": "sus",
+      "address": "Baner–Sus area, Pune (exact address to be confirmed)",
+      "status": "pre-launch",
+      "published": false,
+      "summary": "VTP's new launch in the Baner–Sus area after the sold-out VTP Verve: 2, 2.5 and 3 BHK homes in 35-storey towers, with token bookings open.",
+      "background": "VTP Vibrance follows VTP Sierra and VTP Verve in the Baner–Sus area. VTP Verve is fully sold out, and VTP Vibrance is now taking token bookings. The development has five 35-storey towers with 2, 2.5 and 3 BHK homes, podium amenities and smart-home features such as a digital main-door lock and app-controlled lights and AC.",
+      "highlights": [
+        "Five towers of 35 storeys",
+        "2, 2.5 and 3 BHK homes from about 738 to 1,258 sq ft",
+        "Smart-home features and 3-tier security",
+        "Aluform construction with 100% DG back-up for lifts and common areas"
+      ],
+      "rera": {
+        "numbers": []
+      },
+      "towers": [
+        {
+          "name": "VTP Verve",
+          "status": "sold-out",
+          "note": "Completely sold out"
+        },
+        {
+          "name": "VTP Vibrance",
+          "status": "pre-launch",
+          "note": "Token bookings open"
+        }
+      ],
+      "booking": {
+        "tokens": [
+          {
+            "label": "Gold token",
+            "amount": 72000
+          },
+          {
+            "label": "Platinum token",
+            "amount": 108000
+          }
+        ],
+        "note": "Prices for 2.5 and 3 BHK homes are on request."
+      },
+      "prices": {
+        "asOf": "2026-12-15",
+        "source": "Developer message to channel partners",
+        "priceType": "onwards",
+        "rows": [
+          {
+            "label": "2 BHK",
+            "bhk": 2,
+            "carpetSqft": 738,
+            "carpetSqftMax": 850,
+            "price": 10000000
+          }
+        ]
+      },
+      "building": {
+        "towers": 5,
+        "floors": "35"
+      },
+      "amenities": [
+        {
+          "group": "Podium",
+          "items": [
+            "Infinity-edge swimming pool",
+            "Kids' pool",
+            "Clubhouse",
+            "Fully equipped gym",
+            "Party lawn with stage",
+            "Multipurpose hall",
+            "Tennis court",
+            "Box cricket",
+            "Jogging track",
+            "Cycle track",
+            "Barbecue counter",
+            "Children's play area",
+            "Toddlers' play area",
+            "Acupressure pathway"
+          ]
+        },
+        {
+          "group": "Ground",
+          "items": [
+            "Indoor games room",
+            "Creche",
+            "Skating rink",
+            "Senior citizen area",
+            "Yoga and meditation zone"
+          ]
+        }
+      ],
+      "updated": "2026-12-15"
+    },
+    {
+      "slug": "dream-velmore",
+      "name": "Dream Velmore",
+      "developer": "dream-works-realtors",
+      "area": "balewadi",
+      "address": "Survey No. 28/3B/1 and 30/5/2, Patil Nagar, Balewadi, Pune 411045",
+      "status": "new-launch",
+      "published": true,
+      "summary": "Four 22-storey towers on 4 acres near Balewadi High Street with 3 and 4 BHK homes, including double-height 4 BHKs, and a 50,000 sq ft clubhouse.",
+      "background": "Dream Velmore by Dream Works Realtors is a 4-acre project in Patil Nagar, Balewadi, next to a PMC playground and the Mula riverfront. It has four towers of 22 storeys with 4 homes per floor and 4 lifts in each tower. Homes have an 11 ft floor-to-floor height (22 ft in the double-height 4 BHKs), Italian marble in the living, dining and kitchen, TOTO or Grohe fittings and full-height system windows. The clubhouse covers 50,000 sq ft over ground and three floors, with more amenities on the tower rooftops.",
+      "highlights": [
+        "11 ft floor-to-floor height; 22 ft in double-height 4 BHKs",
+        "4 homes per floor with 4 lifts per tower",
+        "50,000 sq ft clubhouse with 40+ amenities",
+        "60% open space, next to a PMC playground and the Mula riverfront"
+      ],
+      "rera": {
+        "numbers": [
+          "PM1260002600744"
+        ]
+      },
+      "towers": [
+        {
+          "name": "Tower 1",
+          "status": "available"
+        },
+        {
+          "name": "Tower 2",
+          "status": "available"
+        },
+        {
+          "name": "Tower 3",
+          "status": "available"
+        },
+        {
+          "name": "Tower 4",
+          "status": "available"
+        }
+      ],
+      "prices": {
+        "asOf": "2026-12-15",
+        "source": "Developer sales message and brochure",
+        "priceType": "onwards",
+        "rows": [
+          {
+            "label": "3 BHK",
+            "bhk": 3,
+            "carpetSqft": 1160,
+            "price": 19700000,
+            "tower": "Tower 2"
+          },
+          {
+            "label": "4 BHK",
+            "bhk": 4,
+            "carpetSqft": 1479,
+            "price": 26000000,
+            "tower": "Tower 4"
+          },
+          {
+            "label": "4 BHK double height",
+            "bhk": 4,
+            "carpetSqft": 1742,
+            "price": 34900000,
+            "tower": "Tower 2"
+          }
+        ]
+      },
+      "building": {
+        "towers": 4,
+        "landAcres": 4,
+        "floors": "22",
+        "flatsPerFloor": 4,
+        "liftsPerTower": 4,
+        "openSpacePct": 60
+      },
+      "nearby": {
+        "metro": "Within about 500 m (developer's figure)",
+        "schools": [
+          "MIS International School",
+          "Delhi Public School",
+          "VIBGYOR",
+          "PICT Model School"
+        ],
+        "hospitals": [
+          "Jupiter Hospital",
+          "Manipal Hospital",
+          "Sahyadri Hospital",
+          "Surya Hospital"
+        ]
+      },
+      "amenities": [
+        {
+          "group": "Clubhouse, ground level",
+          "items": [
+            "Double-height atrium",
+            "Multipurpose hall with kitchen",
+            "Mini theatre",
+            "Meeting cabins",
+            "Outdoor dining area",
+            "Amphitheatre",
+            "Pet park",
+            "Pickleball court",
+            "Box cricket",
+            "Jogging track"
+          ]
+        },
+        {
+          "group": "Clubhouse, levels 1 and 2",
+          "items": [
+            "Gym",
+            "Yoga area",
+            "Pilates and aerobics",
+            "Spa, sauna and steam",
+            "Jacuzzi",
+            "Indoor games",
+            "Indoor kids' play area",
+            "Senior citizens' centre",
+            "Conference room",
+            "4 guest bedrooms"
+          ]
+        },
+        {
+          "group": "Level 3 and rooftops",
+          "items": [
+            "All-weather swimming pool",
+            "Kids' pool",
+            "Deck with loungers",
+            "Barbecue pavilion",
+            "Mini golf",
+            "Hammock garden",
+            "Star-gazing deck",
+            "Rooftop jogging track"
+          ]
+        }
+      ],
+      "updated": "2026-12-15"
+    }
+  ]
+}

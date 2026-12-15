@@ -1,7 +1,7 @@
 import { calculateStampDuty, type Buyer } from "@/lib/calculators/stamp-duty";
 import type { CivicBody } from "@/lib/content/areas";
 
-export type ProjectStatus = "new-launch" | "under-construction" | "ready";
+export type ProjectStatus = "pre-launch" | "new-launch" | "under-construction" | "ready";
 
 /** ₹ per sq ft of RERA carpet area, the only rate that compares fairly across projects. */
 export function carpetRate(price: number, carpetSqft: number): number | null {

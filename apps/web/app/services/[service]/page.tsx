@@ -20,7 +20,11 @@ import { leadsEnabled } from "@/lib/leads/store";
 
 type Props = { params: Promise<{ service: string }> };
 
-export const dynamicParams = false;
+/**
+ * true, not false: with false, refreshing pages on demand (after a project import or publish) turns
+ * these pre-built pages into 404s. Unknown slugs still get notFound() below.
+ */
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return getServices().map((s) => ({ service: s.slug }));
