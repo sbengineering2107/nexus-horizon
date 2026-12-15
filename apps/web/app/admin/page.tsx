@@ -5,12 +5,13 @@ import { requireUser } from "@/lib/admin/auth";
 import { adminCatalog } from "@/lib/admin/catalog";
 import { STATUS_LABEL } from "@/lib/projects/format";
 import { AdminShell } from "./admin-shell";
+import { loadPreparedProjects } from "./projects/actions";
 
 export const metadata: Metadata = { title: "Projects", robots: { index: false, follow: false } };
 
-export default async function AdminHome({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ denied?: string; loaded?: string }> }) {
   const user = await requireUser();
-  const { denied } = await searchParams;
+  const { denied, loaded } = await searchParams;
   const store = await adminCatalog();
   const [records, summaries] = await Promise.all([store.listProjects(), store.adminSummaries()]);
   const rows = summaries
@@ -20,12 +21,22 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   return (
     <AdminShell user={user}>
+      {loaded && <p className="mb-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Prepared projects loaded as drafts.</p>}
       {denied && <p className="mb-4 rounded-md bg-gold/15 px-3 py-2 text-sm text-gold-deep">That page is for the owner.</p>}
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="text-3xl">Projects</h1>
-        <Link href="/admin/projects/new" className="rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white">
-          Add project
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {user.role === "owner" && (
+            <form action={loadPreparedProjects}>
+              <button type="submit" className="rounded-md border border-navy px-4 py-2 text-sm font-semibold text-navy">
+                Load prepared projects
+              </button>
+            </form>
+          )}
+          <Link href="/admin/projects/new" className="rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white">
+            Add project
+          </Link>
+        </div>
       </div>
       {rows.length === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-mist-strong bg-white p-6 text-slate">No projects yet. Add the first one.</p>

@@ -80,3 +80,12 @@ test("owner creates a WhatsApp sign-in link for a new team member", async ({ pag
   await row.getByRole("button", { name: "Create sign-in link" }).click();
   await expect(row.getByTestId("member-link")).toContainText("/admin/auth?token=");
 });
+
+test("owner loads the prepared projects as drafts", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "Load prepared projects" }).click();
+  await expect(page.getByText("Prepared projects loaded as drafts.")).toBeVisible();
+  const row = page.getByRole("link", { name: /Kumar Parth Towers/ });
+  await expect(row).toContainText("Draft");
+  await expect(row).toContainText("needed to publish");
+});

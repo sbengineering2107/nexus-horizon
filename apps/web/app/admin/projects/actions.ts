@@ -63,3 +63,21 @@ export async function setLive(form: FormData) {
   await store.setPublished(slug, live);
   revalidatePath("/", "layout");
 }
+
+/**
+ * Owner: load the projects prepared in the repository's import file (packages/db/data/catalog.json)
+ * into the database as drafts, so they can be reviewed and published here. Re-running updates them;
+ * a project that is already live stays live only if it still passes the publish check.
+ */
+export async function loadPreparedProjects() {
+  await requireUser("owner");
+  const { default: file } = await import("@nh/db/data");
+  const { parseCatalogFile } = await import("@nh/db/catalog");
+  const parsed = parseCatalogFile(file);
+  const store = await adminCatalog();
+  const live = new Set((await store.listProjects()).filter((p) => p.published).map((p) => p.slug));
+  for (const d of parsed.developers) await store.upsertDeveloper(d);
+  for (const p of parsed.projects) await store.upsertProject({ ...p, published: live.has(p.slug) && publishCheck(p).canPublish });
+  revalidatePath("/", "layout");
+  redirect("/admin?loaded=1");
+}
