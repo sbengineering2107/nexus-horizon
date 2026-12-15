@@ -23,7 +23,12 @@ const url = databaseUrl();
 
 try {
   const report = await importCatalog(JSON.parse(readFileSync(resolve(process.env.INIT_CWD ?? process.cwd(), path), "utf8")), url);
-  console.log(`Imported ${report.developers} developer(s) and ${report.projects} project(s).`);
+  console.log(`Imported ${report.developers} developer(s) and ${report.projects} project(s).\n`);
+  for (const r of report.reviews) {
+    console.log(`${r.slug}: ${r.score}% complete`);
+    for (const m of r.missing) console.log(`  missing: ${m}`);
+    for (const w of r.warnings) console.log(`  CHECK:   ${w}`);
+  }
 } catch (error) {
   console.error((error as Error).message);
   process.exit(1);

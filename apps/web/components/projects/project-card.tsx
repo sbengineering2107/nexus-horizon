@@ -10,7 +10,8 @@ export type CardProject = Pick<
   | "developerName"
   | "areaName"
   | "status"
-  | "rera"
+  | "possession"
+  | "possessionLatest"
   | "priceMin"
   | "priceMax"
   | "rateMin"
@@ -77,7 +78,7 @@ export function ProjectCard({ p, headingLevel = 2, compare }: { p: CardProject; 
 
         <ul className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm text-basalt">
           <li className="flex items-start gap-2">
-            <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${p.slip === 0 ? "bg-emerald-700" : "bg-gold"}`} />
+            <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${p.slip === 0 ? "bg-emerald-700" : p.slip === null ? "bg-mist-strong" : "bg-gold"}`} />
             {slipLabel(p)}
           </li>
           {p.booked !== null && (

@@ -65,7 +65,7 @@ export type NewLead = typeof leads.$inferInsert;
  * a row, and the site shows the latest one.
  */
 
-export const projectStatusEnum = pgEnum("project_status", ["new-launch", "under-construction", "ready"]);
+export const projectStatusEnum = pgEnum("project_status", ["pre-launch", "new-launch", "under-construction", "ready"]);
 export const delayRiskEnum = pgEnum("delay_risk", ["low", "medium", "high"]);
 
 export type ProjectTake = {
@@ -89,6 +89,15 @@ export type ProjectBuilding = {
 };
 export type ProjectCommute = { recordedOn: string; items: { to: string; minutes: number; mode: "car" | "metro" }[] };
 export type ProjectNearby = { metro?: string; schools: string[]; hospitals: string[] };
+export type ProjectTower = {
+  name: string;
+  reraNumber?: string;
+  possession?: string; // YYYY-MM
+  status: "available" | "sold-out" | "pre-launch";
+  note?: string;
+};
+export type ProjectBooking = { tokens: { label: string; amount: number }[]; note?: string };
+export type PaymentStage = { stage: string; pct: number };
 export type ProjectImageRef = { url: string; alt: string; width: number; height: number };
 
 export const developers = pgTable("developers", {
@@ -143,6 +152,17 @@ export const projects = pgTable(
     sample: boolean("sample").notNull().default(false),
     partner: boolean("partner").notNull().default(false),
     summary: text("summary").notNull(),
+    /** Longer project background: the township, phase, what makes it different. */
+    background: text("background"),
+    highlights: jsonb("highlights").$type<string[]>().notNull().default([]),
+    /** Towers or phases, each with its own MahaRERA number and possession where known. */
+    towers: jsonb("towers").$type<ProjectTower[]>().notNull().default([]),
+    booking: jsonb("booking").$type<ProjectBooking>(),
+    paymentPlan: jsonb("payment_plan").$type<PaymentStage[]>().notNull().default([]),
+    /** Developer conditions and charges worth knowing (advance maintenance, loan bank rules…). */
+    conditions: jsonb("conditions").$type<string[]>().notNull().default([]),
+    /** exact | onwards | launch | negotiable — how firm the price sheet is. */
+    priceType: text("price_type").notNull().default("exact"),
     reraNumbers: jsonb("rera_numbers").$type<string[]>().notNull(),
     reraRegisteredOn: date("rera_registered_on"),
     developerPossession: text("developer_possession"), // YYYY-MM
@@ -150,12 +170,12 @@ export const projects = pgTable(
     otherCharges: integer("other_charges").notNull().default(0),
     maintenanceDeposit: integer("maintenance_deposit").notNull().default(0),
     maintenancePerMonth: integer("maintenance_per_month"),
-    building: jsonb("building").$type<ProjectBuilding>().notNull(),
+    building: jsonb("building").$type<ProjectBuilding>(),
     commute: jsonb("commute").$type<ProjectCommute>(),
     nearby: jsonb("nearby").$type<ProjectNearby>().notNull().default({ schools: [], hospitals: [] }),
     amenities: jsonb("amenities").$type<{ group: string; items: string[] }[]>().notNull().default([]),
     banks: jsonb("banks").$type<string[]>().notNull().default([]),
-    take: jsonb("take").$type<ProjectTake>().notNull(),
+    take: jsonb("take").$type<ProjectTake>(),
     siteVisitOn: date("site_visit_on"),
     images: jsonb("images").$type<ProjectImageRef[]>().notNull().default([]),
     brochure: text("brochure"),
@@ -183,7 +203,12 @@ export const projectPrices = pgTable(
     label: text("label").notNull(),
     bhk: doublePrecision("bhk").notNull(),
     carpetSqft: integer("carpet_sqft").notNull(),
+    /** Upper end when the carpet area is a range (e.g. 1162–1218 sq ft). */
+    carpetSqftMax: integer("carpet_sqft_max"),
     price: bigint("price", { mode: "number" }).notNull(),
+    /** Upper end when the price varies by floor or unit. */
+    priceMax: bigint("price_max", { mode: "number" }),
+    tower: text("tower"),
     soldOut: boolean("sold_out").notNull().default(false),
   },
   (t) => [uniqueIndex("project_prices_unique").on(t.projectId, t.asOf, t.label)],

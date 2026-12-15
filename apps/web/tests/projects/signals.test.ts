@@ -56,6 +56,7 @@ describe("projectSignals", () => {
 test("checklistSteps lists only the sections the page has", () => {
   expect(checklistSteps(cedar, true).map((s) => s.id)).toEqual(["maharera", "prices", "true-cost", "location", "facts", "developer"]);
   expect(checklistSteps({ ...cedar, commute: undefined }, false).map((s) => s.id)).toEqual(["maharera", "prices", "true-cost", "facts"]);
+  expect(checklistSteps({ ...cedar, building: undefined, amenities: [], banks: [] }, true).map((s) => s.id)).not.toContain("facts");
 });
 
 describe("takeaways", () => {
@@ -83,4 +84,12 @@ test("commuteFeel describes a daily drive", () => {
   expect(commuteFeel(18)).toBe("a short daily commute");
   expect(commuteFeel(31)).toBe("a manageable daily commute");
   expect(commuteFeel(55)).toBe("a long daily commute");
+});
+
+test("a pre-launch project without a MahaRERA check gets a grey possession signal and a possession takeaway", () => {
+  const pre = { ...cedar, status: "pre-launch" as const, slip: null, possession: "2027-12", possessionLatest: "2030-05", rera: { numbers: [] } };
+  expect(byKey(projectSignals(pre, all, sampleRealty)).possession).toMatchObject({ tone: "neutral", title: "Pre-launch: MahaRERA details awaited" });
+  expect(takeaways(pre, sampleRealty).maharera).toBe(
+    "Possession is expected between Dec 2027 and May 2030, depending on the tower. Ask us to confirm on MahaRERA before you pay a token.",
+  );
 });

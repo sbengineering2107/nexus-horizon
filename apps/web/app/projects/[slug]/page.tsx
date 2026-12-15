@@ -30,6 +30,10 @@ import { CommutePicker } from "@/components/projects/commute-picker";
 import { checklistSteps, projectSignals, takeaways, type SectionId } from "@/lib/projects/signals";
 import {
   AmenityGrid,
+  BookingTokens,
+  Conditions,
+  PaymentPlan,
+  TowerList,
   DeliveryRecord,
   DensityMeter,
   FactTiles,
@@ -110,6 +114,13 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 /** Today in India, for the "Today" marker on the MahaRERA timeline (pages refresh hourly). */
+const PRICE_TYPE_NOTE = {
+  exact: "",
+  onwards: " Prices are starting prices (\"onwards\").",
+  launch: " Launch prices, which may change before booking.",
+  negotiable: " The developer says prices are negotiable.",
+} as const;
+
 function todayIst(): string {
   return new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 }
@@ -129,23 +140,28 @@ export default async function ProjectPage({ params }: Props) {
     { icon: "price", label: "Price", value: priceRange(p) },
     { icon: "area", label: "Homes", value: `${bhkLabel(p.bhks)}, ${p.carpetMin}–${p.carpetMax} sq ft` },
     { icon: "possession", label: "Possession", value: possessionValue(p) },
-    p.slip > 0
-      ? { icon: "reraLate", label: "MahaRERA date", value: `Moved ${p.slip} months` }
-      : { icon: "rera", label: "MahaRERA date", value: "On schedule" },
+    p.slip === null
+      ? { icon: "rera", label: "MahaRERA date", value: "Awaiting check" }
+      : p.slip > 0
+        ? { icon: "reraLate", label: "MahaRERA date", value: `Moved ${p.slip} months` }
+        : { icon: "rera", label: "MahaRERA date", value: "On schedule" },
     { icon: "price", label: "₹/sq ft carpet", value: rateRange(p) },
     ...(p.booked !== null ? [{ icon: "booked" as const, label: "Flats booked", value: `${p.booked}%` }] : []),
   ];
-  const factTiles: FactTile[] = [
-    { icon: "land", label: "Land", value: `${p.building.landAcres} acres` },
-    { icon: "towers", label: "Towers", value: p.building.towers },
-    { icon: "floors", label: "Floors", value: p.building.floors },
-    { icon: "flats", label: "Flats", value: p.building.units },
-    ...(p.building.flatsPerFloor ? [{ icon: "perFloor" as const, label: "Flats per floor", value: p.building.flatsPerFloor }] : []),
-    ...(p.building.liftsPerTower ? [{ icon: "lifts" as const, label: "Lifts per tower", value: p.building.liftsPerTower }] : []),
-    ...(p.building.openSpacePct !== undefined
-      ? [{ icon: "open" as const, label: "Open space", value: `${p.building.openSpacePct}% (developer)` }]
-      : []),
-  ];
+  const b = p.building;
+  const factTiles: FactTile[] = b
+    ? [
+        { icon: "land", label: "Land", value: `${b.landAcres} acres` },
+        { icon: "towers", label: "Towers", value: b.towers },
+        { icon: "floors", label: "Floors", value: b.floors },
+        { icon: "flats", label: "Flats", value: b.units },
+        ...(b.flatsPerFloor ? [{ icon: "perFloor" as const, label: "Flats per floor", value: b.flatsPerFloor }] : []),
+        ...(b.liftsPerTower ? [{ icon: "lifts" as const, label: "Lifts per tower", value: b.liftsPerTower }] : []),
+        ...(b.openSpacePct !== undefined ? [{ icon: "open" as const, label: "Open space", value: `${b.openSpacePct}% (developer)` }] : []),
+      ]
+    : [];
+  const hasFacts = factTiles.length > 0 || p.amenities.length > 0 || p.banks.length > 0;
+  const hasPayment = Boolean(p.booking) || p.paymentPlan.length > 0 || p.conditions.length > 0;
 
   return (
     <Container className="py-10 sm:py-14">
@@ -181,9 +197,12 @@ export default async function ProjectPage({ params }: Props) {
         </div>
         <div className="mt-8">
           <KeyFacts facts={keyFacts} />
-          <p className="mt-3 text-sm text-slate">
-            MahaRERA no. <span className="font-semibold text-basalt">{r.numbers.join(", ")}</span>, checked {dayLabel(r.checkedOn)}
-          </p>
+          {r.numbers.length > 0 && (
+            <p className="mt-3 text-sm text-slate">
+              MahaRERA no. <span className="font-semibold text-basalt">{r.numbers.join(", ")}</span>
+              {r.checkedOn && <>, checked {dayLabel(r.checkedOn)}</>}
+            </p>
+          )}
         </div>
       </header>
 
@@ -212,6 +231,26 @@ export default async function ProjectPage({ params }: Props) {
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_22rem]">
         {/* min-w-0 lets wide tables scroll inside their box instead of widening the page on phones. */}
         <div className="min-w-0 space-y-12">
+          {(p.background || p.highlights.length > 0 || p.towers.length > 0) && (
+            <Section id="about" title="About the project">
+              {p.background && <p className="max-w-2xl text-lg text-basalt">{p.background}</p>}
+              {p.highlights.length > 0 && (
+                <div className="mt-5">
+                  <PointList items={p.highlights} tone="good" />
+                </div>
+              )}
+              {p.towers.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="text-lg">Towers and phases</h3>
+                  <div className="mt-3">
+                    <TowerList towers={p.towers} />
+                  </div>
+                </div>
+              )}
+            </Section>
+          )}
+
+          {p.take && (
           <Section id="our-take" title="Our take" intro={`Based on our site visit${p.siteVisitOn ? ` on ${dayLabel(p.siteVisitOn)}` : ""}, the developer's documents and MahaRERA.`}>
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
@@ -239,6 +278,7 @@ export default async function ProjectPage({ params }: Props) {
               </p>
             )}
           </Section>
+          )}
 
           <Section
             id="maharera"
@@ -246,7 +286,7 @@ export default async function ProjectPage({ params }: Props) {
             takeaway={take.maharera}
             intro={
               <>
-                As registered with MahaRERA, checked on {dayLabel(r.checkedOn)}.{" "}
+                {r.checkedOn ? `As registered with MahaRERA, checked on ${dayLabel(r.checkedOn)}. ` : "We have not checked this project on MahaRERA yet. "}
                 <a href={MAHARERA_URL} target="_blank" rel="noopener" className="font-semibold text-navy underline-offset-4 hover:underline">
                   Verify on MahaRERA
                 </a>{" "}
@@ -254,47 +294,70 @@ export default async function ProjectPage({ params }: Props) {
               </>
             }
           >
-            <ReraTimeline registeredOn={r.registeredOn} original={r.originalCompletion} current={r.currentCompletion} today={todayIst()} />
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              {r.progressPct !== undefined && (
-                <ProgressRing
-                  pct={r.progressPct}
-                  label="Construction progress"
-                  note={r.progressAsOf ? `As reported to MahaRERA, ${dayLabel(r.progressAsOf)}` : "As reported to MahaRERA"}
-                />
-              )}
-              {p.booked !== null && (
-                <div className="self-center">
-                  <Meter pct={p.booked} label="Flats booked" value={`${p.booked}% (${r.unitsBooked} of ${r.unitsTotal})`} />
+            {r.originalCompletion && r.currentCompletion ? (
+              <>
+                <ReraTimeline registeredOn={r.registeredOn} original={r.originalCompletion} current={r.currentCompletion} today={todayIst()} />
+                <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                  {r.progressPct !== undefined && (
+                    <ProgressRing
+                      pct={r.progressPct}
+                      label="Construction progress"
+                      note={r.progressAsOf ? `As reported to MahaRERA, ${dayLabel(r.progressAsOf)}` : "As reported to MahaRERA"}
+                    />
+                  )}
+                  {p.booked !== null && (
+                    <div className="self-center">
+                      <Meter pct={p.booked} label="Flats booked" value={`${p.booked}% (${r.unitsBooked} of ${r.unitsTotal})`} />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
-              <Fact label="Original completion date" value={monthLabel(r.originalCompletion)} />
-              <Fact label="Current completion date" value={monthLabel(r.currentCompletion)} />
-              <Fact
-                label="Change"
-                value={p.slip === 0 ? "None" : `Moved ${p.slip} month${p.slip === 1 ? "" : "s"}, ${r.extensions} extension${r.extensions === 1 ? "" : "s"}`}
-              />
-              {p.developerPossession && <Fact label="Developer's own target" value={monthLabel(p.developerPossession)} />}
-              {r.registeredOn && <Fact label="Registered on" value={dayLabel(r.registeredOn)} />}
-            </dl>
-            {(r.complaints !== undefined || r.litigation !== undefined) && (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {r.complaints !== undefined && (
-                  <IconStat good={r.complaints === 0} label="Complaints on MahaRERA" value={r.complaints === 0 ? "None" : r.complaints} />
+                <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+                  <Fact label="Original completion date" value={monthLabel(r.originalCompletion)} />
+                  <Fact label="Current completion date" value={monthLabel(r.currentCompletion)} />
+                  <Fact
+                    label="Change"
+                    value={
+                      p.slip === 0
+                        ? "None"
+                        : `Moved ${p.slip} month${p.slip === 1 ? "" : "s"}, ${r.extensions ?? 0} extension${r.extensions === 1 ? "" : "s"}`
+                    }
+                  />
+                  {p.developerPossession && <Fact label="Developer's own target" value={monthLabel(p.developerPossession)} />}
+                  {r.registeredOn && <Fact label="Registered on" value={dayLabel(r.registeredOn)} />}
+                </dl>
+                {(r.complaints !== undefined || r.litigation !== undefined) && (
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    {r.complaints !== undefined && (
+                      <IconStat good={r.complaints === 0} label="Complaints on MahaRERA" value={r.complaints === 0 ? "None" : r.complaints} />
+                    )}
+                    {r.litigation !== undefined && <IconStat good={!r.litigation} label="Litigation declared" value={r.litigation ? "Yes" : "No"} />}
+                  </div>
                 )}
-                {r.litigation !== undefined && <IconStat good={!r.litigation} label="Litigation declared" value={r.litigation ? "Yes" : "No"} />}
+                {p.slip !== null && p.slip > 0 && (
+                  <p className="mt-5 rounded-lg bg-white p-4 text-[0.95rem] text-basalt">
+                    For context: {DELAY_CONTEXT.text}{" "}
+                    <a href={DELAY_CONTEXT.source} target="_blank" rel="noopener" className="text-navy underline underline-offset-2">
+                      {DELAY_CONTEXT.label}
+                    </a>
+                    . Plan around the current MahaRERA date, not the developer&apos;s target.
+                  </p>
+                )}
+              </>
+            ) : (
+              <div className="rounded-xl border border-dashed border-mist-strong bg-white p-5">
+                <p className="font-semibold text-basalt">MahaRERA details awaited</p>
+                <p className="mt-1 text-basalt">
+                  {p.status === "pre-launch"
+                    ? "This project is at the token or expression-of-interest stage. Before paying a token, ask us to confirm its MahaRERA registration, completion date and any complaints."
+                    : "We have not yet checked this project's completion date, bookings and complaints on MahaRERA. Ask us and we will check before your site visit."}
+                </p>
+                {(r.numbers.length > 0 || p.possession) && (
+                  <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
+                    {r.numbers.length > 0 && <Fact label="MahaRERA no." value={r.numbers.join(", ")} />}
+                    {p.possession && <Fact label="Possession given by the developer" value={possessionValue(p)} />}
+                  </dl>
+                )}
               </div>
-            )}
-            {p.slip > 0 && (
-              <p className="mt-5 rounded-lg bg-paper p-4 text-[0.95rem] text-basalt">
-                For context: {DELAY_CONTEXT.text}{" "}
-                <a href={DELAY_CONTEXT.source} target="_blank" rel="noopener" className="text-navy underline underline-offset-2">
-                  {DELAY_CONTEXT.label}
-                </a>
-                . Plan around the current MahaRERA date, not the developer&apos;s target.
-              </p>
             )}
           </Section>
 
@@ -302,9 +365,9 @@ export default async function ProjectPage({ params }: Props) {
             id="prices"
             title="Prices and flat types"
             takeaway={take.prices}
-            intro={`Price as of ${dayLabel(p.prices.asOf)}. Source: ${p.prices.source}. Rates are per sq ft of RERA carpet area, so they compare fairly with other projects.`}
+            intro={`Price as of ${dayLabel(p.prices.asOf)}. Source: ${p.prices.source}.${PRICE_TYPE_NOTE[p.prices.priceType]} Rates are per sq ft of RERA carpet area, so they compare fairly with other projects.`}
           >
-            <PriceBars rows={p.prices.rows} />
+            <PriceBars rows={p.prices.rows} priceType={p.prices.priceType} />
             <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
               {p.prices.parking > 0 && <Fact label="Parking" value={formatInr(p.prices.parking)} />}
               {p.prices.otherCharges > 0 && <Fact label="Other charges" value={formatInr(p.prices.otherCharges)} />}
@@ -320,6 +383,30 @@ export default async function ProjectPage({ params }: Props) {
               </p>
             )}
           </Section>
+
+          {hasPayment && (
+            <Section id="payment" title="Booking, payment plan and conditions">
+              <div className="space-y-6">
+                {p.booking && <BookingTokens tokens={p.booking.tokens} note={p.booking.note} />}
+                {p.paymentPlan.length > 0 && (
+                  <div>
+                    <h3 className="text-lg">When you pay</h3>
+                    <div className="mt-3">
+                      <PaymentPlan stages={p.paymentPlan} />
+                    </div>
+                  </div>
+                )}
+                {p.conditions.length > 0 && (
+                  <div>
+                    <h3 className="text-lg">Charges and conditions to know</h3>
+                    <div className="mt-3">
+                      <Conditions items={p.conditions} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Section>
+          )}
 
           <Section id="true-cost" title="True cost" takeaway={take["true-cost"]} intro="What you pay in total to get the keys, for the flat type you pick.">
             <TrueCost
@@ -351,6 +438,7 @@ export default async function ProjectPage({ params }: Props) {
             </Section>
           )}
 
+          {hasFacts && (
           <Section id="facts" title="Project facts" takeaway={take.facts}>
             <FactTiles tiles={factTiles} />
             {p.densityPerAcre !== null && (
@@ -365,6 +453,7 @@ export default async function ProjectPage({ params }: Props) {
             )}
             {p.banks.length > 0 && <p className="mt-6 text-basalt">Home loans approved by: {p.banks.join(", ")}.</p>}
           </Section>
+          )}
 
           {dev && (
             <Section id="developer" title={`About ${dev.name}`} takeaway={take.developer}>

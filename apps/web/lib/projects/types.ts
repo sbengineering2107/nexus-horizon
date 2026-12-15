@@ -20,8 +20,12 @@ export type ProjectView = ProjectRecord & {
   bhks: number[];
   carpetMin: number;
   carpetMax: number;
-  /** Months the MahaRERA completion date has moved since registration. */
-  slip: number;
+  /** Months the MahaRERA completion date has moved since registration; null before we have a MahaRERA check. */
+  slip: number | null;
+  /** Expected possession (YYYY-MM): MahaRERA date, else the towers' earliest, else the developer's. Null if unknown. */
+  possession: string | null;
+  /** Latest tower possession when towers differ (for "Dec 2027 – May 2030"), else null. */
+  possessionLatest: string | null;
   booked: number | null;
   densityPerAcre: number | null;
 };

@@ -28,25 +28,38 @@ const ON_TIME_GRACE_MONTHS = 3;
 export function projectSignals(p: ProjectView, peers: ProjectView[], dev: DeveloperRecord | undefined): Signal[] {
   const out: Signal[] = [];
 
-  out.push(
-    p.slip === 0
-      ? {
-          key: "possession",
-          label: "Possession date",
-          tone: "good",
-          title: "On its MahaRERA date",
-          why: "Green when the completion date registered with MahaRERA has never been moved.",
-          section: "maharera",
-        }
-      : {
-          key: "possession",
-          label: "Possession date",
-          tone: "watch",
-          title: `Moved ${p.slip} month${p.slip === 1 ? "" : "s"}`,
-          why: "Amber when the completion date registered with MahaRERA has been moved later, by any amount.",
-          section: "maharera",
-        },
-  );
+  if (p.slip === null) {
+    if (p.status === "pre-launch") {
+      out.push({
+        key: "possession",
+        label: "Possession date",
+        tone: "neutral",
+        title: "Pre-launch: MahaRERA details awaited",
+        why: "Grey when we have not yet checked a MahaRERA completion date for the project, usually because it is still at the token or EOI stage.",
+        section: "maharera",
+      });
+    }
+  } else {
+    out.push(
+      p.slip === 0
+        ? {
+            key: "possession",
+            label: "Possession date",
+            tone: "good",
+            title: "On its MahaRERA date",
+            why: "Green when the completion date registered with MahaRERA has never been moved.",
+            section: "maharera",
+          }
+        : {
+            key: "possession",
+            label: "Possession date",
+            tone: "watch",
+            title: `Moved ${p.slip} month${p.slip === 1 ? "" : "s"}`,
+            why: "Amber when the completion date registered with MahaRERA has been moved later, by any amount.",
+            section: "maharera",
+          },
+    );
+  }
 
   if (dev) {
     const done = dev.deliveries.filter((d) => d.delivered);
@@ -117,13 +130,14 @@ export function projectSignals(p: ProjectView, peers: ProjectView[], dev: Develo
 export type ChecklistStep = { id: SectionId; label: string };
 
 /** The sections a buyer should go through before a site visit, in page order. */
-export function checklistSteps(p: Pick<ProjectView, "commute">, hasDeveloper: boolean): ChecklistStep[] {
+export function checklistSteps(p: Pick<ProjectView, "commute" | "building" | "amenities" | "banks">, hasDeveloper: boolean): ChecklistStep[] {
+  const hasFacts = Boolean(p.building) || p.amenities.length > 0 || p.banks.length > 0;
   return [
     { id: "maharera" as const, label: "Delays" },
     { id: "prices" as const, label: "Prices" },
     { id: "true-cost" as const, label: "True cost" },
     ...(p.commute ? [{ id: "location" as const, label: "Commute" }] : []),
-    { id: "facts" as const, label: "Space" },
+    ...(hasFacts ? [{ id: "facts" as const, label: "Space" }] : []),
     ...(hasDeveloper ? [{ id: "developer" as const, label: "Developer" }] : []),
   ];
 }
@@ -132,12 +146,14 @@ export function checklistSteps(p: Pick<ProjectView, "commute">, hasDeveloper: bo
 export function takeaways(p: ProjectView, dev: DeveloperRecord | undefined): Partial<Record<SectionId, string>> {
   const t: Partial<Record<SectionId, string>> = {};
 
-  t.maharera =
-    p.slip === 0
-      ? "On track so far: the MahaRERA date has not moved."
-      : p.developerPossession
-        ? `Plan for ${monthLabel(p.rera.currentCompletion)}, the current MahaRERA date, not the developer's ${monthLabel(p.developerPossession)}.`
-        : `Plan for ${monthLabel(p.rera.currentCompletion)}, the current MahaRERA date.`;
+  const current = p.rera.currentCompletion;
+  if (p.slip === 0) t.maharera = "On track so far: the MahaRERA date has not moved.";
+  else if (p.slip !== null && current)
+    t.maharera = p.developerPossession
+      ? `Plan for ${monthLabel(current)}, the current MahaRERA date, not the developer's ${monthLabel(p.developerPossession)}.`
+      : `Plan for ${monthLabel(current)}, the current MahaRERA date.`;
+  else if (p.possession)
+    t.maharera = `Possession is expected ${p.possessionLatest ? `between ${monthLabel(p.possession)} and ${monthLabel(p.possessionLatest)}, depending on the tower` : `around ${monthLabel(p.possession)}`}. Ask us to confirm on MahaRERA before you pay a token.`;
 
   const rows = p.prices.rows.filter((r) => !r.soldOut).sort((a, b) => a.price - b.price);
   if (rows.length) {

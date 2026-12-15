@@ -90,7 +90,7 @@ describe("which projects are visible", () => {
     for (const p of await allProjectsForChecks(SHOW)) {
       expect(getArea(p.area), `${p.slug}: area ${p.area}`).not.toBeNull();
       expect(p.developerName, `${p.slug}: developer ${p.developer}`).toBeTruthy();
-      expect(p.rera.currentCompletion >= p.rera.originalCompletion || p.slip === 0, p.slug).toBe(true);
+      expect(p.slip === null || p.slip >= 0, p.slug).toBe(true);
       if (p.rera.unitsBooked !== undefined && p.rera.unitsTotal !== undefined) {
         expect(p.rera.unitsBooked, p.slug).toBeLessThanOrEqual(p.rera.unitsTotal);
       }

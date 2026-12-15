@@ -30,16 +30,32 @@ function toView(p: ProjectRecord, devName: string): ProjectView {
     areaName: area?.name ?? p.area,
     civicBody: area?.civicBody ?? "Mixed",
     priceMin: Math.min(...rows.map((r) => r.price)),
-    priceMax: Math.max(...rows.map((r) => r.price)),
+    priceMax: Math.max(...rows.map((r) => r.priceMax ?? r.price)),
     rateMin: Math.min(...rates),
     rateMax: Math.max(...rates),
     bhks: [...new Set(p.prices.rows.map((r) => r.bhk))].sort((a, b) => a - b),
     carpetMin: Math.min(...rows.map((r) => r.carpetSqft)),
-    carpetMax: Math.max(...rows.map((r) => r.carpetSqft)),
-    slip: monthsSlipped(p.rera.originalCompletion, p.rera.currentCompletion),
+    carpetMax: Math.max(...rows.map((r) => r.carpetSqftMax ?? r.carpetSqft)),
+    slip: p.rera.originalCompletion && p.rera.currentCompletion ? monthsSlipped(p.rera.originalCompletion, p.rera.currentCompletion) : null,
+    ...possessionOf(p),
     booked: p.rera.unitsBooked !== undefined && p.rera.unitsTotal ? pctBooked(p.rera.unitsBooked, p.rera.unitsTotal) : null,
-    densityPerAcre: density(p.building.units, p.building.landAcres),
+    densityPerAcre: p.building ? density(p.building.units, p.building.landAcres) : null,
   };
+}
+
+/** When to expect possession, from the best source we have. */
+function possessionOf(p: ProjectRecord): { possession: string | null; possessionLatest: string | null } {
+  const towerDates = p.towers
+    .filter((t) => t.status !== "sold-out" && t.possession)
+    .map((t) => t.possession!)
+    .sort();
+  if (p.rera.currentCompletion) return { possession: p.rera.currentCompletion, possessionLatest: null };
+  if (towerDates.length) {
+    const first = towerDates[0]!;
+    const last = towerDates.at(-1)!;
+    return { possession: first, possessionLatest: last !== first ? last : null };
+  }
+  return { possession: p.developerPossession ?? null, possessionLatest: null };
 }
 
 /** Postgres "relation does not exist" (42P01), possibly wrapped by Drizzle as the error's cause. */

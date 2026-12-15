@@ -293,28 +293,162 @@ export function FitCards({ bestFor, notFor }: { bestFor: string; notFor: string 
 /* ───────────── Prices ───────────── */
 
 /** One bar per flat type, so the price steps between types are visible. */
-export function PriceBars({ rows }: { rows: PriceRow[] }) {
-  const max = Math.max(...rows.map((r) => r.price));
+export function PriceBars({ rows, priceType = "exact" }: { rows: PriceRow[]; priceType?: "exact" | "onwards" | "launch" | "negotiable" }) {
+  const max = Math.max(...rows.map((r) => r.priceMax ?? r.price));
+  const suffix = priceType === "onwards" ? " onwards" : "";
   return (
     <ul className="space-y-4">
-      {rows.map((row) => (
-        <li key={row.label}>
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="font-semibold text-basalt">
-              {row.label}
-              {row.soldOut && <span className="ml-2 rounded bg-mist px-1.5 py-0.5 text-xs font-normal text-slate">Sold out</span>}
+      {rows.map((row) => {
+        const top = row.priceMax ?? row.price;
+        const low = (row.price / max) * 100;
+        return (
+          <li key={row.label}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-semibold text-basalt">
+                {row.label}
+                {row.tower && <span className="ml-2 text-sm font-normal text-slate">{row.tower}</span>}
+                {row.soldOut && <span className="ml-2 rounded bg-mist px-1.5 py-0.5 text-xs font-normal text-slate">Sold out</span>}
+              </span>
+              <span className={`text-right font-semibold tabular-nums ${row.soldOut ? "text-slate" : "text-navy-deep"}`}>
+                {row.priceMax ? `${formatInrShort(row.price)} – ${formatInrShort(row.priceMax)}` : formatInrShort(row.price)}
+                {suffix}
+              </span>
+            </div>
+            <div className="relative mt-1.5 h-3 rounded-full bg-mist" aria-hidden="true">
+              <div className={`h-full rounded-full ${row.soldOut ? "bg-mist-strong" : "bg-navy"}`} style={{ width: `${barPct(row.price, max)}%` }} />
+              {row.priceMax && (
+                // The lighter stretch is the floor or unit premium up to the top price.
+                <div
+                  className={`absolute inset-y-0 rounded-r-full ${row.soldOut ? "bg-mist-strong/60" : "bg-navy/35"}`}
+                  style={{ left: `${low}%`, width: `${barPct(top, max) - low}%` }}
+                />
+              )}
+            </div>
+            <p className="mt-1 text-sm tabular-nums text-slate">
+              {row.carpetSqftMax ? `${row.carpetSqft}–${row.carpetSqftMax}` : row.carpetSqft} sq ft carpet ·{" "}
+              {inrNumber(carpetRate(row.price, row.carpetSqftMax ?? row.carpetSqft)!)} per sq ft{row.priceMax || row.carpetSqftMax ? " and up" : ""}
+              {row.priceMax && ", higher floors cost more"}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* ───────────── Towers, booking and payment ───────────── */
+
+const TOWER_STATUS = {
+  available: { text: "Available", cls: "bg-emerald-50 text-emerald-800" },
+  "sold-out": { text: "Sold out", cls: "bg-mist text-slate" },
+  "pre-launch": { text: "Pre-launch", cls: "bg-gold/15 text-gold-deep" },
+} as const;
+
+/** Towers or phases with their own MahaRERA number and possession date. */
+export function TowerList({ towers }: { towers: { name: string; reraNumber?: string; possession?: string; status: keyof typeof TOWER_STATUS; note?: string }[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {towers.map((t) => (
+        <li key={t.name} className={`rounded-lg border border-line bg-white p-4 ${t.status === "sold-out" ? "opacity-70" : ""}`}>
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 font-semibold text-basalt">
+              <span className="text-navy">
+                <Building2 size={18} strokeWidth={1.75} aria-hidden />
+              </span>
+              {t.name}
             </span>
-            <span className={`font-semibold tabular-nums ${row.soldOut ? "text-slate" : "text-navy-deep"}`}>{formatInrShort(row.price)}</span>
+            <span className={`rounded px-2 py-0.5 text-xs font-semibold ${TOWER_STATUS[t.status].cls}`}>{TOWER_STATUS[t.status].text}</span>
           </div>
-          <div className="mt-1.5 h-3 rounded-full bg-mist" aria-hidden="true">
-            <div
-              className={`h-full rounded-full ${row.soldOut ? "bg-mist-strong" : "bg-navy"}`}
-              style={{ width: `${barPct(row.price, max)}%` }}
-            />
-          </div>
-          <p className="mt-1 text-sm tabular-nums text-slate">
-            {row.carpetSqft} sq ft carpet · {inrNumber(carpetRate(row.price, row.carpetSqft)!)} per sq ft
-          </p>
+          <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+            <div>
+              <dt className="text-slate">Possession</dt>
+              <dd className="font-semibold text-basalt">{t.possession ? monthLabel(t.possession) : "Not announced"}</dd>
+            </div>
+            <div>
+              <dt className="text-slate">MahaRERA no.</dt>
+              <dd className="font-semibold text-basalt [overflow-wrap:anywhere]">{t.reraNumber ?? "Awaited"}</dd>
+            </div>
+          </dl>
+          {t.note && <p className="mt-2 text-sm text-slate">{t.note}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Token amounts for pre-launch or EOI bookings. */
+export function BookingTokens({ tokens, note }: { tokens: { label: string; amount: number }[]; note?: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-white p-4">
+      <p className="font-semibold text-basalt">Book with a token</p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {tokens.map((t) => (
+          <li key={t.label} className="rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-sm text-basalt">
+            {t.label}: <span className="font-semibold tabular-nums">{formatInrShort(t.amount)}</span>
+          </li>
+        ))}
+      </ul>
+      {note && <p className="mt-2 text-sm text-slate">{note}</p>}
+    </div>
+  );
+}
+
+/**
+ * The payment plan as one bar split by stage, plus the list. Stages are grouped into when the
+ * money goes: at booking and agreement, during construction, and at possession.
+ */
+export function PaymentPlan({ stages }: { stages: { stage: string; pct: number }[] }) {
+  const total = stages.reduce((s, x) => s + x.pct, 0);
+  const bucket = (stage: string) => (/book|agreement/i.test(stage) ? "start" : /possession/i.test(stage) ? "end" : "build");
+  const sums = { start: 0, build: 0, end: 0 };
+  for (const x of stages) sums[bucket(x.stage)] += x.pct;
+  const groups = [
+    { key: "start", label: "At booking and agreement", cls: "bg-navy" },
+    { key: "build", label: "As construction progresses", cls: "bg-navy-soft" },
+    { key: "end", label: "At possession", cls: "bg-gold" },
+  ] as const;
+  return (
+    <div>
+      <div className="flex h-4 overflow-hidden rounded-full bg-mist" aria-hidden="true">
+        {groups.map((g) => (sums[g.key] > 0 ? <span key={g.key} className={g.cls} style={{ width: `${(sums[g.key] / (total || 1)) * 100}%` }} /> : null))}
+      </div>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+        {groups
+          .filter((g) => sums[g.key] > 0)
+          .map((g) => (
+            <li key={g.key} className="flex items-center gap-2 text-sm text-basalt">
+              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-sm ${g.cls}`} />
+              <span>
+                <span className="font-semibold tabular-nums">{Math.round(sums[g.key] * 10) / 10}%</span> {g.label.toLowerCase()}
+              </span>
+            </li>
+          ))}
+      </ul>
+      <details className="mt-4 rounded-lg border border-line bg-white">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-navy">See all {stages.length} stages</summary>
+        <ol className="divide-y divide-line px-4 pb-2 text-sm">
+          {stages.map((x, n) => (
+            <li key={`${n}-${x.stage}`} className="flex justify-between gap-4 py-2">
+              <span className="text-basalt">{x.stage}</span>
+              <span className="font-semibold tabular-nums text-basalt">{x.pct}%</span>
+            </li>
+          ))}
+        </ol>
+      </details>
+      {Math.round(total) !== 100 && <p className="mt-2 text-sm text-gold-deep">The stages add up to {total}%, as given by the developer.</p>}
+    </div>
+  );
+}
+
+export function Conditions({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-2.5">
+      {items.map((c) => (
+        <li key={c} className="flex gap-3 text-basalt">
+          <span className="mt-0.5 text-gold-deep">
+            <TriangleAlert size={17} strokeWidth={1.9} aria-hidden />
+          </span>
+          {c}
         </li>
       ))}
     </ul>
