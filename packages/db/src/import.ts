@@ -80,3 +80,26 @@ export async function seedSamples(url: string): Promise<ImportReport & { reviews
   }
   return importCatalog(JSON.parse(readFileSync(SAMPLES_FILE, "utf8")), url, { allowSamples: true });
 }
+
+export type PublishCheck = { canPublish: boolean; blocking: string[]; recommended: string[] };
+
+/**
+ * What stops a project going live. Registered projects need their MahaRERA number and a MahaRERA
+ * check; pre-launch projects can go live without (their pages say so). Figures that look like typos
+ * always block. Everything else is recommended, not required.
+ */
+export function publishCheck(p: ProjectInput): PublishCheck {
+  const review = reviewProject(p);
+  const blocking: string[] = [];
+  if (!p.background) blocking.push("Project background");
+  if (p.status !== "pre-launch") {
+    if (p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber)) blocking.push("MahaRERA registration number");
+    if (!p.rera.checkedOn) blocking.push("MahaRERA check (completion dates, bookings, complaints)");
+  }
+  const NOT_BLOCKING = [/^Published without any MahaRERA number/, /^Status is ".*" but there is no MahaRERA check/];
+  blocking.push(...review.warnings.filter((w) => !NOT_BLOCKING.some((re) => re.test(w))));
+  const recommended = review.missing
+    .filter((m) => !m.startsWith("Project background") && !m.startsWith("MahaRERA check"))
+    .map((m) => (m.startsWith("Project facts") ? "Project facts (land, towers, flats)" : m));
+  return { canPublish: blocking.length === 0, blocking, recommended };
+}

@@ -10,7 +10,11 @@ import { PostCard } from "@/components/blog/post-card";
 
 type Props = { params: Promise<{ category: string }> };
 
-export const dynamicParams = false;
+/**
+ * true, not false: with false, refreshing pages on demand (after a project import or publish) turns
+ * these pre-built pages into 404s. Unknown slugs still get notFound() below.
+ */
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ category: c.id }));

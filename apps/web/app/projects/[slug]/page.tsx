@@ -11,6 +11,7 @@ import {
   monthLabel,
   possessionLabel,
   possessionValue,
+  awaitingRegistration,
   priceRange,
   projectTitle,
   rateRange,
@@ -67,6 +68,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: projectTitle(p.name, p.areaName),
     description: `${p.name} by ${p.developerName} in ${p.areaName}, Pune: ${bhkLabel(p.bhks)} from ${formatInrShort(p.priceMin)}, ${rateRange(p)} per sq ft carpet. ${possessionLabel(p)}.`,
     path: `/projects/${p.slug}`,
+    // Pre-launch projects stay out of search until they have a MahaRERA number.
+    noindex: awaitingRegistration(p),
   });
 }
 
@@ -193,6 +196,15 @@ export default async function ProjectPage({ params }: Props) {
             )}
           </p>
           <p className="mt-4 max-w-2xl text-lg text-basalt">{p.summary}</p>
+          {awaitingRegistration(p) && (
+            <div className="mt-4 max-w-2xl rounded-lg border border-gold/60 bg-gold/10 p-4" role="note">
+              <p className="font-semibold text-gold-deep">Pre-launch: MahaRERA registration not yet received</p>
+              <p className="mt-1 text-basalt">
+                Don&apos;t pay any token or booking amount until the project is registered on MahaRERA. Ask us and we&apos;ll confirm its
+                registration before you commit.
+              </p>
+            </div>
+          )}
           {p.draft && (
             <p className="mt-3 inline-block rounded-md bg-gold/15 px-3 py-1 text-sm text-gold-deep">
               Draft for review: not on the live site until it has its MahaRERA number and is published.

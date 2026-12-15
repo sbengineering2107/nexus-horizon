@@ -17,6 +17,10 @@ jobs:
       DATABASE_URL: pglite:/tmp/nh-e2e-db
       # Fictional sample projects, so the listing pages are built and tested (never in production).
       SHOW_SAMPLE_PROJECTS: "1"
+      # Team-area tests sign in with an on-screen link (never on Vercel).
+      ADMIN_DEV_LOGIN_LINKS: "1"
+      ADMIN_OWNER_EMAIL: owner@example.com
+      REVALIDATE_SECRET: ci-only-revalidate-secret
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

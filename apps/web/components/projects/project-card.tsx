@@ -12,6 +12,8 @@ export type CardProject = Pick<
   | "status"
   | "possession"
   | "possessionLatest"
+  | "rera"
+  | "towers"
   | "priceMin"
   | "priceMax"
   | "rateMin"

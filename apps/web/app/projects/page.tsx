@@ -26,6 +26,8 @@ async function forBrowser(): Promise<BrowserProject[]> {
     areaName: p.areaName,
     status: p.status,
     partner: p.partner,
+    rera: { numbers: p.rera.numbers },
+    towers: p.towers.map((t) => ({ name: t.name, status: t.status, reraNumber: t.reraNumber })),
     possession: p.possession,
     possessionLatest: p.possessionLatest,
     priceMin: p.priceMin,

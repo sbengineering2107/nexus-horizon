@@ -25,8 +25,16 @@ export function rateRange(p: Pick<ProjectView, "rateMin" | "rateMax">): string {
   return p.rateMin === p.rateMax ? inrNumber(p.rateMin) : `${inrNumber(p.rateMin)} – ${inrNumber(p.rateMax)}`;
 }
 
+/** A pre-launch project whose MahaRERA registration has not been received (no number anywhere). */
+export function awaitingRegistration(p: Pick<ProjectView, "status" | "rera" | "towers">): boolean {
+  return p.status === "pre-launch" && p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber);
+}
+
 /** Neutral wording: the facts, without alarm. */
-export function slipLabel(p: Pick<ProjectView, "slip">): string {
+export function slipLabel(p: Pick<ProjectView, "slip"> & Partial<Pick<ProjectView, "status" | "rera" | "towers">>): string {
+  if (p.slip === null && p.status && p.rera && p.towers && awaitingRegistration({ status: p.status, rera: p.rera, towers: p.towers })) {
+    return "MahaRERA registration not yet received";
+  }
   if (p.slip === null) return "MahaRERA details awaited";
   if (p.slip === 0) return "On its MahaRERA date";
   return `MahaRERA date moved ${p.slip} month${p.slip === 1 ? "" : "s"}`;

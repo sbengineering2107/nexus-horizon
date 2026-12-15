@@ -11,7 +11,8 @@
     "./migrate": "./src/migrate.ts",
     "./import": "./src/import.ts",
     "./samples": "./seed/samples/catalog.json",
-    "./data": "./data/catalog.json"
+    "./data": "./data/catalog.json",
+    "./auth": "./src/auth.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

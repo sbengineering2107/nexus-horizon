@@ -3,7 +3,7 @@
  * database. The website reads through listProjects/listDevelopers; the import command writes
  * through upsertDeveloper/upsertProject.
  */
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { getDb } from "./connection";
@@ -194,6 +194,10 @@ export type CatalogStore = {
   /** Every price sheet for a project, oldest first. */
   priceHistory(projectSlug: string): Promise<PriceSheet[]>;
   upsertDeveloper(d: DeveloperInput): Promise<void>;
+  /** Team area: every project with its workflow state, newest change first. */
+  adminSummaries(): Promise<{ slug: string; name: string; status: string; published: boolean; reviewStatus: "draft" | "ready"; updatedAt: Date }[]>;
+  setPublished(slug: string, published: boolean): Promise<void>;
+  setReviewStatus(slug: string, status: "draft" | "ready"): Promise<void>;
   upsertProject(p: ProjectInput): Promise<void>;
 };
 
@@ -344,6 +348,22 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
         sheet.rows.push({ label: r.label, bhk: r.bhk, carpetSqft: r.carpetSqft, price: r.price, soldOut: r.soldOut });
       }
       return sheets;
+    },
+
+    async adminSummaries() {
+      const rows = await db
+        .select({ slug: projects.slug, name: projects.name, status: projects.status, published: projects.published, reviewStatus: projects.reviewStatus, updatedAt: projects.updatedAt })
+        .from(projects)
+        .orderBy(desc(projects.updatedAt));
+      return rows.map((r) => ({ ...r, reviewStatus: r.reviewStatus === "ready" ? ("ready" as const) : ("draft" as const) }));
+    },
+
+    async setPublished(slug, published) {
+      await db.update(projects).set({ published, updatedAt: new Date() }).where(eq(projects.slug, slug));
+    },
+
+    async setReviewStatus(slug, status) {
+      await db.update(projects).set({ reviewStatus: status }).where(eq(projects.slug, slug));
     },
 
     async upsertDeveloper(d) {

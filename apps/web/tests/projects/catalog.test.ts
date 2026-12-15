@@ -134,3 +134,12 @@ describe("projects with towers, pre-launch status and missing details", () => {
     expect(() => parseCatalogFile({ projects: [bad] })).toThrow(/rera/);
   });
 });
+
+test("team workflow: review status and publishing are tracked per project", async () => {
+  await store.setReviewStatus("riverstone-heights", "ready");
+  await store.setPublished("riverstone-heights", false);
+  const r = (await store.adminSummaries()).find((x) => x.slug === "riverstone-heights")!;
+  expect(r).toMatchObject({ reviewStatus: "ready", published: false });
+  expect((await store.listProjects()).find((x) => x.slug === "riverstone-heights")!.published).toBe(false);
+  await store.setPublished("riverstone-heights", true);
+});
