@@ -100,13 +100,17 @@
             "label": "2 BHK",
             "bhk": 2,
             "carpetSqft": 690,
-            "price": 7400000
+            "price": 7400000,
+            "priceMax": 7700000,
+            "tower": "Tower A"
           },
           {
             "label": "3 BHK",
             "bhk": 3,
             "carpetSqft": 960,
-            "price": 10200000
+            "price": 10200000,
+            "priceMax": 10600000,
+            "tower": "Tower B"
           }
         ],
         "parking": 300000,
@@ -185,7 +189,72 @@
           "height": 864
         }
       ],
-      "updated": "2026-12-12"
+      "updated": "2026-12-12",
+      "background": "Sample project, for showing how a project page works. Cedarleaf Residences is a fictional gated community of two towers on the Wakad–Hinjewadi side. Its completion date registered with MahaRERA has moved twice, which is why the page shows a delay on the timeline and amber signals.",
+      "highlights": [
+        "Two towers on 4.1 acres (fictional)",
+        "2 and 3 BHK homes, 690 to 960 sq ft carpet",
+        "Close to Hinjewadi Phase 1",
+        "Construction-linked payment plan"
+      ],
+      "towers": [
+        {
+          "name": "Tower A",
+          "reraNumber": "P52100XXXXXX (sample)",
+          "possession": "2027-08",
+          "status": "available"
+        },
+        {
+          "name": "Tower B",
+          "reraNumber": "P52100YYYYYY (sample)",
+          "possession": "2027-08",
+          "status": "available",
+          "note": "Higher floors still open"
+        }
+      ],
+      "paymentPlan": [
+        {
+          "stage": "At booking",
+          "pct": 10
+        },
+        {
+          "stage": "On agreement",
+          "pct": 10
+        },
+        {
+          "stage": "Plinth",
+          "pct": 15
+        },
+        {
+          "stage": "Slabs, in stages",
+          "pct": 35
+        },
+        {
+          "stage": "Brickwork and plaster",
+          "pct": 15
+        },
+        {
+          "stage": "Flooring and finishing",
+          "pct": 10
+        },
+        {
+          "stage": "On possession",
+          "pct": 5
+        }
+      ],
+      "conditions": [
+        "Sample condition: maintenance for 12 months is paid in advance at possession.",
+        "Sample condition: stamp duty, registration and GST are extra; GST is collected with each instalment."
+      ],
+      "nearby": {
+        "metro": "Sample: about 2 km to the nearest planned metro station",
+        "schools": [
+          "Sample International School"
+        ],
+        "hospitals": [
+          "Sample Multispeciality Hospital"
+        ]
+      }
     },
     {
       "slug": "example-greens",

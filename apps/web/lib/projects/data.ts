@@ -115,6 +115,9 @@ const perRender = cache((url: string) => fetchCatalog(url));
  * Projects prepared in the repository's import file are shown too (drafts labelled), alongside any
  * published in the database. Never shows samples.
  */
+/** The one fictional sample shown in unlisted mode, to demonstrate every part of a project page. */
+export const UNLISTED_SAMPLE = "cedarleaf-residences";
+
 export function unlistedMode(env: Env = process.env): boolean {
   return env.PROJECTS_UNLISTED === "1";
 }
@@ -126,7 +129,10 @@ async function loadCatalog(env: Env): Promise<Catalog> {
   const inDb = new Set(base.projects.map((p) => p.slug));
   const devs = new Set(base.developers.map((d) => d.slug));
   const extra = real.projects.filter((p) => !inDb.has(p.slug)).map((p) => ({ ...p, published: true, draft: !p.published }));
-  const merged = toCatalog(extra, [...base.developers, ...real.developers.filter((d) => !devs.has(d.slug))]);
+  const samples = parseCatalogFile(sampleFile);
+  const sample = samples.projects.filter((p) => p.slug === UNLISTED_SAMPLE && !inDb.has(p.slug));
+  const sampleDevs = samples.developers.filter((d) => sample.some((p) => p.developer === d.slug));
+  const merged = toCatalog([...extra, ...sample], [...base.developers, ...[...real.developers, ...sampleDevs].filter((d) => !devs.has(d.slug))]);
   return {
     projects: [...base.projects, ...merged.projects].sort((a, b) => a.name.localeCompare(b.name)),
     developers: merged.developers,
@@ -159,7 +165,8 @@ export async function allProjectsForChecks(env: Env = process.env): Promise<Proj
 
 export async function getVisibleProjects(env: Env = process.env): Promise<ProjectView[]> {
   const samples = samplesAllowed(env);
-  return (await loadCatalog(env)).projects.filter((p) => p.published && (!p.sample || samples));
+  const demo = (p: ProjectView) => unlistedMode(env) && p.slug === UNLISTED_SAMPLE;
+  return (await loadCatalog(env)).projects.filter((p) => p.published && (!p.sample || samples || demo(p)));
 }
 
 /** The listing pages exist only once there is something to show. */

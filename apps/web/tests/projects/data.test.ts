@@ -134,11 +134,25 @@ describe("filtering and sorting", () => {
 describe("unlisted on the live site (PROJECTS_UNLISTED=1)", () => {
   const UNLISTED = { VERCEL_ENV: "production", PROJECTS_UNLISTED: "1" };
 
-  test("the prepared projects are reachable by address, drafts labelled, samples never", async () => {
+  test("the prepared projects are reachable by address, drafts labelled, plus one labelled sample", async () => {
     const list = await getVisibleProjects(UNLISTED);
-    expect(list.map((p) => p.slug).sort()).toEqual(["dream-velmore", "kumar-parth-towers", "mantra-meridian", "vtp-vibrance"]);
+    expect(list.map((p) => p.slug).sort()).toEqual(["cedarleaf-residences", "dream-velmore", "kumar-parth-towers", "mantra-meridian", "vtp-vibrance"]);
     expect(list.find((p) => p.slug === "vtp-vibrance")?.draft).toBe(true);
-    expect(list.some((p) => p.sample)).toBe(false);
+    expect(list.filter((p) => p.sample).map((p) => p.slug)).toEqual(["cedarleaf-residences"]);
+    expect((await getDevelopers(UNLISTED)).map((d) => d.slug)).toContain("sample-realty");
+  });
+
+  test("the sample shows every part of the page: towers, payment plan, conditions, MahaRERA check", async () => {
+    const c = (await getProject("cedarleaf-residences", UNLISTED))!;
+    expect(c.towers.length).toBeGreaterThan(1);
+    expect(c.paymentPlan.reduce((s, x) => s + x.pct, 0)).toBe(100);
+    expect(c.conditions.length).toBeGreaterThan(0);
+    expect(c.background).toBeTruthy();
+    expect(c.slip).toBe(8);
+  });
+
+  test("without unlisted mode, production still shows no samples", async () => {
+    expect((await getVisibleProjects({ VERCEL_ENV: "production", SHOW_SAMPLE_PROJECTS: "1" })).some((p) => p.sample)).toBe(false);
     expect(await projectsEnabled(UNLISTED)).toBe(true);
   });
 
