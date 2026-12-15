@@ -109,7 +109,31 @@ const perRender = cache((url: string) => fetchCatalog(url));
  * means no listings. A database error is thrown, not hidden: a failed refresh keeps serving the
  * last good page instead of replacing it with an empty one.
  */
-function loadCatalog(env: Env): Promise<Catalog> {
+/**
+ * Unlisted mode (PROJECTS_UNLISTED=1): the project pages work on the live site for anyone with the
+ * address, but nothing links to them, they are not in the sitemap and every page is noindex.
+ * Projects prepared in the repository's import file are shown too (drafts labelled), alongside any
+ * published in the database. Never shows samples.
+ */
+export function unlistedMode(env: Env = process.env): boolean {
+  return env.PROJECTS_UNLISTED === "1";
+}
+
+async function loadCatalog(env: Env): Promise<Catalog> {
+  const base = await loadBase(env);
+  if (!unlistedMode(env) || samplePreview(env)) return base;
+  const real = parseCatalogFile(realFile);
+  const inDb = new Set(base.projects.map((p) => p.slug));
+  const devs = new Set(base.developers.map((d) => d.slug));
+  const extra = real.projects.filter((p) => !inDb.has(p.slug)).map((p) => ({ ...p, published: true, draft: !p.published }));
+  const merged = toCatalog(extra, [...base.developers, ...real.developers.filter((d) => !devs.has(d.slug))]);
+  return {
+    projects: [...base.projects, ...merged.projects].sort((a, b) => a.name.localeCompare(b.name)),
+    developers: merged.developers,
+  };
+}
+
+function loadBase(env: Env): Promise<Catalog> {
   if (samplePreview(env)) {
     // Preview links show the samples plus every project in the import file, drafts included, so
     // new projects can be reviewed before they are imported and published.
@@ -138,9 +162,14 @@ export async function getVisibleProjects(env: Env = process.env): Promise<Projec
   return (await loadCatalog(env)).projects.filter((p) => p.published && (!p.sample || samples));
 }
 
-/** The listings section exists (nav, sitemap, pages) only once there is something to show. */
+/** The listing pages exist only once there is something to show. */
 export async function projectsEnabled(env: Env = process.env): Promise<boolean> {
   return (await getVisibleProjects(env)).length > 0;
+}
+
+/** Whether the rest of the site links to the listings (menu, sitemap, area pages). Off in unlisted mode. */
+export async function projectsListed(env: Env = process.env): Promise<boolean> {
+  return !unlistedMode(env) && (await projectsEnabled(env));
 }
 
 export async function getProject(slug: string, env: Env = process.env): Promise<ProjectView | undefined> {

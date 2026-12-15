@@ -130,3 +130,21 @@ describe("filtering and sorting", () => {
     expect(sortProjects(list, "delay").map((p) => p.slug).at(-1)).toBe("cedarleaf-residences");
   });
 });
+
+describe("unlisted on the live site (PROJECTS_UNLISTED=1)", () => {
+  const UNLISTED = { VERCEL_ENV: "production", PROJECTS_UNLISTED: "1" };
+
+  test("the prepared projects are reachable by address, drafts labelled, samples never", async () => {
+    const list = await getVisibleProjects(UNLISTED);
+    expect(list.map((p) => p.slug).sort()).toEqual(["dream-velmore", "kumar-parth-towers", "mantra-meridian", "vtp-vibrance"]);
+    expect(list.find((p) => p.slug === "vtp-vibrance")?.draft).toBe(true);
+    expect(list.some((p) => p.sample)).toBe(false);
+    expect(await projectsEnabled(UNLISTED)).toBe(true);
+  });
+
+  test("nothing links to them: no menu, no sitemap, no area blocks", async () => {
+    const { projectsListed } = await import("@/lib/projects/data");
+    expect(await projectsListed(UNLISTED)).toBe(false);
+    expect(await projectsListed({ ...SHOW })).toBe(true);
+  });
+});

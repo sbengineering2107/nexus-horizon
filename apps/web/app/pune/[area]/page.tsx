@@ -11,7 +11,7 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { FaqList } from "@/components/shared/faq-list";
 import { postsRelatedTo } from "@/lib/content/blog";
 import { RelatedGuides } from "@/components/blog/related-guides";
-import { getProjectsInArea } from "@/lib/projects/data";
+import { getProjectsInArea, unlistedMode } from "@/lib/projects/data";
 import { ProjectCard } from "@/components/projects/project-card";
 
 type Props = { params: Promise<{ area: string }> };
@@ -47,7 +47,8 @@ const SERVICE_PHRASE: Record<string, (area: string) => string> = {
 export default async function AreaPage({ params }: Props) {
   const a = getArea((await params).area);
   if (!a) notFound();
-  const areaProjects = await getProjectsInArea(a.slug);
+  // No links from area pages while the listings are unlisted.
+  const areaProjects = unlistedMode() ? [] : await getProjectsInArea(a.slug);
   const path = `/pune/${a.slug}`;
   const zone = ZONES.find((z) => z.id === a.zone)!;
   const nearby = a.nearby.map((s) => getArea(s)).filter((x): x is NonNullable<typeof x> => x !== null);

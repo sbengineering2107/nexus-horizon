@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@nh/ui";
-import { getDeveloper, getDeveloperProjects, getDevelopers } from "@/lib/projects/data";
+import { getDeveloper, getDeveloperProjects, getDevelopers, unlistedMode } from "@/lib/projects/data";
 import { monthsSlipped } from "@/lib/projects/calc";
 import { dayLabel } from "@/lib/projects/format";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: [`${d.name}: Pune Projects and Delivery Record`, `${d.name}: Pune Projects`].find((t) => t.length <= 60) ?? d.name,
     description: `${d.name}'s projects in Pune, checked on MahaRERA: promised vs actual completion dates of past projects, current projects and our view.`,
     path: `/developers/${d.slug}`,
+    noindex: unlistedMode(),
   });
 }
 

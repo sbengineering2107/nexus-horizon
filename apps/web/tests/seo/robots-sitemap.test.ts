@@ -91,3 +91,11 @@ describe("sitemap", () => {
     expect(urls.every((u) => u.startsWith("http"))).toBe(true);
   });
 });
+
+test("unlisted projects stay out of the sitemap", async () => {
+  vi.stubEnv("PROJECTS_UNLISTED", "1");
+  vi.stubEnv("VERCEL_ENV", "production");
+  const urls = (await sitemap()).map((e) => e.url);
+  vi.unstubAllEnvs();
+  expect(urls.filter((u) => u.includes("/projects") || u.includes("/developers"))).toEqual([]);
+});
