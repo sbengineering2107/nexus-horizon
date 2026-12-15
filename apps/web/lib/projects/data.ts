@@ -4,6 +4,7 @@ import sampleFile from "@nh/db/samples";
 import realFile from "@nh/db/data";
 import { getArea } from "@/lib/content/areas";
 import { carpetRate, density, monthsSlipped, pctBooked } from "./calc";
+import { awaitingRegistration } from "./format";
 import type { DeveloperRecord, ProjectRecord, ProjectView } from "./types";
 
 type Env = Record<string, string | undefined>;
@@ -201,3 +202,16 @@ export async function getDeveloperProjects(slug: string, env: Env = process.env)
 }
 
 export type { ProjectView };
+
+/**
+ * The home page's "New projects in Pune" carousel: published, finished projects only (no drafts,
+ * no pre-launch project still awaiting MahaRERA registration), newest first, up to 8. Empty while
+ * the listings are unlisted, so the home page never links to them before they go public.
+ */
+export async function featuredProjects(env: Env = process.env): Promise<ProjectView[]> {
+  if (!(await projectsListed(env))) return [];
+  return (await getVisibleProjects(env))
+    .filter((p) => !p.draft && !awaitingRegistration(p))
+    .sort((a, b) => b.updated.localeCompare(a.updated) || a.name.localeCompare(b.name))
+    .slice(0, 8);
+}
