@@ -46,11 +46,11 @@ Every request: `Authorization: Bearer $CRM_API_SECRET`, `x-crm-user: <signed-in 
 
 `check` is `{ canPublish, blocking: string[], recommended: string[] }`:
 - Blocking (Suyash, 16 Dec 2026: a project goes live only when everything its page shows is filled in):
-  project background, our take, project facts, commute times, photos, amenities; for registered projects
+  project background, our take, project facts, commute times, amenities; for registered projects
   a MahaRERA number and a MahaRERA check (completion dates + check date); figures that look like typos
   (₹/sq ft out of range, ranges upside down, payment plan not adding to 100%). Pre-launch projects can go
   live without the MahaRERA number and check.
-- Recommended: kept for older callers, always empty.
+- Recommended (shown, doesn't block): photos, since they need each developer's permission.
 
 ## 4. What the CRM screens should do (agreed with Suyash)
 

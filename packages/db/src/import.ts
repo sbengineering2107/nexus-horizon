@@ -86,21 +86,24 @@ export type PublishCheck = { canPublish: boolean; blocking: string[]; recommende
 /**
  * What stops a project going live. Rule (Suyash, 16 Dec 2026): a project is published only when
  * everything its page shows is filled in: background, MahaRERA number and check, our take,
- * project facts, commute times, photos and amenities. Pre-launch projects can go live without the
- * MahaRERA number and check (their pages say registration is awaited). Figures that look like
- * typos always block. `recommended` stays in the shape for older callers and is always empty.
+ * project facts, commute times and amenities. Photos are recommended, not required, because they
+ * need each developer's permission (Suyash, 16 Dec 2026); the page hides the gallery without them.
+ * Pre-launch projects can go live without the MahaRERA number and check (their pages say
+ * registration is awaited). Figures that look like typos always block.
  */
 export function publishCheck(p: ProjectInput): PublishCheck {
   const review = reviewProject(p);
   const blocking: string[] = [];
   const preLaunch = p.status === "pre-launch";
+  const recommended: string[] = [];
   for (const m of review.missing) {
     if (m.startsWith("MahaRERA check")) {
       if (!preLaunch) blocking.push("MahaRERA check (completion dates, bookings, complaints)");
-    } else blocking.push(m);
+    } else if (m === "Photos") recommended.push(m);
+    else blocking.push(m);
   }
   if (!preLaunch && p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber)) blocking.push("MahaRERA registration number");
   const NOT_BLOCKING = [/^Published without any MahaRERA number/, /^Status is ".*" but there is no MahaRERA check/];
   blocking.push(...review.warnings.filter((w) => !NOT_BLOCKING.some((re) => re.test(w))));
-  return { canPublish: blocking.length === 0, blocking, recommended: [] };
+  return { canPublish: blocking.length === 0, blocking, recommended };
 }
