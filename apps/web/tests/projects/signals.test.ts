@@ -28,7 +28,7 @@ describe("projectSignals", () => {
     expect(s.possession).toMatchObject({ tone: "watch", title: "Moved 8 months", section: "maharera" });
     expect(s.developer).toMatchObject({ tone: "watch", title: "2 of 2 past projects late", section: "developer" });
     expect(s.complaints).toMatchObject({ tone: "watch", title: "3 complaints on MahaRERA" });
-    expect(s.demand).toMatchObject({ tone: "good", title: "80% of flats booked" });
+    expect(s.demand).toBeUndefined(); // demand was removed from the signals
     expect(s.space).toMatchObject({ tone: "neutral", title: "156 flats per acre, moderate", section: "facts" });
     for (const x of Object.values(s)) expect(x.why.length).toBeGreaterThan(20);
   });
