@@ -63,7 +63,7 @@ describe("CRM connection", () => {
     expect(partial.status).toBe(200);
     // The MahaRERA check alone isn't enough: everything the page shows must be filled in.
     expect(partial.json.check.canPublish).toBe(false);
-    expect(partial.json.check.blocking).toContain("Photos");
+    expect(partial.json.check.blocking).toContain("Commute times");
 
     const project = {
       ...withCheck,

@@ -46,11 +46,12 @@ Every request: `Authorization: Bearer $CRM_API_SECRET`, `x-crm-user: <signed-in 
 
 `check` is `{ canPublish, blocking: string[], recommended: string[] }`:
 - Blocking (Suyash, 16 Dec 2026: a project goes live only when everything its page shows is filled in):
-  project background, our take, project facts, commute times, photos, amenities, ready reckoner rate; for registered projects
+  project background, our take, project facts, commute times, amenities, ready reckoner rate; for registered projects
   a MahaRERA number and a MahaRERA check (completion dates + check date); figures that look like typos
   (₹/sq ft out of range, ranges upside down, payment plan not adding to 100%). Pre-launch projects can go
   live without the MahaRERA number and check.
-- Recommended: kept for older callers, always empty.
+- Recommended (never blocks): photos. Many projects are pre-launch or under construction with no photos yet
+  (Suyash, 17 Dec 2026); the page then simply has no gallery.
 
 ## 4. What the CRM screens should do (agreed with Suyash)
 
@@ -60,7 +61,7 @@ Every request: `Authorization: Bearer $CRM_API_SECRET`, `x-crm-user: <signed-in 
   (not the balcony-inclusive "usable" area from sales messages), towers/phases, booking tokens, payment
   plan, conditions, MahaRERA check (with a link to MahaRERA; no API exists and its details are behind a
   captcha, so the team types the figures), our take.
-- Beside the form: red "needed to publish", "Mark ready for review", and for Admins
+- Beside the form: red "needed to publish", amber "suggested" (photos), "Mark ready for review", and for Admins
   a Publish button that stays disabled while `check.canPublish` is false.
 - Pre-launch projects can be published without a MahaRERA number; the website labels them
   "MahaRERA registration not yet received", warns buyers not to pay before registration, and keeps them

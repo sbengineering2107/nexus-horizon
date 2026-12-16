@@ -84,24 +84,30 @@ export async function seedSamples(url: string): Promise<ImportReport & { reviews
 
 export type PublishCheck = { canPublish: boolean; blocking: string[]; recommended: string[] };
 
+/** Suggested but never required: many projects are pre-launch or under construction, with no photos yet. */
+const OPTIONAL_TO_PUBLISH = ["Photos"];
+
 /**
  * What stops a project going live. Rule (Suyash, 16 Dec 2026): a project is published only when
  * everything its page shows is filled in: background, MahaRERA number and check, our take,
- * project facts, commute times, photos, amenities and the ready reckoner rate. Pre-launch projects can go live without the
+ * project facts, commute times, amenities and the ready reckoner rate. Photos are optional
+ * (Suyash, 17 Dec 2026) and listed in `recommended` when missing. Pre-launch projects can go live without the
  * MahaRERA number and check (their pages say registration is awaited). Figures that look like
- * typos always block. `recommended` stays in the shape for older callers and is always empty.
+ * typos always block.
  */
 export function publishCheck(p: ProjectInput): PublishCheck {
   const review = reviewProject(p);
   const blocking: string[] = [];
   const preLaunch = p.status === "pre-launch";
+  const recommended: string[] = [];
   for (const m of review.missing) {
-    if (m.startsWith("MahaRERA check")) {
+    if (OPTIONAL_TO_PUBLISH.includes(m)) recommended.push(m);
+    else if (m.startsWith("MahaRERA check")) {
       if (!preLaunch) blocking.push("MahaRERA check (completion dates, bookings, complaints)");
     } else blocking.push(m);
   }
   if (!preLaunch && p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber)) blocking.push("MahaRERA registration number");
   const NOT_BLOCKING = [/^Published without any MahaRERA number/, /^Status is ".*" but there is no MahaRERA check/];
   blocking.push(...review.warnings.filter((w) => !NOT_BLOCKING.some((re) => re.test(w))));
-  return { canPublish: blocking.length === 0, blocking, recommended: [] };
+  return { canPublish: blocking.length === 0, blocking, recommended };
 }

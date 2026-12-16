@@ -35,7 +35,7 @@ describe("publishCheck", () => {
     expect(r.blocking).toContain("MahaRERA check (completion dates, bookings, complaints)");
   });
 
-  test("everything the page shows is needed: photos, amenities, commute, facts and our take block publishing", () => {
+  test("everything the page shows is needed: amenities, commute, facts and our take block publishing", () => {
     const p = bySlug("dream-velmore");
     p.rera = { ...p.rera, originalCompletion: "2030-12", currentCompletion: "2030-12", checkedOn: "2026-12-16" };
     p.images = [];
@@ -45,8 +45,17 @@ describe("publishCheck", () => {
     delete p.take;
     const r = publishCheck(p);
     expect(r.canPublish).toBe(false);
-    expect(r.blocking).toEqual(expect.arrayContaining(["Photos", "Amenities", "Commute times", "Project facts (land, towers, flats)", "Our take"]));
-    expect(r.recommended).toEqual([]);
+    expect(r.blocking).toEqual(expect.arrayContaining(["Amenities", "Commute times", "Project facts (land, towers, flats)", "Our take"]));
+  });
+
+  test("photos are optional: a complete project without photos can be published, with photos suggested", () => {
+    const p = complete(bySlug("dream-velmore"));
+    p.rera = { ...p.rera, originalCompletion: "2030-12", currentCompletion: "2030-12", checkedOn: "2026-12-16" };
+    p.images = [];
+    const r = publishCheck(p);
+    expect(r.blocking).toEqual([]);
+    expect(r.canPublish).toBe(true);
+    expect(r.recommended).toEqual(["Photos"]);
   });
 
   test("the page shows the ready reckoner rate, so a missing rate blocks publishing", () => {
