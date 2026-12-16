@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Building2 } from "lucide-react";
 import type { ProjectView } from "@/lib/projects/types";
 import { bhkLabel, possessionValue, priceRange, rateRange, slipLabel, STATUS_LABEL } from "@/lib/projects/format";
 
@@ -32,7 +33,19 @@ export function ProjectCard({ p, headingLevel = 2, compare }: { p: CardProject; 
   const H = headingLevel === 2 ? "h2" : "h3";
   const img = p.images[0];
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-line bg-white">
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white">
+      {!img && (
+        // No photo yet: a quiet placeholder of the same size, so cards in a row line up.
+        <Link
+          href={`/projects/${p.slug}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,var(--color-mist)_0%,var(--color-paper)_100%)] text-navy/60"
+        >
+          <Building2 size={40} strokeWidth={1.25} />
+          <span className="text-xs tracking-wide text-slate">{p.areaName}, Pune</span>
+        </Link>
+      )}
       {img && (
         <Link href={`/projects/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block">
           <Image

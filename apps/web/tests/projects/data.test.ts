@@ -162,3 +162,27 @@ describe("unlisted on the live site (PROJECTS_UNLISTED=1)", () => {
     expect(await projectsListed({ ...SHOW })).toBe(true);
   });
 });
+
+describe("home page carousel (featuredProjects)", () => {
+  test("empty while the listings are unlisted, so the home page doesn't link to them", async () => {
+    const { featuredProjects } = await import("@/lib/projects/data");
+    expect(await featuredProjects({ VERCEL_ENV: "production", PROJECTS_UNLISTED: "1" })).toEqual([]);
+  });
+
+  test("when listed: published projects only, newest first, at most 8", async () => {
+    const { featuredProjects } = await import("@/lib/projects/data");
+    const list = await featuredProjects(SHOW);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.length).toBeLessThanOrEqual(8);
+    const dates = list.map((p) => p.updated);
+    expect([...dates].sort().reverse()).toEqual(dates);
+  });
+
+  test("never drafts, and never pre-launch projects still awaiting registration", async () => {
+    const { featuredProjects } = await import("@/lib/projects/data");
+    const preview = { VERCEL_ENV: "preview", SHOW_SAMPLE_PROJECTS: "1" };
+    const list = await featuredProjects(preview);
+    expect(list.some((p) => p.draft)).toBe(false);
+    expect(list.map((p) => p.slug)).not.toContain("vtp-vibrance");
+  });
+});
