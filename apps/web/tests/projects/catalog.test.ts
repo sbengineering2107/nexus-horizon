@@ -143,3 +143,17 @@ test("team workflow: review status and publishing are tracked per project", asyn
   expect((await store.listProjects()).find((x) => x.slug === "riverstone-heights")!.published).toBe(false);
   await store.setPublished("riverstone-heights", true);
 });
+
+describe("ready reckoner rate", () => {
+  test("is stored and read back with the project", async () => {
+    const c = (await store.listProjects()).find((p) => p.slug === "cedarleaf-residences")!;
+    expect(c.readyReckoner).toEqual({ ratePerSqm: 61500, zone: "Sample zone 4/1", surveyNumbers: "S. No. 00/0 (sample)", year: "2026-27", checkedOn: "2026-12-10", source: "IGR Maharashtra e-ASR" });
+  });
+
+  test("a rate that looks like a per sq ft figure is refused", () => {
+    const bad = structuredClone(samples);
+    const c = bad.projects.find((p: { slug: string }) => p.slug === "cedarleaf-residences");
+    c.readyReckoner.ratePerSqm = 6500;
+    expect(() => parseCatalogFile(bad)).toThrow(/readyReckoner\.ratePerSqm/);
+  });
+});

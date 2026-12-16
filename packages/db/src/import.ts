@@ -24,6 +24,7 @@ export function reviewProject(p: ProjectInput): ProjectReview {
     ["Commute times", Boolean(p.commute)],
     ["Photos", p.images.length > 0],
     ["Amenities", p.amenities.length > 0],
+    ["Ready reckoner rate", Boolean(p.readyReckoner)],
   ];
   const missing = parts.filter(([, ok]) => !ok).map(([name]) => name);
   const warnings: string[] = [];

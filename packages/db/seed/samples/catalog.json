@@ -254,6 +254,14 @@
         "hospitals": [
           "Sample Multispeciality Hospital"
         ]
+      },
+      "readyReckoner": {
+        "ratePerSqm": 61500,
+        "zone": "Sample zone 4/1",
+        "surveyNumbers": "S. No. 00/0 (sample)",
+        "year": "2026-27",
+        "checkedOn": "2026-12-10",
+        "source": "IGR Maharashtra e-ASR"
       }
     },
     {

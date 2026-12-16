@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "ready_reckoner" jsonb;

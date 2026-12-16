@@ -43,6 +43,13 @@
       "when": 1797337122878,
       "tag": "0005_project_matching_view",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797446693741,
+      "tag": "0006_ready_reckoner",
+      "breakpoints": true
     }
   ]
 }

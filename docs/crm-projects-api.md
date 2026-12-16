@@ -64,3 +64,24 @@ Every request: `Authorization: Bearer $CRM_API_SECRET`, `x-crm-user: <signed-in 
   "MahaRERA registration not yet received", warns buyers not to pay before registration, and keeps them
   out of Google until a number is added.
 - Later: photo upload (Vercel Blob) and automatic draft extraction from brochures and price sheets.
+
+## 5. Ready reckoner rate (new field)
+
+Projects take an optional `readyReckoner` object in the same PUT body:
+
+```json
+"readyReckoner": {
+  "ratePerSqm": 61500,
+  "zone": "Baner 11/2",
+  "surveyNumbers": "S. No. 28/3B/1, 30/5/2",
+  "year": "2026-27",
+  "checkedOn": "2026-12-15",
+  "source": "IGR Maharashtra e-ASR"
+}
+```
+
+- `ratePerSqm` is the ASR residential-flat rate in ₹ per **sq m of built-up area** for the project's zone/sub-zone (10,000–5,00,000; a per sq ft figure is refused as a typo).
+- How the team finds it: igrmaharashtra.gov.in → e-ASR → Pune district → taluka → village, then the zone for the project's survey number (from the brochure or the MahaRERA certificate). Rates are by zone, **not by pincode**.
+- The project page converts it to ₹ per sq ft of carpet (× 1.2 ÷ 10.7639) and shows it next to the asking rate. Without it, the page shows a locality range where we have a checked one (Baner today), otherwise nothing.
+- Missing rate is a *recommended* item in the publish check, not a blocker.
+- CRM editor: one small group "Ready reckoner" with these six fields.

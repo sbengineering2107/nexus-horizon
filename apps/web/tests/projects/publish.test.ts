@@ -12,7 +12,7 @@ describe("publishCheck", () => {
     const r = publishCheck(bySlug("dream-velmore"));
     expect(r.canPublish).toBe(false);
     expect(r.blocking).toContain("MahaRERA check (completion dates, bookings, complaints)");
-    expect(r.recommended).toEqual(expect.arrayContaining(["Our take", "Photos"]));
+    expect(r.recommended).toEqual(expect.arrayContaining(["Our take", "Photos", "Ready reckoner rate"]));
   });
 
   test("with the MahaRERA check added, it can be published; recommended items don't block", () => {
