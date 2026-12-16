@@ -45,10 +45,12 @@ Every request: `Authorization: Bearer $CRM_API_SECRET`, `x-crm-user: <signed-in 
 | `POST /api/crm/load-prepared` | Admin | Loads the projects prepared in `packages/db/data/catalog.json` as drafts |
 
 `check` is `{ canPublish, blocking: string[], recommended: string[] }`:
-- Blocking: project background; for registered projects a MahaRERA number and a MahaRERA check
-  (completion dates + check date); figures that look like typos (₹/sq ft out of range, ranges upside down,
-  payment plan not adding to 100%).
-- Recommended: our take, commute times, photos, amenities, project facts.
+- Blocking (Suyash, 16 Dec 2026: a project goes live only when everything its page shows is filled in):
+  project background, our take, project facts, commute times, photos, amenities, ready reckoner rate; for registered projects
+  a MahaRERA number and a MahaRERA check (completion dates + check date); figures that look like typos
+  (₹/sq ft out of range, ranges upside down, payment plan not adding to 100%). Pre-launch projects can go
+  live without the MahaRERA number and check.
+- Recommended: kept for older callers, always empty.
 
 ## 4. What the CRM screens should do (agreed with Suyash)
 
@@ -58,7 +60,7 @@ Every request: `Authorization: Bearer $CRM_API_SECRET`, `x-crm-user: <signed-in 
   (not the balcony-inclusive "usable" area from sales messages), towers/phases, booking tokens, payment
   plan, conditions, MahaRERA check (with a link to MahaRERA; no API exists and its details are behind a
   captcha, so the team types the figures), our take.
-- Beside the form: red "needed to publish", amber "recommended", "Mark ready for review", and for Admins
+- Beside the form: red "needed to publish", "Mark ready for review", and for Admins
   a Publish button that stays disabled while `check.canPublish` is false.
 - Pre-launch projects can be published without a MahaRERA number; the website labels them
   "MahaRERA registration not yet received", warns buyers not to pay before registration, and keeps them
@@ -83,5 +85,5 @@ Projects take an optional `readyReckoner` object in the same PUT body:
 - `ratePerSqm` is the ASR residential-flat rate in ₹ per **sq m of built-up area** for the project's zone/sub-zone (10,000–5,00,000; a per sq ft figure is refused as a typo).
 - How the team finds it: igrmaharashtra.gov.in → e-ASR → Pune district → taluka → village, then the zone for the project's survey number (from the brochure or the MahaRERA certificate). Rates are by zone, **not by pincode**.
 - The project page converts it to ₹ per sq ft of carpet (× 1.2 ÷ 10.7639) and shows it next to the asking rate. Without it, the page shows a locality range where we have a checked one (Baner today), otherwise nothing.
-- Missing rate is a *recommended* item in the publish check, not a blocker.
+- A missing rate blocks publishing, like everything else the page shows.
 - CRM editor: one small group "Ready reckoner" with these six fields.

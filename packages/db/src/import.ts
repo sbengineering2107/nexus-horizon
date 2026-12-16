@@ -85,22 +85,23 @@ export async function seedSamples(url: string): Promise<ImportReport & { reviews
 export type PublishCheck = { canPublish: boolean; blocking: string[]; recommended: string[] };
 
 /**
- * What stops a project going live. Registered projects need their MahaRERA number and a MahaRERA
- * check; pre-launch projects can go live without (their pages say so). Figures that look like typos
- * always block. Everything else is recommended, not required.
+ * What stops a project going live. Rule (Suyash, 16 Dec 2026): a project is published only when
+ * everything its page shows is filled in: background, MahaRERA number and check, our take,
+ * project facts, commute times, photos, amenities and the ready reckoner rate. Pre-launch projects can go live without the
+ * MahaRERA number and check (their pages say registration is awaited). Figures that look like
+ * typos always block. `recommended` stays in the shape for older callers and is always empty.
  */
 export function publishCheck(p: ProjectInput): PublishCheck {
   const review = reviewProject(p);
   const blocking: string[] = [];
-  if (!p.background) blocking.push("Project background");
-  if (p.status !== "pre-launch") {
-    if (p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber)) blocking.push("MahaRERA registration number");
-    if (!p.rera.checkedOn) blocking.push("MahaRERA check (completion dates, bookings, complaints)");
+  const preLaunch = p.status === "pre-launch";
+  for (const m of review.missing) {
+    if (m.startsWith("MahaRERA check")) {
+      if (!preLaunch) blocking.push("MahaRERA check (completion dates, bookings, complaints)");
+    } else blocking.push(m);
   }
+  if (!preLaunch && p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber)) blocking.push("MahaRERA registration number");
   const NOT_BLOCKING = [/^Published without any MahaRERA number/, /^Status is ".*" but there is no MahaRERA check/];
   blocking.push(...review.warnings.filter((w) => !NOT_BLOCKING.some((re) => re.test(w))));
-  const recommended = review.missing
-    .filter((m) => !m.startsWith("Project background") && !m.startsWith("MahaRERA check"))
-    .map((m) => (m.startsWith("Project facts") ? "Project facts (land, towers, flats)" : m));
-  return { canPublish: blocking.length === 0, blocking, recommended };
+  return { canPublish: blocking.length === 0, blocking, recommended: [] };
 }

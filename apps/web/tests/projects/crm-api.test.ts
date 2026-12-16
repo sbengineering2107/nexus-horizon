@@ -58,9 +58,35 @@ describe("CRM connection", () => {
   test("an advisor saves the MahaRERA check and marks it ready; only an admin can publish", async () => {
     const { GET, PUT } = await import("@/app/api/crm/projects/[slug]/route");
     const { json: current } = await call(GET, { params: { slug: "dream-velmore" } });
-    const project = { ...current.project, rera: { ...current.project.rera, originalCompletion: "2030-12", currentCompletion: "2030-12", checkedOn: "2026-12-16" } };
+    const withCheck = { ...current.project, rera: { ...current.project.rera, originalCompletion: "2030-12", currentCompletion: "2030-12", checkedOn: "2026-12-16" } };
+    const partial = await call(PUT, { method: "PUT", body: withCheck, role: "advisor", params: { slug: "dream-velmore" } });
+    expect(partial.status).toBe(200);
+    // The MahaRERA check alone isn't enough: everything the page shows must be filled in.
+    expect(partial.json.check.canPublish).toBe(false);
+    expect(partial.json.check.blocking).toContain("Photos");
+
+    const project = {
+      ...withCheck,
+      background: withCheck.background ?? "A riverside township phase by a long-standing Pune developer, with towers around a central garden.",
+      take: withCheck.take ?? {
+        strengths: ["Large open spaces for the price band"],
+        watch: ["Possession date depends on the later towers"],
+        bestFor: "Families moving up from a 2 BHK",
+        notFor: "Buyers who need possession this year",
+        delayRisk: "medium",
+        delayRiskNote: "Phase 1 was delivered about six months late.",
+        by: "Nexus Horizon Advisors",
+        reviewedOn: "2026-12-16",
+      },
+      building: withCheck.building ?? { towers: 4 },
+      commute: withCheck.commute ?? { recordedOn: "2026-12-16", items: [{ to: "Hinjewadi Phase 1", minutes: 20, mode: "car" }] },
+      images: withCheck.images?.length ? withCheck.images : [{ url: "/project-samples/cover.jpg", alt: "Tower view from the garden", width: 1600, height: 1000 }],
+      amenities: withCheck.amenities?.length ? withCheck.amenities : [{ group: "Clubhouse", items: ["Gym", "Pool"] }],
+      readyReckoner: withCheck.readyReckoner ?? { ratePerSqm: 60_000, zone: "Balewadi 3/2", year: "2026-27", checkedOn: "2026-12-16", source: "IGR Maharashtra e-ASR" },
+    };
     const saved = await call(PUT, { method: "PUT", body: project, role: "advisor", params: { slug: "dream-velmore" } });
     expect(saved.status).toBe(200);
+    expect(saved.json.check.blocking).toEqual([]);
     expect(saved.json.check.canPublish).toBe(true);
 
     const review = await import("@/app/api/crm/projects/[slug]/review/route");

@@ -14,7 +14,7 @@ export type Tone = "good" | "watch" | "neutral";
 export type SectionId = "maharera" | "prices" | "true-cost" | "location" | "facts" | "developer";
 
 export type Signal = {
-  key: "possession" | "developer" | "demand" | "complaints" | "space" | "price";
+  key: "possession" | "developer" | "complaints" | "space" | "price";
   label: string;
   tone: Tone;
   title: string;
@@ -74,16 +74,6 @@ export function projectSignals(p: ProjectView, peers: ProjectView[], dev: Develo
     );
   }
 
-  if (p.booked !== null) {
-    out.push({
-      key: "demand",
-      label: "Demand",
-      tone: p.booked >= 60 ? "good" : "neutral",
-      title: `${p.booked}% of flats booked`,
-      why: "From the booking figures the developer reports to MahaRERA. Green at 60% or more; lower is not a warning, just less proof of demand so far.",
-      section: "maharera",
-    });
-  }
 
   if (p.rera.complaints !== undefined) {
     const n = p.rera.complaints;
