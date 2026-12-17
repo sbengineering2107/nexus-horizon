@@ -44,7 +44,7 @@ export function MobileMenu({ items, secondary = [] }: { items: Item[]; secondary
         hidden={!open}
         className="absolute inset-x-0 top-full border-b border-line bg-white shadow-[0_12px_24px_rgb(17_28_45/0.08)]"
       >
-        <ul className="mx-auto max-w-6xl divide-y divide-line px-4 sm:px-6">
+        <ul className="mx-auto max-w-[105rem] divide-y divide-line px-4 sm:px-6">
           {items.map((item) => (
             <li key={item.href}>
               <Link
@@ -61,7 +61,7 @@ export function MobileMenu({ items, secondary = [] }: { items: Item[]; secondary
           ))}
         </ul>
         {secondary.length > 0 && (
-          <ul className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 border-t border-line px-4 py-4 sm:px-6">
+          <ul className="mx-auto flex max-w-[105rem] flex-wrap gap-x-6 gap-y-2 border-t border-line px-4 py-4 sm:px-6">
             {secondary.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-[0.95rem] text-slate hover:text-navy">

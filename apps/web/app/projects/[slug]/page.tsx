@@ -179,7 +179,7 @@ export default async function ProjectPage({ params }: Props) {
         ]}
       />
 
-      <header className="mt-8">
+      <header className="mt-8 xl:grid xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:items-end xl:gap-14">
         <div>
           <p className="text-slate">
             <Link href={`/pune/${p.area}`} className="underline-offset-4 hover:underline">
@@ -215,7 +215,7 @@ export default async function ProjectPage({ params }: Props) {
           )}
           {p.sample && <p className="mt-3 inline-block rounded-md bg-mist px-3 py-1 text-sm text-slate">Sample project for preview: all names and figures are fictional.</p>}
         </div>
-        <div className="mt-8">
+        <div className="mt-8 xl:mt-0">
           <KeyFacts facts={keyFacts} />
           {r.numbers.length > 0 && (
             <p className="mt-3 text-sm text-slate">
@@ -238,7 +238,7 @@ export default async function ProjectPage({ params }: Props) {
               priority={n === 0}
               sizes={p.images.length === 1 ? "(min-width: 1280px) 1200px, 100vw" : "(min-width: 640px) 33vw, 100vw"}
               quality={60}
-              className={`w-full rounded-lg object-cover ${p.images.length === 1 ? "aspect-[21/9]" : "aspect-[4/3]"} ${n > 0 ? "hidden sm:block" : ""}`}
+              className={`w-full rounded-lg object-cover ${p.images.length === 1 ? "aspect-[21/9] xl:aspect-[3/1]" : "aspect-[4/3]"} ${n > 0 ? "hidden sm:block" : ""}`}
             />
           ))}
         </div>
@@ -248,7 +248,7 @@ export default async function ProjectPage({ params }: Props) {
         <AtAGlance signals={signals} />
       </div>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_22rem]">
+      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_24rem] xl:gap-16">
         {/* min-w-0 lets wide tables scroll inside their box instead of widening the page on phones. */}
         <div className="min-w-0 space-y-12">
           {(p.background || p.highlights.length > 0 || p.towers.length > 0) && (
@@ -387,12 +387,14 @@ export default async function ProjectPage({ params }: Props) {
             takeaway={take.prices}
             intro={`Price as of ${dayLabel(p.prices.asOf)}. Source: ${p.prices.source}.${PRICE_TYPE_NOTE[p.prices.priceType]} Rates are per sq ft of RERA carpet area, so they compare fairly with other projects.`}
           >
-            <PriceBars rows={p.prices.rows} priceType={p.prices.priceType} />
-            {rr && (
-              <div className="mt-6">
-                <ReadyReckonerCompare rr={rr} rateMin={p.rateMin} rateMax={p.rateMax} />
-              </div>
-            )}
+            <div className={rr ? "2xl:grid 2xl:grid-cols-2 2xl:items-start 2xl:gap-8" : undefined}>
+              <PriceBars rows={p.prices.rows} priceType={p.prices.priceType} />
+              {rr && (
+                <div className="mt-6 2xl:mt-0">
+                  <ReadyReckonerCompare rr={rr} rateMin={p.rateMin} rateMax={p.rateMax} />
+                </div>
+              )}
+            </div>
             <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
               {p.prices.parking > 0 && <Fact label="Parking" value={formatInr(p.prices.parking)} />}
               {p.prices.otherCharges > 0 && <Fact label="Other charges" value={formatInr(p.prices.otherCharges)} />}
