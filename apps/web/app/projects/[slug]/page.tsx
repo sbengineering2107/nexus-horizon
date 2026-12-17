@@ -28,6 +28,7 @@ import { TrueCost } from "@/components/projects/true-cost";
 import { AtAGlance, Takeaway } from "@/components/projects/decision";
 import { Checklist } from "@/components/projects/checklist";
 import { CommutePicker } from "@/components/projects/commute-picker";
+import { readyReckonerFor } from "@/lib/projects/ready-reckoner";
 import { checklistSteps, projectSignals, takeaways, type SectionId } from "@/lib/projects/signals";
 import {
   AmenityGrid,
@@ -45,6 +46,7 @@ import {
   NearbyList,
   PointList,
   PriceBars,
+  ReadyReckonerCompare,
   ProgressRing,
   ReraTimeline,
   RiskMeter,
@@ -139,6 +141,7 @@ export default async function ProjectPage({ params }: Props) {
   const signals = projectSignals(p, all, dev);
   const steps = checklistSteps(p, Boolean(dev));
   const take: Partial<Record<SectionId, string>> = takeaways(p, dev);
+  const rr = readyReckonerFor(p);
   const keyFacts: KeyFact[] = [
     { icon: "price", label: "Price", value: priceRange(p) },
     { icon: "area", label: "Homes", value: `${bhkLabel(p.bhks)}, ${p.carpetMin}–${p.carpetMax} sq ft` },
@@ -385,6 +388,11 @@ export default async function ProjectPage({ params }: Props) {
             intro={`Price as of ${dayLabel(p.prices.asOf)}. Source: ${p.prices.source}.${PRICE_TYPE_NOTE[p.prices.priceType]} Rates are per sq ft of RERA carpet area, so they compare fairly with other projects.`}
           >
             <PriceBars rows={p.prices.rows} priceType={p.prices.priceType} />
+            {rr && (
+              <div className="mt-6">
+                <ReadyReckonerCompare rr={rr} rateMin={p.rateMin} rateMax={p.rateMax} />
+              </div>
+            )}
             <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
               {p.prices.parking > 0 && <Fact label="Parking" value={formatInr(p.prices.parking)} />}
               {p.prices.otherCharges > 0 && <Fact label="Other charges" value={formatInr(p.prices.otherCharges)} />}

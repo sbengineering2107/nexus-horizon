@@ -98,6 +98,7 @@ export type ProjectTower = {
 };
 export type ProjectBooking = { tokens: { label: string; amount: number }[]; note?: string };
 export type PaymentStage = { stage: string; pct: number };
+export type ProjectReadyReckoner = { ratePerSqm: number; zone: string; surveyNumbers?: string; year: string; checkedOn: string; source: string };
 export type ProjectImageRef = { url: string; alt: string; width: number; height: number };
 
 export const developers = pgTable("developers", {
@@ -161,6 +162,8 @@ export const projects = pgTable(
     paymentPlan: jsonb("payment_plan").$type<PaymentStage[]>().notNull().default([]),
     /** Developer conditions and charges worth knowing (advance maintenance, loan bank rules…). */
     conditions: jsonb("conditions").$type<string[]>().notNull().default([]),
+    /** Government ready reckoner (ASR) rate for the project's zone, ₹ per sq m built-up. */
+    readyReckoner: jsonb("ready_reckoner").$type<ProjectReadyReckoner>(),
     /** exact | onwards | launch | negotiable — how firm the price sheet is. */
     priceType: text("price_type").notNull().default("exact"),
     reraNumbers: jsonb("rera_numbers").$type<string[]>().notNull(),

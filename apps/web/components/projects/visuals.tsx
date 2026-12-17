@@ -38,7 +38,8 @@ import {
 } from "lucide-react";
 import { formatInrShort } from "@/lib/format";
 import { carpetRate } from "@/lib/projects/calc";
-import { inrNumber, monthLabel } from "@/lib/projects/format";
+import { dayLabel, inrNumber, monthLabel } from "@/lib/projects/format";
+import type { ReadyReckonerView } from "@/lib/projects/ready-reckoner";
 import type { PriceRow } from "@/lib/projects/types";
 import {
   amenityIcon,
@@ -661,5 +662,72 @@ export function DeliveryRecord({ deliveries }: { deliveries: { project: string; 
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * The project's asking rate next to the government ready reckoner rate, both per sq ft of carpet.
+ * An exact zone rate shows one bar; a locality range shows the spread, labelled as a range.
+ */
+export function ReadyReckonerCompare({ rr, rateMin, rateMax }: { rr: ReadyReckonerView; rateMin: number; rateMax: number }) {
+  const max = Math.max(rateMax, rr.kind === "exact" ? rr.perSqft : rr.maxPerSqft);
+  const asking = rateMin === rateMax ? inrNumber(rateMin) : `${inrNumber(rateMin)} – ${inrNumber(rateMax)}`;
+  const govt = rr.kind === "exact" ? inrNumber(rr.perSqft) : `${inrNumber(rr.minPerSqft)} – ${inrNumber(rr.maxPerSqft)}`;
+  return (
+    <div className="rounded-lg border border-line p-5" data-testid="ready-reckoner">
+      <h3 className="flex items-center gap-2 text-lg">
+        <Landmark className="size-5 text-navy" aria-hidden="true" />
+        Government ready reckoner rate
+      </h3>
+      <ul className="mt-4 space-y-4">
+        <li>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm text-slate">Asking price, per sq ft carpet</span>
+            <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-navy-deep">{asking}</span>
+          </div>
+          <div className="relative mt-1.5 h-3 rounded-full bg-mist" aria-hidden="true">
+            <div className="h-full rounded-full bg-navy/35" style={{ width: `${barPct(rateMax, max)}%` }} />
+            <div className="absolute inset-y-0 left-0 rounded-full bg-navy" style={{ width: `${barPct(rateMin, max)}%` }} />
+          </div>
+        </li>
+        <li>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm text-slate">
+              {rr.kind === "exact" ? `Ready reckoner ${rr.year}, ${rr.zone}` : `Ready reckoner ${rr.year}, locality range`}
+            </span>
+            <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-basalt">{govt}</span>
+          </div>
+          <div className="relative mt-1.5 h-3 rounded-full bg-mist" aria-hidden="true">
+            {rr.kind === "exact" ? (
+              <div className="h-full rounded-full bg-gold" style={{ width: `${barPct(rr.perSqft, max)}%` }} />
+            ) : (
+              <div
+                className="absolute inset-y-0 rounded-full bg-gold/60"
+                style={{ left: `${barPct(rr.minPerSqft, max)}%`, width: `${barPct(rr.maxPerSqft, max) - barPct(rr.minPerSqft, max)}%` }}
+              />
+            )}
+          </div>
+        </li>
+      </ul>
+      <p className="mt-4 text-sm text-slate">
+        {rr.kind === "exact" && rr.times !== null && rr.times > 0 && (
+          <>The asking price starts at {rr.times} times the government rate. </>
+        )}
+        {rr.kind === "range" && (
+          <>The exact rate depends on the project&apos;s survey number; we show the range for the locality until our team checks it. </>
+        )}
+        Stamp duty and registration are charged on the agreement value or the ready reckoner value, whichever is higher.
+        The government rate is per sq m of built-up area; we convert it to carpet area (built-up taken as 1.2 × carpet), before any
+        higher-floor premium.
+      </p>
+      <p className="mt-2 text-xs text-slate">
+        Source: {rr.source}
+        {rr.kind === "exact" && (
+          <>
+            : {inrNumber(rr.ratePerSqm)} per sq m built-up{rr.surveyNumbers ? `, ${rr.surveyNumbers}` : ""}; checked {dayLabel(rr.checkedOn)}.
+          </>
+        )}
+      </p>
+    </div>
   );
 }
