@@ -130,3 +130,13 @@ test("decision aids: signals, budget check, commute pick and the checklist", asy
   if (await list.isVisible()) await expect(list).toContainText("All checked");
   else await expect(page.locator("[data-checklist-bar]")).toContainText("All checked");
 });
+
+test("project page compares the asking rate with the government ready reckoner rate", async ({ page }) => {
+  await page.goto("/projects/cedarleaf-residences");
+  const rr = page.getByTestId("ready-reckoner");
+  await expect(rr.getByRole("heading", { name: "Government ready reckoner rate" })).toBeVisible();
+  // 61,500 per sq m built-up × 1.2 ÷ 10.7639 = ₹6,856 per sq ft carpet
+  await expect(rr).toContainText("₹6,856");
+  await expect(rr).toContainText("Sample zone 4/1");
+  await expect(rr).toContainText("whichever is higher");
+});

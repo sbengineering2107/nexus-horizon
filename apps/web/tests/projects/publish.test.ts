@@ -24,6 +24,7 @@ function complete(p: ProjectInput): ProjectInput {
   p.commute ??= { recordedOn: "2026-12-16", items: [{ to: "Hinjewadi Phase 1", minutes: 20, mode: "car" }] };
   if (!p.images.length) p.images = [{ url: "/project-samples/cover.jpg", alt: "Tower view from the garden", width: 1600, height: 1000 }];
   if (!p.amenities.length) p.amenities = [{ group: "Clubhouse", items: ["Gym", "Pool"] }];
+  p.readyReckoner ??= { ratePerSqm: 60_000, zone: "Balewadi 3/2", year: "2026-27", checkedOn: "2026-12-16", source: "IGR Maharashtra e-ASR" };
   return p;
 }
 
@@ -34,7 +35,7 @@ describe("publishCheck", () => {
     expect(r.blocking).toContain("MahaRERA check (completion dates, bookings, complaints)");
   });
 
-  test("everything the page shows is needed (amenities, commute, facts, our take); photos are only recommended", () => {
+  test("everything the page shows is needed: amenities, commute, facts and our take block publishing", () => {
     const p = bySlug("dream-velmore");
     p.rera = { ...p.rera, originalCompletion: "2030-12", currentCompletion: "2030-12", checkedOn: "2026-12-16" };
     p.images = [];
@@ -45,17 +46,25 @@ describe("publishCheck", () => {
     const r = publishCheck(p);
     expect(r.canPublish).toBe(false);
     expect(r.blocking).toEqual(expect.arrayContaining(["Amenities", "Commute times", "Project facts (land, towers, flats)", "Our take"]));
-    expect(r.blocking).not.toContain("Photos");
-    expect(r.recommended).toEqual(["Photos"]);
   });
 
-  test("a project without photos can still be published", () => {
+  test("photos are optional: a complete project without photos can be published, with photos suggested", () => {
     const p = complete(bySlug("dream-velmore"));
     p.rera = { ...p.rera, originalCompletion: "2030-12", currentCompletion: "2030-12", checkedOn: "2026-12-16" };
     p.images = [];
     const r = publishCheck(p);
+    expect(r.blocking).toEqual([]);
     expect(r.canPublish).toBe(true);
     expect(r.recommended).toEqual(["Photos"]);
+  });
+
+  test("the page shows the ready reckoner rate, so a missing rate blocks publishing", () => {
+    const p = complete(bySlug("dream-velmore"));
+    p.rera = { ...p.rera, originalCompletion: "2030-12", currentCompletion: "2030-12", checkedOn: "2026-12-16" };
+    delete p.readyReckoner;
+    const r = publishCheck(p);
+    expect(r.canPublish).toBe(false);
+    expect(r.blocking).toEqual(["Ready reckoner rate"]);
   });
 
   test("with everything filled in and the MahaRERA check done, it can be published", () => {

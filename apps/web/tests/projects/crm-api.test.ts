@@ -63,7 +63,7 @@ describe("CRM connection", () => {
     expect(partial.status).toBe(200);
     // The MahaRERA check alone isn't enough: everything the page shows must be filled in.
     expect(partial.json.check.canPublish).toBe(false);
-    expect(partial.json.check.blocking).toContain("Our take");
+    expect(partial.json.check.blocking).toContain("Commute times");
 
     const project = {
       ...withCheck,
@@ -82,6 +82,7 @@ describe("CRM connection", () => {
       commute: withCheck.commute ?? { recordedOn: "2026-12-16", items: [{ to: "Hinjewadi Phase 1", minutes: 20, mode: "car" }] },
       images: withCheck.images?.length ? withCheck.images : [{ url: "/project-samples/cover.jpg", alt: "Tower view from the garden", width: 1600, height: 1000 }],
       amenities: withCheck.amenities?.length ? withCheck.amenities : [{ group: "Clubhouse", items: ["Gym", "Pool"] }],
+      readyReckoner: withCheck.readyReckoner ?? { ratePerSqm: 60_000, zone: "Balewadi 3/2", year: "2026-27", checkedOn: "2026-12-16", source: "IGR Maharashtra e-ASR" },
     };
     const saved = await call(PUT, { method: "PUT", body: project, role: "advisor", params: { slug: "dream-velmore" } });
     expect(saved.status).toBe(200);

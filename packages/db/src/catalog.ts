@@ -117,6 +117,21 @@ export const projectInput = z.object({
     .object({ tokens: z.array(z.object({ label: z.string().min(2).max(40), amount: int(1) })).min(1), note: z.string().max(200).optional() })
     .optional(),
   paymentPlan: z.array(z.object({ stage: z.string().min(2).max(80), pct: z.number().positive().max(100) })).default([]),
+  /**
+   * Government ready reckoner (IGR Maharashtra Annual Statement of Rates) for the project's land:
+   * the residential-flat rate in ₹ per sq m of built-up area for its zone/sub-zone, looked up on
+   * e-ASR by survey number. Rates are by zone, not pincode. 10,000–5,00,000 catches a per sq ft typo.
+   */
+  readyReckoner: z
+    .object({
+      ratePerSqm: z.number().int().min(10_000).max(5_00_000),
+      zone: z.string().min(2).max(120),
+      surveyNumbers: z.string().min(2).max(160).optional(),
+      year: z.string().regex(/^\d{4}-\d{2}$/, "Use the financial year, e.g. 2026-27"),
+      checkedOn: day,
+      source: z.string().min(3).max(120).default("IGR Maharashtra e-ASR"),
+    })
+    .optional(),
   conditions: z.array(z.string().min(10).max(300)).default([]),
   building: z.object({
     landAcres: z.number().positive().optional(),
@@ -258,6 +273,7 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
           booking: opt(p.booking),
           paymentPlan: p.paymentPlan,
           conditions: p.conditions,
+          readyReckoner: p.readyReckoner ? clean(p.readyReckoner) : undefined,
           rera: check
             ? clean({
                 numbers: p.reraNumbers,
@@ -417,6 +433,7 @@ export async function createCatalogStore(url: string): Promise<CatalogStore> {
         booking: p.booking ?? null,
         paymentPlan: p.paymentPlan,
         conditions: p.conditions,
+        readyReckoner: p.readyReckoner ?? null,
         priceType: p.prices.priceType,
         reraNumbers: p.rera.numbers,
         reraRegisteredOn: p.rera.registeredOn ?? null,

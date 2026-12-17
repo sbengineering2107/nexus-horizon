@@ -24,6 +24,7 @@ export function reviewProject(p: ProjectInput): ProjectReview {
     ["Commute times", Boolean(p.commute)],
     ["Photos", p.images.length > 0],
     ["Amenities", p.amenities.length > 0],
+    ["Ready reckoner rate", Boolean(p.readyReckoner)],
   ];
   const missing = parts.filter(([, ok]) => !ok).map(([name]) => name);
   const warnings: string[] = [];
@@ -83,13 +84,16 @@ export async function seedSamples(url: string): Promise<ImportReport & { reviews
 
 export type PublishCheck = { canPublish: boolean; blocking: string[]; recommended: string[] };
 
+/** Suggested but never required: many projects are pre-launch or under construction, with no photos yet. */
+const OPTIONAL_TO_PUBLISH = ["Photos"];
+
 /**
  * What stops a project going live. Rule (Suyash, 16 Dec 2026): a project is published only when
  * everything its page shows is filled in: background, MahaRERA number and check, our take,
- * project facts, commute times and amenities. Photos are recommended, not required, because they
- * need each developer's permission (Suyash, 16 Dec 2026); the page hides the gallery without them.
- * Pre-launch projects can go live without the MahaRERA number and check (their pages say
- * registration is awaited). Figures that look like typos always block.
+ * project facts, commute times, amenities and the ready reckoner rate. Photos are optional
+ * (Suyash, 17 Dec 2026) and listed in `recommended` when missing. Pre-launch projects can go live without the
+ * MahaRERA number and check (their pages say registration is awaited). Figures that look like
+ * typos always block.
  */
 export function publishCheck(p: ProjectInput): PublishCheck {
   const review = reviewProject(p);
@@ -97,10 +101,10 @@ export function publishCheck(p: ProjectInput): PublishCheck {
   const preLaunch = p.status === "pre-launch";
   const recommended: string[] = [];
   for (const m of review.missing) {
-    if (m.startsWith("MahaRERA check")) {
+    if (OPTIONAL_TO_PUBLISH.includes(m)) recommended.push(m);
+    else if (m.startsWith("MahaRERA check")) {
       if (!preLaunch) blocking.push("MahaRERA check (completion dates, bookings, complaints)");
-    } else if (m === "Photos") recommended.push(m);
-    else blocking.push(m);
+    } else blocking.push(m);
   }
   if (!preLaunch && p.rera.numbers.length === 0 && p.towers.every((t) => !t.reraNumber)) blocking.push("MahaRERA registration number");
   const NOT_BLOCKING = [/^Published without any MahaRERA number/, /^Status is ".*" but there is no MahaRERA check/];
