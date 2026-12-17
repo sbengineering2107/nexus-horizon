@@ -53,7 +53,7 @@ export default async function DeveloperPage({ params }: Props) {
         {d.sample && <p className="mt-3 inline-block rounded-md bg-mist px-3 py-1 text-sm text-slate">Sample developer for preview: all names and figures are fictional.</p>}
       </div>
 
-      <dl className="mt-8 grid max-w-3xl grid-cols-2 gap-6 rounded-xl border border-line bg-white p-6 sm:grid-cols-4">
+      <dl className="mt-8 grid grid-cols-2 gap-6 rounded-xl border border-line bg-white p-6 sm:grid-cols-4">
         {d.founded && (
           <div>
             <dt className="text-sm text-slate">Founded</dt>
@@ -83,7 +83,7 @@ export default async function DeveloperPage({ params }: Props) {
       </dl>
 
       {d.deliveries.length > 0 && (
-        <section aria-labelledby="delivery-h" className="mt-12 max-w-3xl">
+        <section aria-labelledby="delivery-h" className="mt-12">
           <h2 id="delivery-h" className="text-2xl sm:text-[1.75rem]">
             Delivery record
           </h2>
@@ -95,11 +95,11 @@ export default async function DeveloperPage({ params }: Props) {
       )}
 
       {d.ourView && (
-        <section aria-labelledby="view-h" className="mt-12 max-w-3xl">
+        <section aria-labelledby="view-h" className="mt-12">
           <h2 id="view-h" className="text-2xl sm:text-[1.75rem]">
             Our view
           </h2>
-          <p className="mt-3 text-basalt">{d.ourView}</p>
+          <p className="mt-3 max-w-3xl text-basalt">{d.ourView}</p>
           <p className="mt-2 text-sm text-slate">Nexus Horizon team, updated {dayLabel(d.updated)}.</p>
         </section>
       )}

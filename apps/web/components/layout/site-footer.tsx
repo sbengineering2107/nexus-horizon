@@ -78,7 +78,7 @@ const icon = (d: string, fill = false) => (
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-navy-deep text-mist">
-      <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mx-auto w-full max-w-[105rem] px-4 py-14 sm:px-6 lg:px-10 lg:py-16 2xl:px-12">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
           <div>
             <div className="flex items-center gap-3">
@@ -184,7 +184,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-paper/15">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pt-6 pb-36 text-sm text-mist/70 sm:px-6 md:flex-row md:items-center md:justify-between md:pb-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[105rem] flex-col gap-3 px-4 pt-6 pb-36 text-sm text-mist/70 sm:px-6 md:flex-row md:items-center md:justify-between md:pb-6 lg:px-10 2xl:px-12">
           <p data-testid="maharera" className="font-semibold text-mist/90">
             MahaRERA registration no. {siteConfig.maharera}
           </p>

@@ -149,7 +149,7 @@ export function ProjectsBrowser({ projects, areas, developers }: { projects: Bro
             </div>
           </div>
         ) : (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 2xl:grid-cols-3">
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((p) => (
               <ProjectCard
                 key={p.slug}
