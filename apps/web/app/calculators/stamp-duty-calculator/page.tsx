@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTool } from "@/lib/content/tools";
 import { PUNE_RATES } from "@/lib/calculators/stamp-duty";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { ScrollTable } from "@/components/shared/scroll-table";
 import { ToolPage } from "@/components/tools/tool-page";
 import { StampDutyCalculator } from "@/components/tools/stamp-duty-calculator";
 
@@ -28,50 +29,53 @@ export default function StampDutyCalculatorPage() {
             For property in Pune municipal areas (PMC and PCMC), stamp duty is charged on the higher of the agreement
             value and the ready reckoner value, and registration is 1% of that value up to ₹30,000.
           </p>
-          <div className="my-6 overflow-x-auto">
-            <table className="w-full min-w-[28rem] border-collapse text-left text-[0.95rem]">
+          <ScrollTable label="Stamp duty components in Pune municipal areas">
+            <table className="nh-table" data-cols="3">
+              <caption className="sr-only">Stamp duty and registration components in Pune municipal areas (PMC and PCMC)</caption>
               <thead>
-                <tr className="border-b border-mist-strong text-slate">
-                  <th className="py-2 pr-4 font-semibold">Component</th>
-                  <th className="py-2 pr-4 font-semibold">Man or joint</th>
-                  <th className="py-2 font-semibold">Woman, sole owner</th>
+                <tr>
+                  <th scope="col">Component</th>
+                  <th scope="col" data-num>
+                    Man or joint
+                  </th>
+                  <th scope="col" data-num>
+                    Woman, sole owner
+                  </th>
                 </tr>
               </thead>
-              <tbody className="tabular-nums">
-                <tr className="border-b border-mist-strong">
-                  <td className="py-2 pr-4">Base stamp duty</td>
-                  <td className="py-2 pr-4">{man.base}%</td>
-                  <td className="py-2">{woman.base}%</td>
-                </tr>
-                <tr className="border-b border-mist-strong">
-                  <td className="py-2 pr-4">Metro cess</td>
-                  <td className="py-2 pr-4">{man.metroCess}%</td>
-                  <td className="py-2">{woman.metroCess}%</td>
-                </tr>
-                <tr className="border-b border-mist-strong">
-                  <td className="py-2 pr-4">Local body tax</td>
-                  <td className="py-2 pr-4">{man.localBodyTax}%</td>
-                  <td className="py-2">{woman.localBodyTax}%</td>
-                </tr>
-                <tr className="border-b border-mist-strong font-semibold">
-                  <td className="py-2 pr-4">Total stamp duty</td>
-                  <td className="py-2 pr-4">{man.base + man.metroCess + man.localBodyTax}%</td>
-                  <td className="py-2">{woman.base + woman.metroCess + woman.localBodyTax}%</td>
+              <tbody>
+                <tr>
+                  <th scope="row" className="!font-normal">Base stamp duty</th>
+                  <td data-num>{man.base}%</td>
+                  <td data-num>{woman.base}%</td>
                 </tr>
                 <tr>
-                  <td className="py-2 pr-4">Registration fee</td>
-                  <td className="py-2 pr-4" colSpan={2}>
-                    1%, maximum ₹30,000
-                  </td>
+                  <th scope="row" className="!font-normal">Metro cess</th>
+                  <td data-num>{man.metroCess}%</td>
+                  <td data-num>{woman.metroCess}%</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="!font-normal">Local body tax</th>
+                  <td data-num>{man.localBodyTax}%</td>
+                  <td data-num>{woman.localBodyTax}%</td>
+                </tr>
+                <tr>
+                  <th scope="row">Total stamp duty</th>
+                  <td data-num className="font-semibold">{man.base + man.metroCess + man.localBodyTax}%</td>
+                  <td data-num className="font-semibold">{woman.base + woman.metroCess + woman.localBodyTax}%</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="!font-normal">Registration fee</th>
+                  <td colSpan={2}>1%, maximum ₹30,000</td>
                 </tr>
               </tbody>
             </table>
-          </div>
+          </ScrollTable>
           <p>
             <em>
               These are estimates for planning. Rates change by government notification, and outside municipal limits
               they differ. Confirm the final amount with the sub-registrar or{" "}
-              <a href={PUNE_RATES.official} className="text-navy underline" rel="noopener" target="_blank">
+              <a href={PUNE_RATES.official} className="nh-link" rel="noopener" target="_blank">
                 IGR Maharashtra
               </a>{" "}
               before registration.
@@ -82,7 +86,7 @@ export default function StampDutyCalculatorPage() {
             {PUNE_RATES.sources.map((s, i) => (
               <span key={s}>
                 {i > 0 && " and "}
-                <a href={s} className="underline" rel="noopener" target="_blank">
+                <a href={s} className="nh-link" rel="noopener" target="_blank">
                   {new URL(s).hostname.replace("www.", "")}
                 </a>
               </span>

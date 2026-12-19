@@ -5,7 +5,7 @@ import { getTool, LOAN_JOURNEY, type ToolSlug } from "@/lib/content/tools";
 export function LoanGuide({ current }: { current: ToolSlug }) {
   return (
     <section aria-labelledby="loan-guide-heading" className="rounded-lg border border-line bg-white p-6 sm:p-8">
-      <h2 id="loan-guide-heading" className="text-2xl">
+      <h2 id="loan-guide-heading" className="t-h2">
         Which loan calculator do I need?
       </h2>
       <ol className="mt-6 grid gap-4 md:grid-cols-3">

@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Container } from "@nh/ui";
 import type { Tool } from "@/lib/content/tools";
 import { webApplicationJsonLd } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { PageHeader } from "@/components/shared/page-header";
 import { FaqList } from "@/components/shared/faq-list";
 import { getTools, LOAN_JOURNEY } from "@/lib/content/tools";
 import { LoanGuide } from "./loan-guide";
@@ -13,35 +12,63 @@ import { CalcSummaryProvider } from "./calc-summary";
 import { CalculatorLeadForm } from "@/components/leads/calculator-lead-form";
 import { leadsEnabled } from "@/lib/leads/store";
 
-const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-/** Shared frame for calculator pages: heading, calculator, explainer, FAQs, related tools. */
+/** Services that fit each calculator's question. */
+const TOOL_SERVICES: Record<Tool["slug"], { href: string; label: string }[]> = {
+  "loan-eligibility-calculator": [
+    { href: "/services/new-projects", label: "New Project Advisory" },
+    { href: "/services/ready-to-move", label: "Ready-to-Move Properties" },
+  ],
+  "home-loan-calculator": [
+    { href: "/services/new-projects", label: "New Project Advisory" },
+    { href: "/services/resale", label: "Resale & Secondary Market" },
+  ],
+  "emi-calculator": [
+    { href: "/services/new-projects", label: "New Project Advisory" },
+    { href: "/services/resale", label: "Resale & Secondary Market" },
+  ],
+  "loan-transfer-calculator": [{ href: "/services/resale", label: "Resale & Secondary Market" }],
+  "stamp-duty-calculator": [
+    { href: "/services/new-projects", label: "New Project Advisory" },
+    { href: "/services/resale", label: "Resale & Secondary Market" },
+  ],
+  "rental-yield-calculator": [{ href: "/services/commercial", label: "Commercial & Office Spaces" }],
+};
+
+/**
+ * Calculator page (redesign guide section 13): breadcrumb, H1 and one-sentence description; the
+ * controls and labelled result (with any chart and schedule); the contextual callback, which sends
+ * the current result as it always has; then the method, FAQs and related destinations.
+ */
 export function ToolPage({ tool, children, explainer }: { tool: Tool; children: React.ReactNode; explainer: React.ReactNode }) {
   const path = `/calculators/${tool.slug}`;
   const other = getTools().filter((t) => t.slug !== tool.slug);
+  const forms = leadsEnabled();
   return (
     <>
       <JsonLd data={webApplicationJsonLd({ title: tool.title, short: tool.short, path })} />
-      <Container className="py-12 sm:py-16">
-        <Breadcrumbs
-          items={[
-            { name: "Home", path: "/" },
-            { name: "Home Loan Calculators", path: "/calculators" },
-            { name: tool.title, path },
-          ]}
-        />
-        <h1 className="mt-8 max-w-3xl text-4xl sm:text-5xl">{tool.title}</h1>
-        <p className="mt-4 max-w-[62ch] text-lg text-slate">{tool.short}</p>
-        <CalcSummaryProvider formEnabled={leadsEnabled()}>
-          <div className="mt-10">{children}</div>
-          {leadsEnabled() && (
+      <PageHeader
+        crumbs={[
+          { name: "Home", path: "/" },
+          { name: "Calculators", path: "/calculators" },
+          { name: tool.title, path },
+        ]}
+        eyebrow={tool.question}
+        title={tool.title}
+        lead={tool.short}
+      />
+      <div className="nh-wrap nh-section">
+        <CalcSummaryProvider formEnabled={forms}>
+          {children}
+          {forms && (
             <section
               id="calc-lead-section"
               aria-labelledby="calc-lead"
-              className="mt-8 grid gap-6 rounded-lg border border-line bg-paper p-6 sm:p-8 lg:grid-cols-[1fr_1.4fr] lg:gap-12"
+              className="mt-10 grid gap-6 rounded-2xl border border-line bg-paper p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10 lg:p-8"
             >
               <div>
-                <h2 id="calc-lead" className="text-2xl">
+                <h2 id="calc-lead" className="t-h3">
                   Want an advisor to check these numbers?
                 </h2>
                 <p className="mt-2 text-slate">
@@ -58,44 +85,45 @@ export function ToolPage({ tool, children, explainer }: { tool: Tool; children: 
             <LoanGuide current={tool.slug} />
           </div>
         )}
-        <div className="mt-16 grid gap-14 lg:grid-cols-[1fr_18rem]">
-          <div>
+        <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,47.5rem)_minmax(16.25rem,19rem)] lg:justify-start lg:gap-8">
+          <div className="min-w-0">
             <div className="prose-nh">{explainer}</div>
-            <p className="mt-6 text-sm text-slate">
+            <p className="t-meta mt-6 text-slate">
               Last updated <time dateTime={tool.updated}>{dateFmt.format(new Date(tool.updated))}</time>
             </p>
-            <div className="mt-14">
+            <div className="mt-12">
               <FaqList faqs={tool.faqs} />
             </div>
           </div>
-          <aside>
-            <h2 className="font-sans text-base font-semibold text-basalt">Other calculators</h2>
-            <ul className="mt-3 space-y-2">
-              {other.map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/calculators/${t.slug}`} className="text-navy hover:underline">
-                    {t.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <h2 className="mt-8 font-sans text-base font-semibold text-basalt">Services</h2>
-            <ul className="mt-3 space-y-2">
-              <li>
-                <Link href="/services/new-projects" className="text-navy hover:underline">
-                  New Project Advisory
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/resale" className="text-navy hover:underline">
-                  Resale &amp; Secondary Market
-                </Link>
-              </li>
-            </ul>
-            <RelatedGuides posts={postsRelatedTo({ tool: tool.slug })} className="mt-8" />
+          <aside aria-label="Related" className="min-w-0 space-y-8 lg:border-l lg:border-line lg:pl-8">
+            <nav aria-label="Other calculators">
+              <h2 className="t-label text-slate">Other calculators</h2>
+              <ul className="mt-3 space-y-2">
+                {other.map((t) => (
+                  <li key={t.slug}>
+                    <Link href={`/calculators/${t.slug}`} className="nh-link">
+                      {t.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-label="Services">
+              <h2 className="t-label text-slate">Services</h2>
+              <ul className="mt-3 space-y-2">
+                {TOOL_SERVICES[tool.slug].map((s) => (
+                  <li key={s.href}>
+                    <Link href={s.href} className="nh-link">
+                      {s.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <RelatedGuides posts={postsRelatedTo({ tool: tool.slug })} />
           </aside>
         </div>
-      </Container>
+      </div>
     </>
   );
 }
