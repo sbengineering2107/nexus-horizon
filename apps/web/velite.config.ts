@@ -1,4 +1,5 @@
 import remarkGfm from "remark-gfm";
+import { rehypeTables } from "./lib/content/rehype-tables";
 import { defineCollection, defineConfig, s } from "velite";
 
 export const SERVICE_SLUGS = ["new-projects", "ready-to-move", "resale", "commercial"] as const;
@@ -80,7 +81,7 @@ const posts = defineCollection({
 });
 
 export default defineConfig({
-  mdx: { remarkPlugins: [remarkGfm] },
+  mdx: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeTables] },
   root: "content",
   output: {
     data: ".velite",

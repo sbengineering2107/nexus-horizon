@@ -1,5 +1,8 @@
 import * as runtime from "react/jsx-runtime";
 import Link from "next/link";
+import { isValidElement } from "react";
+import { uniqueSlugger } from "@/lib/slug";
+import { ScrollTable } from "@/components/shared/scroll-table";
 
 type MdxComponents = Record<string, React.ComponentType<Record<string, unknown>>>;
 const cache = new Map<string, React.FC<{ components?: MdxComponents }>>();
@@ -15,24 +18,41 @@ function getMdxComponent(code: string): React.FC<{ components?: MdxComponents }>
   return component;
 }
 
+/** Plain text of rendered heading children, for stable fragment IDs. */
+function textOf(node: React.ReactNode): string {
+  if (node === null || node === undefined || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: React.ReactNode }>(node)) return textOf(node.props.children);
+  return "";
+}
+
 /** Internal links use next/link (prefetch); anything else opens normally. */
 function MdxLink({ href = "", ...rest }: React.ComponentProps<"a">) {
-  if (href.startsWith("/")) return <Link href={href} {...rest} />;
+  if (href.startsWith("/") || href.startsWith("#")) return <Link href={href} {...rest} />;
   return <a href={href} rel="noopener" target="_blank" {...rest} />;
 }
 
-/** Wide tables scroll inside their own box on small screens. */
-function MdxTable(props: React.ComponentProps<"table">) {
+/** Data tables keep every row and column and scroll inside their own box when wider than the column. */
+function MdxTable(props: React.ComponentProps<"table"> & { "data-label"?: string }) {
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+    <ScrollTable label={props["data-label"] ?? "Table"}>
       <table {...props} />
-    </div>
+    </ScrollTable>
   );
 }
 
-const components = { a: MdxLink, table: MdxTable } as unknown as MdxComponents;
-
-/** Renders a Velite-compiled MDX body. Server component; runs at build time for static pages. */
+/**
+ * Renders a Velite-compiled MDX body. Server component. H2s get stable IDs from their text (an
+ * ID already in the source is kept), matching the "On this page" links built by tocFromMarkdown.
+ */
 export function MdxContent({ code }: { code: string }) {
+  const slug = uniqueSlugger();
+  const H2 = ({ id, children, ...rest }: React.ComponentProps<"h2">) => (
+    <h2 id={id ?? slug(textOf(children).replace(/\s+/g, " ").trim())} {...rest}>
+      {children}
+    </h2>
+  );
+  const components = { a: MdxLink, table: MdxTable, h2: H2 } as unknown as MdxComponents;
   return getMdxComponent(code)({ components });
 }

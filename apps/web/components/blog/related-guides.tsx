@@ -6,18 +6,18 @@ export function RelatedGuides({ posts, className = "" }: { posts: Post[]; classN
   if (posts.length === 0) return null;
   return (
     <nav aria-label="Related guides" className={className}>
-      <h2 className="font-sans text-base font-semibold text-basalt">Related guides</h2>
+      <h2 className="t-label text-slate">Related guides</h2>
       <ul className="mt-3 space-y-3">
         {posts.map((p) => (
           <li key={p.slug}>
-            <Link href={`/blog/${p.slug}`} className="text-navy hover:underline">
+            <Link href={`/blog/${p.slug}`} className="nh-link">
               {p.title}
             </Link>
           </li>
         ))}
       </ul>
-      <Link href="/blog" className="mt-4 inline-block text-sm font-semibold text-navy hover:underline">
-        All guides
+      <Link href="/blog" className="nh-link mt-4 inline-flex min-h-8 items-center text-sm font-semibold">
+        All buyer guides
       </Link>
     </nav>
   );
