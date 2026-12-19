@@ -67,12 +67,12 @@ function Field({
         {label}
         {optional && <span className="font-normal text-slate"> (optional)</span>}
       </label>
+      {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describe })}
       {note && (
-        <p id={noteId} className="text-sm text-slate">
+        <p id={noteId} className="mt-1 text-sm text-slate">
           {note}
         </p>
       )}
-      {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describe })}
       {error ? (
         <p id={msgId} data-field-error={name} className="mt-1.5 flex items-start gap-1.5 text-sm font-semibold text-error">
           <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" fill="currentColor">
