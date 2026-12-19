@@ -102,7 +102,7 @@ export function MobileContactBar({ formsEnabled }: { formsEnabled: boolean }) {
   }, [excluded, pathname]);
 
   if (excluded) return null;
-  const btn = "nh-btn flex-1 !px-3";
+  const btn = "nh-btn min-w-0 flex-1 !px-3";
   return (
     <div
       ref={ref}
@@ -115,7 +115,7 @@ export function MobileContactBar({ formsEnabled }: { formsEnabled: boolean }) {
       }`}
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {formsEnabled ? (
           <Link href="/contact" className={`${btn} nh-btn-primary`}>
             {CALL_LABEL}

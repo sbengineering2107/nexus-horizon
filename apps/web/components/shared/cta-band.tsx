@@ -30,8 +30,8 @@ export function CtaBand({ pagePath, heading, text, href }: { pagePath: string; h
                 {CALL_LABEL}
               </a>
             )}
-            <a href={callHref} className="nh-btn nh-btn-secondary">
-              Call {siteConfig.phone}
+            <a href={callHref} className="nh-btn nh-btn-secondary flex-wrap">
+              Call <span className="whitespace-nowrap">{siteConfig.phone}</span>
             </a>
           </div>
         </div>

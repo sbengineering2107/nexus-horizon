@@ -108,7 +108,7 @@ export function ToolPage({ tool, children, explainer }: { tool: Tool; children: 
                 ))}
               </ul>
             </nav>
-            <nav aria-label="Services">
+            <nav aria-label="Related services">
               <h2 className="t-label text-slate">Services</h2>
               <ul className="mt-3 space-y-2">
                 {TOOL_SERVICES[tool.slug].map((s) => (

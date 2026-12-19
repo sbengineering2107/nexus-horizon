@@ -35,10 +35,10 @@ export default function ContactPage() {
     .sort((a, b) => a.label.localeCompare(b.label));
   const quick = (
     <div className="flex flex-wrap gap-3">
-      <a href={whatsappChatHref("/contact")} target="_blank" rel="noopener" className="nh-btn nh-btn-tint flex-1 sm:flex-none">
+      <a href={whatsappChatHref("/contact")} target="_blank" rel="noopener" className="nh-btn nh-btn-tint min-w-0 flex-1 sm:flex-none">
         WhatsApp an advisor
       </a>
-      <a href={callHref} className="nh-btn nh-btn-secondary flex-1 whitespace-nowrap sm:flex-none">
+      <a href={callHref} className="nh-btn nh-btn-secondary min-w-0 flex-1 flex-wrap sm:flex-none">
         Call {siteConfig.phone}
       </a>
     </div>

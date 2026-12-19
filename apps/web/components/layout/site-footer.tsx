@@ -145,7 +145,7 @@ export function SiteFooter() {
             <SocialLinks />
           </div>
 
-          <div className="grid gap-x-8 md:grid-cols-2 md:gap-y-10 lg:grid-cols-[repeat(4,auto)] lg:justify-between lg:gap-x-6">
+          <div className="grid gap-x-8 md:grid-cols-2 md:gap-y-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-x-6">
             <div className="md:space-y-10">
               <Group title="Services" links={services} />
               <Group title="Company" links={COMPANY} />

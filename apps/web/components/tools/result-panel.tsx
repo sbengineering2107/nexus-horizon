@@ -34,9 +34,9 @@ export function ResultPanel({ children, message, announce }: { children: React.R
 
 export function ResultRow({ label, value, strong, testId }: { label: string; value: string; strong?: boolean; testId?: string }) {
   return (
-    <div className={`flex justify-between gap-4 ${strong ? "font-semibold text-navy" : ""}`}>
+    <div className={`flex flex-wrap justify-between gap-x-4 ${strong ? "font-semibold text-navy" : ""}`}>
       <dt className={strong ? "" : "text-slate"}>{label}</dt>
-      <dd data-testid={testId} className="text-end tabular-nums">
+      <dd data-testid={testId} className="ms-auto text-end whitespace-nowrap tabular-nums">
         {value}
       </dd>
     </div>
