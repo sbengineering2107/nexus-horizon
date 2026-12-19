@@ -7,6 +7,7 @@ import { CATEGORIES } from "@/lib/content/blog";
 import { callHref } from "@/lib/cta";
 import { WhatsAppLink } from "@/components/contact/whatsapp-link";
 import { SocialLinks } from "./social-links";
+import { LogoBadge } from "./logo";
 
 /** Footer labels for calculators: the page titles are long for a link list. */
 const TOOL_LABEL: Record<ToolSlug, string> = {
@@ -89,9 +90,12 @@ export function SiteFooter() {
   return (
     <footer data-site-footer className="nh-dark mt-auto bg-navy text-white">
       <div className="nh-wrap nh-section">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-14">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-12">
           <div>
-            <p className="text-xl font-semibold">{siteConfig.name}</p>
+            <div className="flex items-center gap-3">
+              <LogoBadge className="h-11 w-11" />
+              <p className="text-xl font-semibold">{siteConfig.name}</p>
+            </div>
             <p className="mt-3 text-[0.9375rem] text-white/80">{siteConfig.description}</p>
             <ul aria-label="Contact" className="mt-5">
               <li>
@@ -141,7 +145,7 @@ export function SiteFooter() {
             <SocialLinks />
           </div>
 
-          <div className="grid gap-x-8 md:grid-cols-2 md:gap-y-10 lg:grid-cols-4">
+          <div className="grid gap-x-8 md:grid-cols-2 md:gap-y-10 lg:grid-cols-[repeat(4,auto)] lg:justify-between lg:gap-x-6">
             <div className="md:space-y-10">
               <Group title="Services" links={services} />
               <Group title="Company" links={COMPANY} />

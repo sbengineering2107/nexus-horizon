@@ -91,7 +91,7 @@ export function HeaderNav({ items, menuItems, call }: { items: NavItem[]; menuIt
           onClick={() => setOpen((o) => !o)}
           className="flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold text-navy hover:bg-paper nav:hidden group-data-[compact]/nav:!flex"
         >
-          {open ? "Close" : "Menu"}
+          Menu
           <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             {open ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
           </svg>

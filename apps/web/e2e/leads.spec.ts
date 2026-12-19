@@ -15,9 +15,9 @@ test("service page quick form submits and lands on the thank-you page", async ({
   const form = page.getByTestId("lead-form-quick");
   await expect(form.locator('input[name="service"]')).toHaveValue("resale");
   await fillQuick(page, form);
-  await form.getByRole("button", { name: "Request a call back" }).click();
+  await form.getByRole("button", { name: "Request a free call" }).click();
   await expect(page).toHaveURL(/\/thank-you\?form=quick$/);
-  await expect(page.locator("h1")).toContainText("We've got your enquiry");
+  await expect(page.locator("h1")).toContainText("Request received. An advisor will contact you.");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
@@ -25,13 +25,15 @@ test("contact page consultation form sends the optional details too", async ({ p
   await page.goto("/contact");
   const form = page.getByTestId("lead-form-consultation");
   await fillQuick(page, form);
+  // Optional details sit behind "Add property details" (redesign guide section 16).
+  await form.getByText("Add property details").click();
   await form.getByRole("textbox", { name: "Email (optional)" }).fill("asha@example.com");
   await form.getByLabel("What are you looking for?").selectOption("new-projects");
   await form.getByLabel("Preferred area").selectOption("Baner");
   await form.getByLabel("Budget").selectOption("50l-1cr");
   await form.getByLabel("When do you plan to buy?").selectOption("3-months");
   await form.getByLabel("Anything else we should know?").fill("2 BHK near the metro, please.");
-  await form.getByRole("button", { name: "Send my requirements" }).click();
+  await form.getByRole("button", { name: "Request a free call" }).click();
   await expect(page).toHaveURL(/\/thank-you\?form=consultation$/);
 });
 
@@ -59,12 +61,34 @@ test("fields are checked as you go: error on leaving the field, cleared live onc
   await expect(page).toHaveURL(/\/services\/resale$/);
 });
 
+test("a preset service on the contact page needs no extra step, and direct visits have none", async ({ page }) => {
+  await page.goto("/contact");
+  const form = page.getByTestId("lead-form-consultation");
+  await expect(form).not.toContainText("Looking for:");
+  await expect(form.getByLabel("What are you looking for?")).toHaveValue("");
+});
+
+test("an invalid optional detail opens the details section and is focused", async ({ page }) => {
+  await page.goto("/contact");
+  const form = page.getByTestId("lead-form-consultation");
+  await fillQuick(page, form);
+  await form.getByText("Add property details").click();
+  await form.getByRole("textbox", { name: "Email (optional)" }).fill("not-an-email");
+  await form.getByText("Add property details").click(); // close it again
+  await form.getByRole("button", { name: "Request a free call" }).click();
+  const email = form.getByRole("textbox", { name: "Email (optional)" });
+  await expect(email).toBeVisible();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveValue("not-an-email");
+  await expect(page).toHaveURL(/\/contact$/);
+});
+
 test("one style of messages: no browser pop-ups, all errors inline on submit", async ({ page }) => {
   await page.goto("/services/resale");
   const form = page.getByTestId("lead-form-quick");
   await expect(form).toHaveAttribute("novalidate", "");
   await form.getByLabel("Your name").fill("A");
-  await form.getByRole("button", { name: "Request a call back" }).click();
+  await form.getByRole("button", { name: "Request a free call" }).click();
   await expect(form.locator('[data-field-error="name"]')).toHaveText("Please enter your name");
   await expect(form.locator('[data-field-error="phone"]')).toBeVisible();
   await expect(form.locator('[data-field-error="consent"]')).toHaveText("Please agree so we can contact you");
@@ -88,7 +112,7 @@ test.describe("without JavaScript", () => {
     const form = page.getByTestId("lead-form-quick");
     await form.getByLabel("Your name").fill("A");
     await form.getByLabel("Mobile number").fill("12345");
-    await form.getByRole("button", { name: "Request a call back" }).click();
+    await form.getByRole("button", { name: "Request a free call" }).click();
     await page.waitForLoadState("load");
     await expect(page).not.toHaveURL(/thank-you/);
   });
@@ -99,7 +123,7 @@ test("a filled honeypot is accepted silently", async ({ page }) => {
   const form = page.getByTestId("lead-form-quick");
   await fillQuick(page, form);
   await form.locator('input[name="nh_hp_extra"]').evaluate((el: HTMLInputElement) => (el.value = "http://spam.example"));
-  await form.getByRole("button", { name: "Request a call back" }).click();
+  await form.getByRole("button", { name: "Request a free call" }).click();
   await expect(page).toHaveURL(/\/thank-you/);
 });
 
@@ -119,10 +143,10 @@ test("area guides stay information-only (no lead form)", async ({ page }) => {
   await expect(page.locator("form[data-testid^='lead-form']")).toHaveCount(0);
 });
 
-test("header Book a consultation opens the contact page", async ({ page }) => {
+test("header Request a free call opens the contact page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await expect(page.locator("header").getByRole("link", { name: "Book a consultation" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator("header").getByRole("link", { name: "Request a free call" })).toHaveAttribute("href", "/contact");
 });
 
 test.describe("consultation buttons lead to the forms", () => {
@@ -131,17 +155,24 @@ test.describe("consultation buttons lead to the forms", () => {
     const box = page.locator("#call-back");
     await expect(box.getByTestId("lead-form-quick")).toBeVisible();
     await expect(box.locator('input[name="sourcePage"]')).toHaveValue("/blog/total-cost-of-buying-a-flat-in-pune");
+    await box.getByText("Add property details").click();
     await expect(box.getByLabel("What are you looking for?")).toBeVisible();
   });
 
   test("home picker opens the contact form with the chosen service selected", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Resale & Secondary Market" }).click();
-    const cta = page.getByTestId("hero-enquiry");
+    const services = page.locator("#services");
+    await services.locator("li").filter({ hasText: "Resale & Secondary Market" }).getByRole("button", { name: "Choose for my call" }).click();
+    const cta = page.getByTestId("service-enquiry");
     await expect(cta).toHaveAttribute("href", "/contact?service=resale");
     await cta.click();
     await expect(page).toHaveURL(/\/contact\?service=resale$/);
-    await expect(page.getByTestId("lead-form-consultation").getByLabel("What are you looking for?")).toHaveValue("resale");
+    const form = page.getByTestId("lead-form-consultation");
+    await expect(form.getByLabel("What are you looking for?")).toHaveValue("resale");
+    // The preset choice is shown once as an editable summary; "Change" opens and focuses the real selector.
+    await expect(form).toContainText("Looking for: Resale & Secondary Market");
+    await form.getByRole("button", { name: /Change/ }).click();
+    await expect(form.getByLabel("What are you looking for?")).toBeFocused();
   });
 
   test("calculator 'Talk to an expert' takes you to the form under the result", async ({ page }) => {
@@ -159,7 +190,7 @@ test.describe("consultation buttons lead to the forms", () => {
       await page.goto(path);
       const hrefs = await page
         .locator("main a")
-        .filter({ hasText: /consultation|talk to an expert|get advice/i })
+        .filter({ hasText: /consultation|talk to an expert|get advice|request a free call/i })
         .evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
       for (const h of hrefs) expect(h, `${path}: ${h}`).not.toMatch(/wa\.me/);
     }

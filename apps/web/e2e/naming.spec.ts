@@ -20,9 +20,19 @@ test.describe("desktop menu", () => {
   test("uses the home-buyer labels and links", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" }).first();
-    await expect(nav.getByRole("link", { name: "Our Services" })).toHaveAttribute("href", "/services");
-    await expect(nav.getByRole("link", { name: "Home Loan Calculators" })).toHaveAttribute("href", "/calculators");
-    await expect(nav.getByRole("link", { name: "Areas We Serve" })).toHaveAttribute("href", "/pune");
+    // Order and labels from the December 2026 redesign guide (section 04).
+    const expected: [string, string][] = [
+      ["Services", "/services"],
+      ["Commercial", "/services/commercial"],
+      ["Pune areas", "/pune"],
+      ["Calculators", "/calculators"],
+      ["Buyer guides", "/blog"],
+      ["About us", "/about"],
+    ];
+    for (const [name, href] of expected) await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+    const labels = (await nav.getByRole("link").allInnerTexts()).filter((l) => l !== "New projects");
+    expect(labels).toEqual(expected.map(([n]) => n));
+    await expect(page.locator("header").getByRole("link", { name: "Request a free call" })).toBeVisible();
   });
 });
 
@@ -46,10 +56,8 @@ test("old /tools addresses redirect permanently", async ({ request }) => {
   }
 });
 
-test("each step shows the illustration that matches its label", async ({ page }) => {
+test("the four steps keep their labels in order", async ({ page }) => {
   await page.goto("/");
-  const kinds = await page
-    .getByTestId("step-card")
-    .evaluateAll((els) => els.map((el) => el.querySelector("[data-illustration]")?.getAttribute("data-illustration")));
-  expect(kinds).toEqual(["brief", "shortlist", "visit", "close"]);
+  const titles = await page.getByTestId("step-card").locator("h3").allInnerTexts();
+  expect(titles).toEqual(["Tell us your brief", "Get a shortlist", "Visit together", "Decide and close"]);
 });

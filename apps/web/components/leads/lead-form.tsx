@@ -203,6 +203,9 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
     const el = e.target as unknown as HTMLInputElement;
     const name = el.name as FieldName;
     if (!checked.includes(name) || el.type === "checkbox") return;
+    // Moving to the submit button: submitting checks every field, and an error appearing now
+    // would push the button away from the pointer mid-press.
+    if (e.relatedTarget instanceof HTMLButtonElement && e.relatedTarget.type === "submit") return;
     if (!touched[name] && el.value === "") return;
     setTouched((t) => ({ ...t, [name]: true }));
     check(name, valueOf(el));

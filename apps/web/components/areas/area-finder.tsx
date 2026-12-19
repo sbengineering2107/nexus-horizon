@@ -116,9 +116,12 @@ export function AreaFinder({ areas }: { areas: FinderArea[] }) {
         const visible = list.filter((a) => shown.has(a.slug)).length;
         return (
           <section key={z} aria-labelledby={`zone-${z}`} hidden={visible === 0} className="mt-10">
-            <h2 id={`zone-${z}`} className="t-h2">
-              {ZONE_NAME[z]} <span className="t-meta font-normal text-slate">· {list.length} areas</span>
-            </h2>
+            <div className="flex flex-wrap items-baseline gap-x-3">
+              <h2 id={`zone-${z}`} className="t-h2">
+                {ZONE_NAME[z]}
+              </h2>
+              <p className="t-meta text-slate">{list.length} areas</p>
+            </div>
             <ul data-zone={z} className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {list.map((a) => (
                 <li key={a.slug} hidden={!shown.has(a.slug)} className="nh-card">

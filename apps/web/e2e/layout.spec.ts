@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("floating contact buttons do not cover the end of the footer", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "buttons only show on small screens");
+test("the mobile contact bar steps aside at the footer, so nothing covers its end", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the bar only shows on small screens");
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const lastLine = page.locator("footer").getByText(/© \d{4} Nexus Horizon Advisors/);
   await expect(lastLine).toBeInViewport();
-  const text = (await lastLine.boundingBox())!;
-  const buttons = (await page.getByTestId("floating-contact").boundingBox())!;
-  expect(text.y + text.height).toBeLessThanOrEqual(buttons.y + 0.5);
+  const bar = page.getByTestId("mobile-contact-bar");
+  await expect(bar).toHaveAttribute("inert", "");
+  await expect(bar).not.toBeInViewport();
 });
 
 test("page language is en-IN", async ({ page }) => {

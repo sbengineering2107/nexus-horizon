@@ -11,6 +11,8 @@ test("footer has clear contact actions: call, WhatsApp and office", async ({ pag
 test("footer link groups cover services, calculators, areas, guides and company", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer");
+  // Phones show each group as an expandable section (redesign guide section 04); open them all.
+  for (const summary of await footer.locator("details > summary").all()) if (await summary.isVisible()) await summary.click();
   for (const [name, href] of [
     ["Services", "/services/resale"],
     ["Calculators", "/calculators/emi-calculator"],
@@ -27,7 +29,8 @@ test("footer link groups cover services, calculators, areas, guides and company"
 test("footer links are comfortable tap targets and don't wrap mid-label on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const links = page.locator("footer nav a");
+  // Phones use expandable copies of the groups; on desktop only the open lists are shown.
+  const links = page.locator("footer nav a:visible");
   const n = await links.count();
   expect(n).toBeGreaterThanOrEqual(25);
   for (let i = 0; i < n; i++) {

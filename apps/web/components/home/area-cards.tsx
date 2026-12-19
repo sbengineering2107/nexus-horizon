@@ -43,9 +43,10 @@ export function AreaCards() {
             const list = getAreasByZone(z.id);
             return (
               <div key={z.id} className="min-w-0">
-                <h3 className="t-h3">
-                  {z.name} <span className="t-meta font-normal text-slate">· {list.length} areas</span>
-                </h3>
+                <div className="flex flex-wrap items-baseline gap-x-3">
+                  <h3 className="t-h3">{z.name}</h3>
+                  <p className="t-meta text-slate">{list.length} areas</p>
+                </div>
                 <p className="mt-2 text-[0.9375rem] text-slate">{z.intro}</p>
                 <div className="mt-4">
                   <AreaLinks zone={z.id} areas={list} />
