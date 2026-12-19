@@ -19,10 +19,11 @@ function send(name: string, params: Params) {
 
 /** Where on the page a link sits, so reports can compare header, floating buttons and in-page CTAs. */
 function locationOf(el: Element): string {
-  if (el.closest('[data-testid="floating-contact"]')) return "floating_button";
+  // The mobile contact bar replaced the floating buttons; it keeps their value so existing reports carry on.
+  if (el.closest('[data-testid="mobile-contact-bar"]')) return "floating_button";
   if (el.closest("header")) return "header";
   if (el.closest("footer")) return "footer";
-  if (el.closest('[data-testid="hero-enquiry"]') || el.matches('[data-testid="hero-enquiry"]')) return "hero";
+  if (el.closest('[data-testid="hero-enquiry"], [data-hero]')) return "hero";
   return "page";
 }
 

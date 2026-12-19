@@ -1,33 +1,41 @@
-import { Button, Container } from "@nh/ui";
 import Link from "next/link";
+import { siteConfig } from "@/site.config";
 import { callHref, consultationHref } from "@/lib/cta";
 import { leadsEnabled } from "@/lib/leads/store";
+import { CALL_LABEL } from "@/lib/nav";
 
-export function CtaBand({ pagePath, heading, text }: { pagePath: string; heading: string; text: string }) {
+/**
+ * Closing prompt on hub pages: request a free call, or phone. With lead forms on it opens the
+ * contact page; otherwise WhatsApp with a message written for this page.
+ */
+export function CtaBand({ pagePath, heading, text, href }: { pagePath: string; heading: string; text: string; href?: string }) {
+  const target = href ?? "/contact";
   return (
-    <section className="bg-white py-20 sm:py-24">
-      <Container>
-        <div className="flex flex-col gap-8 rounded-lg border border-line bg-mist/50 px-7 py-10 sm:px-12 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-xl">
-            <h2 className="text-3xl sm:text-4xl">{heading}</h2>
+    <section aria-labelledby="cta-band-heading" className="border-t border-line bg-paper">
+      <div className="nh-wrap nh-section">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-[40rem]">
+            <h2 id="cta-band-heading" className="t-h2">
+              {heading}
+            </h2>
             <p className="mt-3 text-slate">{text}</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild variant="primary">
-              {leadsEnabled() ? (
-                <Link href="/contact">Book a free consultation</Link>
-              ) : (
-                <a href={consultationHref(pagePath)} target="_blank" rel="noopener">
-                  Book a free consultation
-                </a>
-              )}
-            </Button>
-            <Button asChild variant="secondary">
-              <a href={callHref}>Call us</a>
-            </Button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {leadsEnabled() ? (
+              <Link href={target} data-primary-cta className="nh-btn nh-btn-primary">
+                {CALL_LABEL}
+              </Link>
+            ) : (
+              <a href={consultationHref(pagePath)} target="_blank" rel="noopener" data-primary-cta className="nh-btn nh-btn-primary">
+                {CALL_LABEL}
+              </a>
+            )}
+            <a href={callHref} className="nh-btn nh-btn-secondary">
+              Call {siteConfig.phone}
+            </a>
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

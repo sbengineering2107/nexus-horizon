@@ -6,7 +6,6 @@ import { getArea } from "@/lib/content/areas";
 import { CATEGORIES } from "@/lib/content/blog";
 import { callHref } from "@/lib/cta";
 import { WhatsAppLink } from "@/components/contact/whatsapp-link";
-import { LogoBadge } from "./logo";
 import { SocialLinks } from "./social-links";
 
 /** Footer labels for calculators: the page titles are long for a link list. */
@@ -28,100 +27,113 @@ const COMPANY = [
   { href: "/contact", label: "Contact us" },
 ];
 
-const MAPS = siteConfig.mapsUrl;
-
 const linkClass =
-  "inline-flex min-h-8 items-center rounded-sm py-1 text-[0.95rem] text-mist/90 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+  "inline-flex min-h-8 items-center py-1 text-[0.9375rem] text-white/85 underline-offset-[3px] transition-colors duration-150 hover:text-white hover:underline";
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+type Links = { href: string; label: string }[];
+
+/**
+ * A titled link group. Tablets and wider show it open; phones get an expandable group.
+ * Both are ordinary links; only one copy is displayed at a time.
+ */
+function Group({ title, links, children }: { title: string; links: Links; children?: React.ReactNode }) {
+  const list = (
+    <ul className="mt-2 space-y-0.5">
+      {links.map((l) => (
+        <li key={l.href}>
+          <Link href={l.href} className={linkClass}>
+            {l.label}
+          </Link>
+        </li>
+      ))}
+      {children}
+    </ul>
+  );
   return (
-    <nav aria-label={title}>
-      <h2 className="font-sans text-sm font-semibold text-gold">{title}</h2>
-      <ul className="mt-3 space-y-0.5">{children}</ul>
-    </nav>
+    <>
+      <nav aria-label={title} className="hidden md:block">
+        <h2 className="t-label text-gold">{title}</h2>
+        {list}
+      </nav>
+      <details className="group border-b border-white/15 md:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold text-white [&::-webkit-details-marker]:hidden">
+          {title}
+          <span aria-hidden="true" className="text-xl leading-none text-gold group-open:hidden">
+            +
+          </span>
+          <span aria-hidden="true" className="hidden text-xl leading-none text-gold group-open:inline">
+            −
+          </span>
+        </summary>
+        <nav aria-label={title} className="pb-4">
+          {list}
+        </nav>
+      </details>
+    </>
   );
 }
-
-function Item({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <li>
-      <Link href={href} className={linkClass}>
-        {children}
-      </Link>
-    </li>
-  );
-}
-
-function ContactRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
-  return (
-    <span className="flex items-center gap-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-paper/10 text-gold transition-colors group-hover:bg-gold group-hover:text-navy-deep">
-        {icon}
-      </span>
-      <span className="min-w-0">
-        <span className="block text-sm text-mist/70">{label}</span>
-        <span className="block font-semibold text-paper">{children}</span>
-      </span>
-    </span>
-  );
-}
-
-const rowClass =
-  "group block rounded-lg border border-paper/10 px-4 py-3 transition-colors hover:border-gold/60 hover:bg-paper/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
 const icon = (d: string, fill = false) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d={d} />
   </svg>
 );
 
+const rowClass =
+  "flex min-h-12 items-center gap-3 rounded-md py-2 text-white/90 transition-colors duration-150 hover:text-white [&_.v]:underline-offset-[3px] hover:[&_.v]:underline";
+
 export function SiteFooter() {
+  const services = getServices().map((s) => ({ href: `/services/${s.slug}`, label: s.title }));
+  const tools = [...getTools().map((t) => ({ href: `/calculators/${t.slug}`, label: TOOL_LABEL[t.slug] })), { href: "/calculators", label: "All calculators" }];
+  const guides = [...CATEGORIES.map((c) => ({ href: `/blog/category/${c.id}`, label: c.name })), { href: "/blog", label: "All guides" }];
   return (
-    <footer className="mt-auto bg-navy-deep text-mist">
-      <div className="mx-auto w-full max-w-[105rem] px-4 py-14 sm:px-6 lg:px-10 lg:py-16 2xl:px-12">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+    <footer data-site-footer className="nh-dark mt-auto bg-navy text-white">
+      <div className="nh-wrap nh-section">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-14">
           <div>
-            <div className="flex items-center gap-3">
-              <LogoBadge />
-              <span className="text-xl font-semibold text-paper">{siteConfig.name}</span>
-            </div>
-            <p className="mt-4 text-mist/80">{siteConfig.description}</p>
-            <ul aria-label="Contact" className="mt-7 space-y-3">
+            <p className="text-xl font-semibold">{siteConfig.name}</p>
+            <p className="mt-3 text-[0.9375rem] text-white/80">{siteConfig.description}</p>
+            <ul aria-label="Contact" className="mt-5">
               <li>
                 <a href={callHref} className={rowClass}>
-                  <ContactRow label="Call us" icon={icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2")}>
-                    {siteConfig.phone}
-                  </ContactRow>
+                  <span className="text-gold">{icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2")}</span>
+                  <span>
+                    <span className="block text-sm text-white/70">Call us</span>
+                    <span className="v block font-semibold whitespace-nowrap">{siteConfig.phone}</span>
+                  </span>
                 </a>
               </li>
               <li>
                 <WhatsAppLink className={rowClass}>
-                  <ContactRow
-                    label="WhatsApp"
-                    icon={icon(
+                  <span className="text-gold">
+                    {icon(
                       "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2",
                       true,
                     )}
-                  >
-                    Chat with an advisor
-                  </ContactRow>
+                  </span>
+                  <span>
+                    <span className="block text-sm text-white/70">WhatsApp</span>
+                    <span className="v block font-semibold">Chat with an advisor</span>
+                  </span>
                 </WhatsAppLink>
               </li>
               <li>
-                <a href={MAPS} target="_blank" rel="noopener" className={rowClass}>
+                <a href={siteConfig.mapsUrl} target="_blank" rel="noopener" className={rowClass}>
+                  <span className="text-gold">{icon("M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6")}</span>
                   <address className="not-italic">
-                    <ContactRow label="Office" icon={icon("M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6")}>
-                      {addressLine()}
-                    </ContactRow>
+                    <span className="block text-sm text-white/70">Office (opens Google Maps)</span>
+                    <span className="v block font-semibold">{addressLine()}</span>
                   </address>
                 </a>
               </li>
               {siteConfig.email && (
                 <li>
                   <a href={`mailto:${siteConfig.email}`} className={rowClass}>
-                    <ContactRow label="Email" icon={icon("M4 6h16v12H4zM4 7l8 6 8-6")}>
-                      {siteConfig.email}
-                    </ContactRow>
+                    <span className="text-gold">{icon("M4 6h16v12H4zM4 7l8 6 8-6")}</span>
+                    <span>
+                      <span className="block text-sm text-white/70">Email</span>
+                      <span className="v block font-semibold">{siteConfig.email}</span>
+                    </span>
                   </a>
                 </li>
               )}
@@ -129,71 +141,51 @@ export function SiteFooter() {
             <SocialLinks />
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:pt-2">
-            <div className="space-y-10">
-              <Group title="Services">
-                {getServices().map((s) => (
-                  <Item key={s.slug} href={`/services/${s.slug}`}>
-                    {s.title}
-                  </Item>
-                ))}
-              </Group>
-              <Group title="Company">
-                {COMPANY.map((c) => (
-                  <Item key={c.href} href={c.href}>
-                    {c.label}
-                  </Item>
-                ))}
-              </Group>
+          <div className="grid gap-x-8 md:grid-cols-2 md:gap-y-10 lg:grid-cols-4">
+            <div className="md:space-y-10">
+              <Group title="Services" links={services} />
+              <Group title="Company" links={COMPANY} />
             </div>
-            <div className="space-y-10">
-              <Group title="Calculators">
-                {getTools().map((t) => (
-                  <Item key={t.slug} href={`/calculators/${t.slug}`}>
-                    {TOOL_LABEL[t.slug]}
-                  </Item>
-                ))}
-                <Item href="/calculators">All calculators</Item>
-              </Group>
-              <Group title="Guides">
-                {CATEGORIES.map((c) => (
-                  <Item key={c.id} href={`/blog/category/${c.id}`}>
-                    {c.name}
-                  </Item>
-                ))}
-                <Item href="/blog">All guides</Item>
-              </Group>
-            </div>
-            <div className="col-span-2 md:col-span-1">
-              <Group title="Pune areas">
-                {Object.entries(AREAS).map(([zone, slugs]) => (
-                  <li key={zone} className="pb-3">
-                    <p className="pt-1 text-sm text-mist/60">{zone}</p>
-                    <ul className="mt-1 grid grid-cols-2 gap-x-6 md:grid-cols-1">
-                      {slugs.map((slug) => {
-                        const a = getArea(slug);
-                        return a ? <Item key={slug} href={`/pune/${slug}`}>{a.name}</Item> : null;
-                      })}
-                    </ul>
-                  </li>
-                ))}
-                <Item href="/pune">All 28 areas</Item>
-              </Group>
-            </div>
+            <Group title="Calculators" links={tools} />
+            <Group title="Guides" links={guides} />
+            <Group title="Pune areas" links={[]}>
+              {Object.entries(AREAS).map(([zone, slugs]) => (
+                <li key={zone} className="pb-2">
+                  <p className="pt-1 text-sm text-white/65">{zone}</p>
+                  <ul>
+                    {slugs.map((slug) => {
+                      const a = getArea(slug);
+                      return a ? (
+                        <li key={slug}>
+                          <Link href={`/pune/${slug}`} className={linkClass}>
+                            {a.name}
+                          </Link>
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                </li>
+              ))}
+              <li>
+                <Link href="/pune" className={linkClass}>
+                  All 28 areas
+                </Link>
+              </li>
+            </Group>
           </div>
         </div>
       </div>
-      <div className="border-t border-paper/15">
-        <div className="mx-auto flex w-full max-w-[105rem] flex-col gap-3 px-4 pt-6 pb-36 text-sm text-mist/70 sm:px-6 md:flex-row md:items-center md:justify-between md:pb-6 lg:px-10 2xl:px-12">
-          <p data-testid="maharera" className="font-semibold text-mist/90">
-            MahaRERA registration no. {siteConfig.maharera}
+      <div className="border-t border-white/15">
+        <div className="nh-wrap flex flex-col gap-3 py-6 text-sm text-white/75 md:flex-row md:flex-wrap md:items-center md:justify-between">
+          <p data-testid="maharera" className="font-semibold text-white/90">
+            MahaRERA registration no. <span className="whitespace-nowrap select-all">{siteConfig.maharera}</span>
           </p>
           <p>Images are illustrative and do not show specific projects.</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link href="/privacy-policy" className="underline-offset-4 hover:text-white hover:underline">
+            <Link href="/privacy-policy" className="inline-flex min-h-8 items-center underline underline-offset-[3px] hover:text-white">
               Privacy policy
             </Link>
-            <Link href="/terms" className="underline-offset-4 hover:text-white hover:underline">
+            <Link href="/terms" className="inline-flex min-h-8 items-center underline underline-offset-[3px] hover:text-white">
               Terms and disclaimer
             </Link>
             <span>
