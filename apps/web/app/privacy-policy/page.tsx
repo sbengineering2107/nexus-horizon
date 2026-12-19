@@ -66,7 +66,8 @@ export default function PrivacyPolicyPage() {
           </ol>
         </nav>
         <p className="mt-6">
-          This policy explains what personal data {siteConfig.name} collects through this website, why, who we share it
+          This policy explains what personal data {siteConfig.name}{" "}
+          collects through this website, why, who we share it
           with and the choices you have. We follow India&apos;s Digital Personal Data Protection Act, 2023. We do not ask
           for sensitive information such as Aadhaar, PAN, bank or card details through this website.
         </p>
@@ -101,7 +102,8 @@ export default function PrivacyPolicyPage() {
             .
           </p>
           <p>
-            <strong>When you call or WhatsApp us.</strong> Calls and WhatsApp messages are handled on our phones, outside
+            <strong>When you call or WhatsApp us.</strong>{" "}
+            Calls and WhatsApp messages are handled on our phones, outside
             this website. WhatsApp&apos;s own privacy policy applies to messages sent through it.
           </p>
         </Section>
