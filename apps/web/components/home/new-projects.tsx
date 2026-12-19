@@ -25,11 +25,11 @@ export async function NewProjects() {
     })),
   };
   return (
-    <section id="new-projects" aria-labelledby="new-projects-heading" className="py-20 sm:py-24">
+    <section id="new-projects" aria-labelledby="new-projects-heading" className="nh-section border-t border-line">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <h2 id="new-projects-heading" className="text-3xl sm:text-[2.6rem]">
+            <h2 id="new-projects-heading" className="t-h2">
               New projects in Pune
             </h2>
             <p className="mt-4 text-lg text-slate">

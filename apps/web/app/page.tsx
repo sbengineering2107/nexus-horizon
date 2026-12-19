@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/site.config";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { Hero } from "@/components/home/hero";
-import { TrustStrip } from "@/components/home/trust-strip";
+import { SampleShortlist } from "@/components/home/sample-shortlist";
 import { NewProjects } from "@/components/home/new-projects";
 import { ServicesList } from "@/components/home/services-list";
 import { AreaCards } from "@/components/home/area-cards";
-import { WhyUs } from "@/components/home/why-us";
 import { Process } from "@/components/home/process";
 import { ToolsTeaser } from "@/components/home/tools-teaser";
 import { Testimonials } from "@/components/home/testimonials";
@@ -24,19 +23,23 @@ export const metadata: Metadata = {
   title: { absolute: `${siteConfig.name} | Real Estate Advisors in Pune` },
 };
 
+/**
+ * Order (redesign guide section 05): hero and trust strip → sample shortlist → four services →
+ * published projects (only when listed) → areas → advisor and four steps → tools → approved
+ * stories (hidden while none) → three guides → final callback and phone.
+ */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <TrustStrip />
-      <NewProjects />
+      <SampleShortlist />
       <ServicesList />
+      <NewProjects />
       <AreaCards />
-      <WhyUs />
       <Process />
       <ToolsTeaser />
-      <LatestGuides />
       <Testimonials />
+      <LatestGuides />
       <CtaBand
         pagePath="/"
         heading="Start with a 20-minute call"

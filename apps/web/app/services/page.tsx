@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container } from "@nh/ui";
 import { getServices } from "@/lib/content/services";
+import { SERVICE_GUIDE } from "@/lib/content/service-guide";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { PageHeader } from "@/components/shared/page-header";
 import { CtaBand } from "@/components/shared/cta-band";
+import { ScrollTable } from "@/components/shared/scroll-table";
 
 export const metadata: Metadata = buildMetadata({
   title: "Real Estate Advisory Services in Pune",
@@ -17,34 +18,84 @@ export default function ServicesPage() {
   const services = getServices();
   return (
     <>
-      <Container className="py-12 sm:py-16">
-        <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Services", path: "/services" }]} />
-        <h1 className="mt-6 max-w-3xl text-4xl sm:text-5xl">Real estate advisory services in Pune</h1>
-        <p className="mt-5 max-w-2xl text-lg text-slate">
-          Whether you are buying your first home, moving into something ready today, buying from an owner or finding
-          space for your business, here is how we help.
-        </p>
-        <ul className="mt-12 divide-y divide-mist-strong border-y border-mist-strong">
-          {services.map((s) => (
-            <li key={s.slug} className="grid gap-3 py-8 md:grid-cols-[1fr_1.4fr] md:gap-10">
-              <h2 className="text-2xl sm:text-3xl">
-                <Link href={`/services/${s.slug}`} className="hover:text-navy hover:underline">
-                  {s.title}
-                </Link>
-              </h2>
-              <div>
-                <p className="text-slate">{s.summary}</p>
-                <Link href={`/services/${s.slug}`} className="mt-3 inline-block font-semibold text-navy underline-offset-4 hover:underline">
-                  How {s.title.toLowerCase()} works
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Container>
+      <PageHeader
+        warm
+        crumbs={[
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+        ]}
+        eyebrow="Real estate advisory services in Pune"
+        title="What kind of property are you considering?"
+        lead="Whether you are buying your first home, moving into something ready today, buying from an owner or finding space for your business, here is how we help."
+      />
+      <section aria-label="Our four services" className="nh-section">
+        <div className="nh-wrap">
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {services.map((s) => {
+              const g = SERVICE_GUIDE[s.slug];
+              return (
+                <li key={s.slug} className="nh-card flex flex-col">
+                  <h2 className="t-h3">
+                    <Link href={`/services/${s.slug}`} className="nh-card-link hover:underline hover:underline-offset-[3px]">
+                      {s.title}
+                    </Link>
+                  </h2>
+                  <p className="mt-2 text-[0.9375rem] text-slate">{g.suits}</p>
+                  <ul className="mt-4 mb-5 space-y-2 text-[0.9375rem]">
+                    {g.checks.map((c) => (
+                      <li key={c} className="flex gap-2">
+                        <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                  <span aria-hidden="true" className="mt-auto font-semibold text-teal underline underline-offset-[3px]">
+                    Service details
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+
+          <section aria-labelledby="compare-heading" className="mt-14">
+            <h2 id="compare-heading" className="t-h2">
+              Compare the services
+            </h2>
+            <div className="mt-5">
+              <ScrollTable label="How the four services compare">
+                <table className="nh-table" data-cols="3">
+                  <caption className="sr-only">How the four services compare</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Service</th>
+                      <th scope="col">What it covers</th>
+                      <th scope="col">What we check</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {services.map((s) => (
+                      <tr key={s.slug}>
+                        <th scope="row">
+                          <Link href={`/services/${s.slug}`} className="nh-link">
+                            {s.title}
+                          </Link>
+                        </th>
+                        <td>{s.summary}</td>
+                        <td>{SERVICE_GUIDE[s.slug].checks.join("; ")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollTable>
+            </div>
+          </section>
+        </div>
+      </section>
       <CtaBand
         pagePath="/services"
-        heading="Not sure which fits?"
+        heading="Not sure yet?"
         text="Describe what you're looking for and we'll point you to the right starting place."
       />
     </>

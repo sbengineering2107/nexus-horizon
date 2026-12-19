@@ -20,10 +20,10 @@ export function Testimonials() {
   const items = (testimonials as Testimonial[]).slice(0, 3);
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="testimonials-heading" className="border-t border-line bg-paper py-20 sm:py-28">
+    <section aria-labelledby="testimonials-heading" className="nh-section border-t border-line bg-paper">
       <Container>
         <div className="reveal max-w-2xl">
-          <h2 id="testimonials-heading" className="text-3xl sm:text-[2.6rem]">
+          <h2 id="testimonials-heading" className="t-h2">
             What clients say
           </h2>
         </div>

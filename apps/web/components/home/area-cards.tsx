@@ -1,44 +1,60 @@
 import Link from "next/link";
-import { Container } from "@nh/ui";
 import { getAreasByZone, ZONES } from "@/lib/content/areas";
+import { getPostsByCategory } from "@/lib/content/blog";
 import { AreaLinks } from "@/components/areas/area-links";
 
+/** Area comparisons first, then every West and East Pune guide. */
 export function AreaCards() {
+  const pairs = getPostsByCategory("area-comparisons");
   return (
-    <section id="areas" aria-labelledby="areas-heading" className="scroll-mt-20 border-t border-line bg-paper py-20 sm:py-28">
-      <Container>
-        <div className="reveal flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <h2 id="areas-heading" className="text-3xl sm:text-[2.6rem]">
-              Where buyers are looking in Pune
+    <section id="areas" aria-labelledby="areas-heading" className="nh-section bg-white">
+      <div className="nh-wrap">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-[40rem]">
+            <h2 id="areas-heading" className="t-h2">
+              Choosing between Pune areas
             </h2>
-            <p className="mt-4 text-lg text-slate">
-              Area guides for 28 micro-markets across West and East Pune: what each is known for, how it connects, and
-              who it suits.
+            <p className="mt-3 text-slate">
+              Side-by-side comparisons, then guides to 28 micro-markets across West and East Pune: what each is known
+              for, how it connects, and who it suits.
             </p>
           </div>
-          <Link href="/pune" className="font-semibold text-navy underline-offset-4 hover:underline">
+          <Link href="/pune" className="nh-link inline-flex min-h-11 items-center font-semibold">
             All area guides
           </Link>
         </div>
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        {pairs.length > 0 && (
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            {pairs.map((p) => (
+              <li key={p.slug} className="nh-card max-w-[42.5rem]">
+                <p className="t-label text-teal">Area comparison</p>
+                <h3 className="t-h3 mt-2">
+                  <Link href={`/blog/${p.slug}`} className="nh-card-link hover:underline hover:underline-offset-[3px]">
+                    {p.title}
+                  </Link>
+                </h3>
+                <p className="mt-2 text-[0.9375rem] text-slate">{p.description}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-10 grid gap-8 lg:grid-cols-2">
           {ZONES.map((z) => {
             const list = getAreasByZone(z.id);
             return (
-              <div key={z.id} className="reveal rounded-xl border border-line bg-white p-7 sm:p-8">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-2xl">{z.name}</h3>
-                  <span className="text-sm text-slate">{list.length} areas</span>
-                </div>
-                <p className="mt-2 text-[0.95rem] text-slate">{z.intro}</p>
-                <div className="mt-6">
+              <div key={z.id} className="min-w-0">
+                <h3 className="t-h3">
+                  {z.name} <span className="t-meta font-normal text-slate">· {list.length} areas</span>
+                </h3>
+                <p className="mt-2 text-[0.9375rem] text-slate">{z.intro}</p>
+                <div className="mt-4">
                   <AreaLinks zone={z.id} areas={list} />
                 </div>
               </div>
             );
           })}
         </div>
-      </Container>
+      </div>
     </section>
   );
 }
