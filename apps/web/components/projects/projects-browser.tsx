@@ -131,7 +131,7 @@ export function ProjectsBrowser({ projects, areas, developers }: { projects: Bro
 
         {shown.length === 0 ? (
           <div className="mt-6 rounded-xl border border-line bg-white p-8 text-center">
-            <h2 className="text-2xl">No projects match these filters</h2>
+            <h2 className="t-h2">No projects match these filters</h2>
             <p className="mx-auto mt-2 max-w-md text-slate">
               Try a wider budget or another area, or tell us what you&apos;re looking for and an advisor will shortlist options for you.
             </p>

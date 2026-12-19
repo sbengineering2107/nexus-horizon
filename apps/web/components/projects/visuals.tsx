@@ -598,7 +598,7 @@ export function AmenityGrid({ groups }: { groups: { group: string; items: string
     <div className="space-y-5">
       {groups.map((g) => (
         <div key={g.group}>
-          <h3 className="text-lg">{g.group}</h3>
+          <h3 className="t-h3">{g.group}</h3>
           <ul className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {g.items.map((it) => {
               const Icon = AMENITY_ICONS[amenityIcon(it)];
@@ -675,7 +675,7 @@ export function ReadyReckonerCompare({ rr, rateMin, rateMax }: { rr: ReadyReckon
   const govt = rr.kind === "exact" ? inrNumber(rr.perSqft) : `${inrNumber(rr.minPerSqft)} – ${inrNumber(rr.maxPerSqft)}`;
   return (
     <div className="rounded-lg border border-line p-5" data-testid="ready-reckoner">
-      <h3 className="flex items-center gap-2 text-lg">
+      <h3 className="t-h3 flex items-center gap-2">
         <Landmark className="size-5 text-navy" aria-hidden="true" />
         Government ready reckoner rate
       </h3>
