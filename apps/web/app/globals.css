@@ -678,14 +678,22 @@
 
 /* Long-form reading surface (articles, services, policies, calculator explainers). */
 @layer components {
+  /*
+   * The prose column fills the space beside the contents rail. Running text (paragraphs, headings,
+   * lists, quotes) keeps the reading measure; data tables use the whole column.
+   */
   .prose-nh {
-    max-width: var(--nh-read-tablet);
     font-size: 1.0625rem;
     line-height: 1.75rem;
   }
+  .prose-nh > :not(.nh-table-block) {
+    max-width: var(--nh-read-tablet);
+  }
   @media (min-width: 1024px) {
-    .prose-nh {
+    .prose-nh > :not(.nh-table-block) {
       max-width: var(--nh-read);
+    }
+    .prose-nh {
       font-size: 1.125rem;
       line-height: 1.875rem;
     }

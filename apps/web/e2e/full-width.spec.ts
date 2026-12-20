@@ -46,14 +46,24 @@ test.describe("hero on a laptop and wide desktop", () => {
     test(`art reaches the right edge and fills the band at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
+      // Measure once the header has settled (it may add a row for long link sets after hydration).
+      await page.waitForSelector(".nh-toolbar[data-enhanced]");
       const band = (await page.locator("[data-hero]").boundingBox())!;
       const img = (await page.locator("[data-hero] img").first().boundingBox())!;
       const h1 = (await page.locator("[data-hero] h1").boundingBox())!;
       const grid = await innerBox(page, "main .nh-wrap");
       expect(Math.round(band.width)).toBe(width);
       expect(Math.abs(img.x + img.width - width)).toBeLessThanOrEqual(1);
-      expect(Math.abs(img.y - band.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(img.y + img.height - (band.y + band.height))).toBeLessThanOrEqual(1);
+      // Band and art read in one pass, retried until the header has finished laying out.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const s = document.querySelector("[data-hero]")!.getBoundingClientRect();
+            const i = document.querySelector("[data-hero] img")!.getBoundingClientRect();
+            return Math.max(Math.abs(i.top - s.top), Math.abs(i.bottom - s.bottom));
+          }),
+        )
+        .toBeLessThanOrEqual(1);
       // Copy lines up with every other heading.
       expect(Math.abs(h1.x - grid.left)).toBeLessThanOrEqual(1);
       // Art takes about 53% of the grid after a 32 px gap (plus the right margin).
@@ -71,11 +81,16 @@ test.describe("hero on a laptop and wide desktop", () => {
 test("hero stacks below 1024 px: art 600 px centred on tablets, edge to edge on phones", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto("/");
-  const tab = (await page.locator("[data-hero] img").first().boundingBox())!;
-  const copy = (await page.locator("[data-hero] .nh-hero-copy").boundingBox())!;
+  await page.waitForSelector(".nh-toolbar[data-enhanced]");
+  // Art and copy read in one pass so a late header change cannot split the measurement.
+  const { tab, copyBottom } = await page.evaluate(() => {
+    const i = document.querySelector("[data-hero] img")!.getBoundingClientRect();
+    const c = document.querySelector("[data-hero] .nh-hero-copy")!.getBoundingClientRect();
+    return { tab: { x: i.x, y: i.y, width: i.width }, copyBottom: c.bottom };
+  });
   expect(Math.round(tab.width)).toBe(600);
   expect(Math.round(tab.x)).toBe(110);
-  expect(tab.y).toBeGreaterThan(copy.y + copy.height - 1);
+  expect(tab.y).toBeGreaterThan(copyBottom - 1);
   await page.setViewportSize({ width: 390, height: 844 });
   const ph = (await page.locator("[data-hero] img").first().boundingBox())!;
   expect(Math.round(ph.x)).toBe(0);
@@ -86,10 +101,17 @@ test("hero stacks below 1024 px: art 600 px centred on tablets, edge to edge on 
 test("reading, tool and contact measures stay narrower than the grid", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/blog/baner-vs-wakad");
-  expect((await page.locator(".prose-nh").first().boundingBox())!.width).toBeLessThanOrEqual(752);
+  // Running text keeps the 752 px measure; tables use the whole column up to the contents rail,
+  // and the rail sits on the right edge of the grid.
+  expect((await page.locator(".prose-nh > p").first().boundingBox())!.width).toBeLessThanOrEqual(752);
   const rail = (await page.getByRole("complementary", { name: "Article contents" }).boundingBox())!;
   expect(rail.width).toBeGreaterThanOrEqual(248);
   expect(rail.width).toBeLessThanOrEqual(280);
+  expect(Math.round(rail.x + rail.width)).toBe(1440 - 56);
+  const table = (await page.locator(".prose-nh .nh-table-block").first().boundingBox())!;
+  const col = (await page.locator("main article").first().boundingBox())!;
+  expect(Math.round(table.width)).toBe(Math.round(col.width));
+  expect(Math.round(table.x + table.width)).toBe(Math.round(rail.x - 32));
 
   await page.goto("/calculators/emi-calculator");
   const tool = (await page.locator("#calc-lead-section").boundingBox())!;
@@ -103,7 +125,7 @@ test("reading, tool and contact measures stay narrower than the grid", async ({ 
 
   await page.setViewportSize({ width: 1000, height: 900 });
   await page.goto("/blog/baner-vs-wakad");
-  expect((await page.locator(".prose-nh").first().boundingBox())!.width).toBeLessThanOrEqual(720);
+  expect((await page.locator(".prose-nh > p").first().boundingBox())!.width).toBeLessThanOrEqual(720);
 });
 
 test("service columns: two from 768 px, four from 1280 px", async ({ page }) => {

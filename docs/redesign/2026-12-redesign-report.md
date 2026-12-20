@@ -205,3 +205,12 @@ Firefox, Safari/WebKit, real iOS and Android devices (including the address bar 
 ## Rollback (full-width only)
 
 Revert the full-width commit on the branch (`git revert 27f1828`), or reset the branch to `98fe25e` before merge. Frontend only: no migrations, URL, content or dependency changes.
+
+## Follow-up: guide and detail pages use the full column
+
+Owner feedback: on guide pages the tables and content sat in the left half of the wider grid.
+
+- Article, service, area, about and calculator-explainer layouts now use a flexible main column with the rail on the right edge of the grid (`minmax(0, 1fr)` plus the 248–280 px or 260–304 px rail, 32 px gap), so the column runs from the left gutter to the rail.
+- Inside `.prose-nh`, data tables (`.nh-table-block`) span the whole column. Paragraphs, headings, lists and quotes keep the reading measure (752 px from 1024 px, 720 px below), as the addendum requires.
+- `e2e/full-width.spec.ts` checks it at 1440 px: text ≤ 752 px, the table as wide as the article column, ending 32 px before the rail, and the rail ending on the 56 px right margin. The hero geometry checks now read the band and art in one pass after the header has settled. Repeated 10×: 130 of 130 passed.
+- Re-run: lint, typecheck, 295 unit tests, build (SEO check, 70 pages), 150 e2e, the 30-width sweep, 200% text on 12 widths × 10 templates, and axe (0 violations): all pass.

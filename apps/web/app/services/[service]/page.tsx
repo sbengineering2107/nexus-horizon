@@ -88,7 +88,7 @@ export default async function ServicePage({ params }: Props) {
       </PageHeader>
 
       <div className="nh-wrap nh-section">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,var(--nh-read))_minmax(16.25rem,19rem)] lg:justify-start lg:gap-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(16.25rem,19rem)] lg:gap-8">
           <div className="min-w-0">
             <div className="prose-nh">
               <MdxContent code={service.body} />

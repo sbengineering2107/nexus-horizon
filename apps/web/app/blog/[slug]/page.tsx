@@ -120,7 +120,7 @@ export default async function PostPage({ params }: Props) {
 
       <Boundary />
       <div className="nh-wrap nh-section">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,var(--nh-read))_minmax(15.5rem,17.5rem)] lg:justify-start lg:gap-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(15.5rem,17.5rem)] lg:gap-8">
           <aside aria-label="Article contents" className="min-w-0 lg:col-start-2 lg:row-start-1">
             <ArticleContents items={toc} />
           </aside>
