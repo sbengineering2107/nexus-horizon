@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container } from "@nh/ui";
 import { STEPS, type Faq } from "@/lib/content/company";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { PageHeader } from "@/components/shared/page-header";
 import { FaqList } from "@/components/shared/faq-list";
 import { CtaBand } from "@/components/shared/cta-band";
-import { StepIllustration } from "@/components/home/step-illustrations";
+import { NextLink } from "@/components/shared/links";
 
 export const metadata: Metadata = buildMetadata({
   title: "How We Work: From Brief to Registration",
@@ -42,53 +41,54 @@ const CHECKS = [
   "The full cost: stamp duty, registration, GST, parking, deposits and loan charges",
 ];
 
+/** Four steps as an ordered list (4 columns from 1280 px, 2 from 768 px), each with its deliverable. */
 export default function HowWeWorkPage() {
   return (
     <>
-      <section className="border-b border-line bg-white">
-        <Container className="pt-10 pb-14 sm:pt-14">
-          <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "How we work", path: "/how-we-work" }]} />
-          <h1 className="mt-8 max-w-3xl text-4xl sm:text-[3.2rem]">How we work</h1>
-          <p className="mt-5 max-w-[62ch] text-lg text-slate">
-            Four steps from your first message to registration. Consultations are always free, and you decide at every
-            step whether to go further.
-          </p>
-        </Container>
-      </section>
+      <PageHeader
+        warm
+        crumbs={[
+          { name: "Home", path: "/" },
+          { name: "How we work", path: "/how-we-work" },
+        ]}
+        title="How we work"
+        lead="Four steps from your first message to registration. Consultations are always free, and you decide at every step whether to go further."
+      />
 
-      <Container className="py-14 sm:py-20">
-        <ol aria-label="Steps" className="space-y-6">
+      <div className="nh-wrap nh-section">
+        <ol aria-label="Steps" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="grid gap-6 rounded-lg border border-line bg-white p-6 sm:grid-cols-[11rem_1fr] sm:p-8">
-              <div className="flex h-32 items-center justify-center rounded-md bg-paper sm:h-full">
-                <StepIllustration kind={s.icon} className="h-28 w-36" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-navy">Step {i + 1}</p>
-                <h2 className="mt-1 text-2xl sm:text-3xl">{s.title}</h2>
-                <p className="mt-2 text-lg text-slate">{s.summary}</p>
-                <ul className="mt-4 space-y-2 text-basalt">
-                  {s.youGet.map((g) => (
-                    <li key={g} className="flex gap-3">
-                      <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                      {g}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <li key={s.title} className="nh-card flex flex-col">
+              <p className="t-label text-teal">Step {i + 1}</p>
+              <h2 className="t-h3 mt-1">{s.title}</h2>
+              <p className="mt-2 text-slate">{s.summary}</p>
+              <p className="mt-4 text-sm font-semibold text-navy">What you get</p>
+              <ul className="mt-2 space-y-2 text-[0.9375rem]">
+                {s.youGet.map((g) => (
+                  <li key={g} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                    {g}
+                  </li>
+                ))}
+              </ul>
+              {i === 1 && (
+                <NextLink href="/#sample-shortlist" className="mt-3">
+                  View the sample shortlist
+                </NextLink>
+              )}
             </li>
           ))}
         </ol>
 
-        <div className="mt-16 grid gap-10 lg:grid-cols-2">
-          <section aria-labelledby="checks" className="rounded-lg bg-mist/60 p-7">
-            <h2 id="checks" className="text-2xl">
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <section aria-labelledby="checks" className="nh-notice">
+            <h2 id="checks" className="t-h3">
               What we check before recommending
             </h2>
-            <ul className="mt-4 space-y-2.5 text-basalt">
+            <ul className="mt-4 space-y-2.5">
               {CHECKS.map((c) => (
                 <li key={c} className="flex gap-3">
-                  <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-navy" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                   {c}
@@ -96,17 +96,17 @@ export default function HowWeWorkPage() {
               ))}
             </ul>
           </section>
-          <section aria-labelledby="cost" className="rounded-lg border border-line bg-white p-7">
-            <h2 id="cost" className="text-2xl">
+          <section aria-labelledby="cost" className="nh-card">
+            <h2 id="cost" className="t-h3">
               What it costs you
             </h2>
-            <p className="mt-4 text-basalt">
+            <p className="mt-4">
               Consultations are always free. If a fee applies to a transaction, we agree it with you in writing before we
               start work on it, so there are no surprises later.
             </p>
             <p className="mt-4 text-slate">
               Want the numbers first? Use our{" "}
-              <Link href="/calculators" className="font-semibold text-navy underline-offset-4 hover:underline">
+              <Link href="/calculators" className="nh-link font-semibold">
                 home loan and stamp duty calculators
               </Link>
               .
@@ -114,10 +114,10 @@ export default function HowWeWorkPage() {
           </section>
         </div>
 
-        <div className="mt-16 max-w-[68ch]">
+        <div className="mt-12 max-w-(--nh-read)">
           <FaqList faqs={FAQS} />
         </div>
-      </Container>
+      </div>
       <CtaBand
         pagePath="/how-we-work"
         heading="Start with step one"

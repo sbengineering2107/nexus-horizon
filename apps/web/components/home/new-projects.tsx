@@ -1,3 +1,4 @@
+import { Boundary } from "@/components/shared/links";
 import Link from "next/link";
 import { Container } from "@nh/ui";
 import { ProjectCard } from "@/components/projects/project-card";
@@ -25,11 +26,13 @@ export async function NewProjects() {
     })),
   };
   return (
-    <section id="new-projects" aria-labelledby="new-projects-heading" className="py-20 sm:py-24">
+    <>
+      <Boundary />
+      <section id="new-projects" aria-labelledby="new-projects-heading" className="nh-section">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <h2 id="new-projects-heading" className="text-3xl sm:text-[2.6rem]">
+            <h2 id="new-projects-heading" className="t-h2">
               New projects in Pune
             </h2>
             <p className="mt-4 text-lg text-slate">
@@ -57,6 +60,7 @@ export async function NewProjects() {
         </div>
       </Container>
       <JsonLd data={itemList} />
-    </section>
+      </section>
+    </>
   );
 }

@@ -4,13 +4,11 @@ import { cn } from "./cn";
 
 type Variant = "primary" | "secondary" | "ghost";
 
+/** Spec section 04: primary navy 48 px, hover #253D59, press #101D30; secondary white with ink border. */
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-navy text-paper hover:bg-navy-deep focus-visible:outline-navy",
-  secondary:
-    "border border-navy/30 bg-transparent text-navy hover:border-navy hover:bg-navy/5 focus-visible:outline-navy",
-  ghost:
-    "bg-transparent px-1 text-navy underline-offset-4 hover:underline focus-visible:outline-navy",
+  primary: "bg-navy text-white hover:bg-navy-hover active:bg-navy-deep",
+  secondary: "border border-navy bg-white text-navy hover:bg-paper active:bg-mist",
+  ghost: "bg-transparent px-1 text-teal underline decoration-1 underline-offset-[3px] hover:decoration-2",
 };
 
 export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
@@ -23,8 +21,8 @@ export function Button({ variant = "primary", asChild = false, className, ...pro
   return (
     <Comp
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-[0.95rem] font-semibold transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2",
+        "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 py-3 text-base leading-[1.375] font-semibold transition-colors duration-150",
+        "disabled:cursor-not-allowed disabled:opacity-70",
         variants[variant],
         className,
       )}

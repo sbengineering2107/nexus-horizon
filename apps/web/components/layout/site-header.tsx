@@ -1,54 +1,47 @@
 import Link from "next/link";
-import { Button, Container } from "@nh/ui";
-import { ConsultLink } from "@/components/contact/consult-link";
 import { Logo } from "./logo";
-import { MobileMenu } from "./mobile-menu";
-import { leadsEnabled } from "@/lib/leads/store";
+import { HeaderNav } from "./header-nav";
 import { projectsListed } from "@/lib/projects/data";
+import { MENU_EXTRA, PRIMARY_NAV, PROJECTS_NAV } from "@/lib/nav";
+import { siteConfig } from "@/site.config";
+import { callHref } from "@/lib/cta";
+import { Icon } from "@/components/shared/icons";
 
-const BASE_NAV = [
-  { href: "/services", label: "Our Services" },
-  { href: "/calculators", label: "Home Loan Calculators" },
-  { href: "/pune", label: "Areas We Serve" },
-  { href: "/blog", label: "Property Guides" },
-];
+/** Header phone label without the country code, as printed in the guide: "87884 32367". */
+const localPhone = siteConfig.phone.replace(/^\+91\s*/, "");
 
-const SECONDARY = [
-  { href: "/about", label: "About us" },
-  { href: "/how-we-work", label: "How we work" },
-  { href: "/faq", label: "FAQs" },
-  { href: "/contact", label: "Contact us" },
-];
-
+/**
+ * One static header for every route (redesign guide section 04): 64 px below 768 px, two rows
+ * (104 px) at 768–1023 px, 72 px from 1024 px and 80 px from 1280 px. The callback request lives
+ * in each page; the header carries the destinations and a direct phone link from 768 px.
+ */
 export async function SiteHeader() {
-  // "New Projects" appears once real projects are published (samples only in preview builds).
-  const NAV = (await projectsListed()) ? [{ href: "/projects", label: "New Projects" }, ...BASE_NAV] : BASE_NAV;
+  // "New projects" appears only once real projects are published (samples in preview builds).
+  const listed = await projectsListed();
+  const items = listed ? [PROJECTS_NAV, ...PRIMARY_NAV] : PRIMARY_NAV;
   return (
-    <header data-fx="header-shadow" className="fx-header-shadow sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <header data-site-header className="nh-head">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded-sm focus:bg-navy focus:px-3 focus:py-2 focus:text-paper"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-teal"
       >
         Skip to content
       </a>
-      <Container className="flex h-16 items-center justify-between gap-6 lg:h-[4.5rem]">
-        <Link href="/" aria-label="Nexus Horizon Advisors, home" className="shrink-0 rounded-sm">
-          <Logo priority />
-        </Link>
-        <nav aria-label="Main" className="hidden items-center gap-7 text-[0.95rem] lg:flex">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="whitespace-nowrap text-slate transition-colors hover:text-navy-deep">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-3">
-          <Button asChild variant="primary" className="hidden min-h-10 whitespace-nowrap px-4 sm:inline-flex">
-            {leadsEnabled() ? <Link href="/contact">Book a consultation</Link> : <ConsultLink>Book a consultation</ConsultLink>}
-          </Button>
-          <MobileMenu items={NAV} secondary={SECONDARY} />
-        </div>
-      </Container>
+      <HeaderNav
+        items={items}
+        extra={MENU_EXTRA}
+        brand={
+          <Link href="/" data-brand className="nh-brand">
+            <Logo preload />
+          </Link>
+        }
+        phone={
+          <a href={callHref} data-phone className="nh-phone" aria-label={`Call ${localPhone}`}>
+            <Icon name="phone" />
+            <span className="whitespace-nowrap">{localPhone}</span>
+          </a>
+        }
+      />
     </header>
   );
 }

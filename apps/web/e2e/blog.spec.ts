@@ -70,7 +70,7 @@ test("a service page links to related guides", async ({ page }) => {
 
 test("WhatsApp from a guide mentions the guide", async ({ page }) => {
   await page.goto("/blog/baner-vs-wakad");
-  const href = await page.getByRole("link", { name: "Chat on WhatsApp" }).getAttribute("href");
+  const href = await page.getByTestId("mobile-contact-bar").getByRole("link", { name: "WhatsApp" }).getAttribute("href");
   expect(decodeURIComponent(href!.split("?text=")[1]!)).toContain("guide");
 });
 

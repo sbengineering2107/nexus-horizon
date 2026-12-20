@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/site.config";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { Hero } from "@/components/home/hero";
-import { TrustStrip } from "@/components/home/trust-strip";
+import { SampleShortlist } from "@/components/home/sample-shortlist";
 import { NewProjects } from "@/components/home/new-projects";
 import { ServicesList } from "@/components/home/services-list";
 import { AreaCards } from "@/components/home/area-cards";
-import { WhyUs } from "@/components/home/why-us";
 import { Process } from "@/components/home/process";
 import { ToolsTeaser } from "@/components/home/tools-teaser";
 import { Testimonials } from "@/components/home/testimonials";
 import { LatestGuides } from "@/components/home/latest-guides";
 import { CtaBand } from "@/components/shared/cta-band";
+import { Boundary } from "@/components/shared/links";
 
 export const metadata: Metadata = {
   ...buildMetadata({
@@ -24,19 +24,30 @@ export const metadata: Metadata = {
   title: { absolute: `${siteConfig.name} | Real Estate Advisors in Pune` },
 };
 
+/**
+ * Order (redesign guide v2, section 05): hero and trust row → sample shortlist → four services →
+ * published projects (only when listed) → areas → advisor and four steps → tools → approved
+ * stories (hidden while none) → three guides → final callback and phone. One major boundary at
+ * each change of subject (04B); conditional modules bring their own.
+ */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <TrustStrip />
-      <NewProjects />
+      <Boundary />
+      <SampleShortlist />
+      <Boundary />
       <ServicesList />
+      <NewProjects />
+      <Boundary />
       <AreaCards />
-      <WhyUs />
+      <Boundary />
       <Process />
+      <Boundary />
       <ToolsTeaser />
-      <LatestGuides />
       <Testimonials />
+      <Boundary />
+      <LatestGuides />
       <CtaBand
         pagePath="/"
         heading="Start with a 20-minute call"

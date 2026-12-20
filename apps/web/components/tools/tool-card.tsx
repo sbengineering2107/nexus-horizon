@@ -1,30 +1,22 @@
 import Link from "next/link";
 import type { Tool } from "@/lib/content/tools";
-import { ToolVisual } from "./tool-visual";
 
+/** Calculator card: the buyer's question leads, then the tool's name, one line and a labelled example. */
 export function ToolCard({ tool, headingLevel = "h3" }: { tool: Tool; headingLevel?: "h2" | "h3" }) {
   const Heading = headingLevel;
   return (
-    <Link
-      href={`/calculators/${tool.slug}`}
-      data-testid="tool-card"
-      className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white transition-colors hover:border-navy/50"
-    >
-      <div className="flex items-center justify-center bg-mist/60 py-6 transition-colors group-hover:bg-mist">
-        <ToolVisual kind={tool.visual} />
+    <article data-testid="tool-card" className="nh-card flex h-full flex-col">
+      <p className="font-semibold text-teal">{tool.question}</p>
+      <Heading className="t-h3 mt-1">
+        <Link href={`/calculators/${tool.slug}`} className="nh-card-link hover:underline hover:underline-offset-[3px]">
+          {tool.title}
+        </Link>
+      </Heading>
+      <p className="mt-2 mb-4 flex-1 text-[0.9375rem] text-slate">{tool.short}</p>
+      <div className="mt-auto rounded-md bg-paper px-3 py-2">
+        <p className="text-xs text-slate">Example: {tool.sample.label}</p>
+        <p className="font-semibold text-navy tabular-nums">{tool.sample.value}</p>
       </div>
-      <div className="flex flex-1 flex-col p-6">
-        <p className="text-sm font-semibold text-navy">{tool.question}</p>
-        <Heading className="mt-1 text-xl group-hover:text-navy">{tool.title}</Heading>
-        <p className="mt-2 flex-1 text-[0.95rem] text-slate">{tool.short}</p>
-        <div className="mt-5 flex items-end justify-between gap-4 border-t border-line pt-4">
-          <div>
-            <p className="text-xs text-slate">{tool.sample.label}</p>
-            <p className="mt-0.5 font-semibold tabular-nums text-navy-deep">{tool.sample.value}</p>
-          </div>
-          <span className="shrink-0 text-sm font-semibold text-navy group-hover:underline">Open</span>
-        </div>
-      </div>
-    </Link>
+    </article>
   );
 }

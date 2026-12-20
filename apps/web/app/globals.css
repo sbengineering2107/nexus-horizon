@@ -3,88 +3,771 @@
 
 @source "../../../packages/ui/src";
 
+/*
+ * Layout variables (redesign guide section 03). Gutters 16 / 24 / 32 / 40 / 56 px, section padding
+ * 40 / 48 / 56 / 64 / 80 px, header 64 px (80 px from 1200 px).
+ */
+/*
+ * Layout variables (redesign guide v2, section 03 and 04B). Gutters 16 / 24 / 32 / 40 / 56 px;
+ * section padding 40 / 48 / 48 / 56 / 64 px each side of a boundary; header minimum 64 / 104 /
+ * 72 / 80 px at <768 / 768 / 1024 / 1280.
+ */
+:root {
+  /* Full-width layout (V3): shared grid up to 1440 px; backgrounds run edge to edge on sections. */
+  --nh-max: 1440px;
+  --nh-read: 47rem; /* 752 px long prose on desktop */
+  --nh-read-tablet: 45rem; /* 720 px below 1024 px */
+  --nh-tool: 1200px; /* calculator workspace */
+  --nh-contact: 1040px; /* contact form + office group */
+  --nh-gutter: 16px;
+  --nh-section: 40px;
+  --nh-header: 64px;
+  --nh-bar: 0px;
+}
+@media (min-width: 480px) {
+  :root {
+    --nh-gutter: 24px;
+    --nh-section: 48px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --nh-gutter: 32px;
+    --nh-header: 104px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --nh-gutter: 40px;
+    --nh-section: 56px;
+    --nh-header: 72px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --nh-gutter: 56px;
+    --nh-section: 64px;
+    --nh-header: 80px;
+  }
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 16px;
+    /* Keyboard focus and in-page jumps stop above the phone contact bar when it is shown. */
+    scroll-padding-bottom: calc(var(--nh-bar) + 16px);
   }
   body {
-    @apply bg-paper font-sans text-basalt;
-    font-size: 1.0625rem;
-    line-height: 1.65;
+    @apply bg-white font-sans text-basalt;
+    font-size: 1rem;
+    line-height: 1.5;
     font-optical-sizing: auto;
   }
   h1,
   h2,
   h3 {
-    @apply font-display text-navy-deep;
+    @apply font-display text-navy;
     font-optical-sizing: auto;
-    font-weight: 450;
+    font-weight: 600;
     letter-spacing: -0.02em;
-    line-height: 1.1;
     text-wrap: balance;
-  }
-  h3 {
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    overflow-wrap: break-word;
   }
   p {
     text-wrap: pretty;
   }
+  [id] {
+    scroll-margin-top: 16px;
+  }
   :focus-visible {
-    outline: 2px solid var(--color-navy);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* MDX body copy */
 @layer components {
+  /*
+   * Shared inner grid: min(1440 px, available width − 2 gutters), centred. Equivalent to
+   * width: min(var(--nh-max), 100% − 2 × gutter); the gutter is padding so a background set on a
+   * wrapper still fills its own box. Sections carry full-width backgrounds outside this wrapper.
+   */
+  .nh-wrap {
+    width: 100%;
+    max-width: calc(var(--nh-max) + 2 * var(--nh-gutter));
+    margin-inline: auto;
+    padding-inline: var(--nh-gutter);
+  }
+  .nh-section {
+    padding-block: var(--nh-section);
+  }
+
+  /*
+   * Full-width hero (V3). The grid spans the viewport; the outer "edge" columns equal the gutter,
+   * or half the space beyond the 1440 px grid, so the copy lines up with .nh-wrap content.
+   */
+  .nh-hero-grid {
+    --edge: max(var(--nh-gutter), (100% - var(--nh-max)) / 2);
+    display: grid;
+    grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge);
+  }
+  .nh-hero-copy {
+    grid-column: 2;
+    min-width: 0;
+    padding-block: 32px;
+  }
+  .nh-hero-copy > h1 {
+    max-width: min(17ch, 100%);
+  }
+  .nh-hero-art {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+  @media (min-width: 768px) and (width < 1024px) {
+    .nh-hero-copy {
+      padding-block: 40px;
+    }
+    .nh-hero-art {
+      max-width: 600px;
+      margin-inline: auto;
+    }
+  }
+  @media (min-width: 1024px) {
+    .nh-hero-grid {
+      grid-template-columns: var(--edge) minmax(0, 47fr) 32px minmax(0, 53fr) var(--edge);
+    }
+    .nh-hero-copy {
+      grid-row: 1;
+      min-height: clamp(420px, 34vw, 640px);
+      padding-block: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .nh-hero-copy > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .nh-hero-art {
+      grid-row: 1;
+      grid-column: 4 / -1;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      contain: size;
+      object-fit: cover;
+      object-position: 68% 28%;
+    }
+  }
+
+  /* Type scale (section 03). Sizes in rem so browser font scaling is preserved. */
+  .t-home {
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    font-size: 2.125rem;
+    line-height: 2.5rem;
+  }
+  .t-h1 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+  .t-h2 {
+    font-size: 1.5625rem;
+    line-height: 2rem;
+  }
+  .t-h3 {
+    font-size: 1.25rem;
+    line-height: 1.6875rem;
+  }
+  .t-lead {
+    font-size: 1.0625rem;
+    line-height: 1.625rem;
+    color: var(--color-slate);
+  }
+  .t-meta {
+    font-size: 0.875rem;
+    line-height: 1.3125rem;
+  }
+  .t-label {
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 768px) {
+    .t-home {
+      font-size: 2.625rem;
+      line-height: 3rem;
+    }
+    .t-h1 {
+      font-size: 2.25rem;
+      line-height: 2.6875rem;
+    }
+    .t-h2 {
+      font-size: 1.75rem;
+      line-height: 2.25rem;
+    }
+    .t-h3 {
+      font-size: 1.3125rem;
+      line-height: 1.75rem;
+    }
+    .t-lead {
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .t-home {
+      font-size: 3rem;
+      line-height: 3.375rem;
+    }
+    .t-h1 {
+      font-size: 2.75rem;
+      line-height: 3.1875rem;
+    }
+    .t-h2 {
+      font-size: 2rem;
+      line-height: 2.5rem;
+    }
+    .t-h3 {
+      font-size: 1.375rem;
+      line-height: 1.875rem;
+    }
+    .t-lead {
+      font-size: 1.1875rem;
+      line-height: 1.8125rem;
+    }
+    .t-meta {
+      font-size: 0.9375rem;
+      line-height: 1.4375rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .t-home {
+      font-size: 3.25rem;
+      line-height: 3.625rem;
+    }
+  }
+
+  /* Text link: underlined teal, 3 px offset; underline thickens on hover. White on navy. */
+  .nh-link {
+    color: var(--color-teal);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 150ms;
+    overflow-wrap: anywhere;
+  }
+  .nh-link:hover {
+    color: var(--color-teal-deep);
+    text-decoration-thickness: 2px;
+  }
+  .nh-dark .nh-link {
+    color: #fff;
+  }
+
+  /* Actions (redesign guide 04A): 48 px, 10 px corners, 12 × 18 px padding, 16 px semibold. */
+  .nh-btn {
+    display: inline-flex;
+    min-height: 3rem;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 0.625rem;
+    padding: 0.75rem 1.125rem;
+    font-size: 1rem;
+    line-height: 1.375rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color 150ms,
+      color 150ms,
+      border-color 150ms;
+  }
+  .nh-btn-primary {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: #fff;
+  }
+  .nh-btn-primary:hover {
+    border-color: var(--color-navy-hover);
+    background: var(--color-navy-hover);
+  }
+  .nh-btn-primary:active {
+    background: var(--color-navy-deep);
+  }
+  .nh-btn-primary[aria-busy="true"],
+  .nh-btn-primary:disabled {
+    border-color: var(--color-slate);
+    background: var(--color-slate);
+    cursor: wait;
+  }
+  .nh-btn-secondary {
+    border-color: var(--color-field);
+    background: #fff;
+    color: var(--color-navy);
+  }
+  .nh-btn-secondary:hover {
+    border-color: var(--color-navy);
+    background: #f1f5f5;
+  }
+  .nh-btn-secondary:active {
+    background: var(--color-tint);
+  }
+  .nh-btn-tint {
+    background: var(--color-tint);
+    color: var(--color-teal);
+  }
+  .nh-btn-tint:hover {
+    background: #d7e9e3;
+  }
+  /* A row of actions; stacked full width below 480 px. */
+  .nh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  @media (width < 480px) {
+    .nh-actions {
+      gap: 0.625rem;
+    }
+    .nh-actions > .nh-btn {
+      width: 100%;
+    }
+  }
+  @media (min-width: 1024px) and (width < 1140px) {
+    .nh-actions {
+      gap: 0.625rem;
+    }
+    .nh-actions > .nh-btn {
+      gap: 0.4375rem;
+      padding-inline: 0.75rem;
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Collection link beside a heading: underlined at rest, right arrow. */
+  .nh-next {
+    display: inline-flex;
+    min-height: 2.75rem;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--color-teal);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .nh-next .nh-label,
+  .nh-route .nh-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .nh-next .nh-label {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .nh-next:hover .nh-label {
+    text-decoration-thickness: 2px;
+  }
+  /* Detail link to the next page: soft tint, right arrow, 44 px minimum. */
+  .nh-route {
+    display: inline-flex;
+    min-height: 2.75rem;
+    max-width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.875rem;
+    border-radius: 0.625rem;
+    background: var(--color-tint);
+    padding: 0.625rem 0.875rem;
+    color: var(--color-teal);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  .nh-route:hover {
+    background: #d7e9e3;
+    color: #124641;
+  }
+  .nh-route:active {
+    background: #c5ded5;
+  }
+  .nh-route:is(:hover, :focus-visible) .nh-label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nh-next .nh-icon,
+  .nh-route .nh-icon {
+    transition: transform 150ms;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .nh-next:hover .nh-icon,
+    .nh-route:hover .nh-icon {
+      transform: translateX(2px);
+    }
+  }
+
+  /* Major section boundary (04B): opaque 1 px slate line, 3 px gold cap 48 px long (32 px on phones). */
+  .nh-boundary {
+    position: relative;
+    display: block;
+    height: 1px;
+    background: var(--color-divider);
+  }
+  .nh-boundary::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: -1px;
+    width: 48px;
+    height: 3px;
+    background: var(--color-gold);
+  }
+  @media (width < 768px) {
+    .nh-boundary::before {
+      width: 32px;
+    }
+  }
+  @media (forced-colors: active) {
+    .nh-boundary {
+      border-top: 1px solid CanvasText;
+    }
+  }
+
+  /* Disclosure toggle: underlined label, chevron rotates when open, text swaps Show / Hide. */
+  .nh-toggle {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--color-teal);
+    font-weight: 600;
+  }
+  .nh-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .nh-toggle .nh-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .nh-toggle .nh-icon {
+    transition: transform 150ms;
+  }
+  details[open] > .nh-toggle .nh-icon {
+    transform: rotate(180deg);
+  }
+  details:not([open]) > .nh-toggle .nh-less,
+  details[open] > .nh-toggle .nh-more {
+    display: none;
+  }
+
+  /* Card: white, 16 px radius, 1 px divider, 20 / 24 px padding, one title link. */
+  .nh-card {
+    position: relative;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: #fff;
+    padding: 1.25rem;
+    transition: border-color 150ms;
+  }
+  @media (min-width: 1024px) {
+    .nh-card {
+      padding: 1.5rem;
+    }
+  }
+  .nh-card:hover {
+    border-color: var(--color-field);
+  }
+  .nh-card:has(a.nh-card-link:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .nh-card a.nh-card-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .nh-card a.nh-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+  }
+
+  /* Field: 48 px minimum, 12 px inset, 8 px radius, functional border. */
+  .nh-field {
+    margin-top: 0.375rem;
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    border: 1px solid var(--color-field);
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--color-basalt);
+  }
+  .nh-field[aria-invalid="true"] {
+    border-color: var(--color-error);
+    box-shadow: inset 0 0 0 1px var(--color-error);
+  }
+
+  /* Warm notice with a gold leading rule (short answers, local body notes). */
+  .nh-notice {
+    border-left: 3px solid var(--color-gold);
+    background: var(--color-paper);
+    padding: 1.25rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  @media (min-width: 1024px) {
+    .nh-notice {
+      padding: 1.5rem;
+    }
+  }
+
+  /* FAQ: full-width question row, 52 px minimum, native details. */
+  .nh-faq > summary {
+    display: flex;
+    min-height: 3.25rem;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  .nh-faq > summary::-webkit-details-marker {
+    display: none;
+  }
+  .nh-faq > summary .nh-faq-sign::before {
+    content: "+";
+  }
+  .nh-faq[open] > summary .nh-faq-sign::before {
+    content: "−";
+  }
+
+  /* Category and filter chips: wrap, never require a horizontal swipe. */
+  .nh-chip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border: 1px solid var(--color-field);
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-navy);
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  .nh-chip:hover {
+    background: var(--color-paper);
+  }
+  .nh-chip[aria-current="page"],
+  .nh-chip[aria-pressed="true"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: #fff;
+  }
+
+  /* Responsive data tables (section 12). */
+  .nh-table-wrap {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+  .nh-table-wrap:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .nh-table-hint {
+    display: none;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-slate);
+  }
+  .nh-table-hint[data-show="true"] {
+    display: block;
+  }
+  .nh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.3125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 1024px) {
+    .nh-table {
+      font-size: 0.9375rem;
+      line-height: 1.4375rem;
+    }
+  }
+  .nh-table caption {
+    caption-side: top;
+    padding: 0.75rem 0.75rem 0.5rem;
+    text-align: start;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  .nh-table th,
+  .nh-table td {
+    padding: 0.75rem;
+    text-align: start;
+    vertical-align: top;
+    border-top: 1px solid var(--color-line);
+    overflow-wrap: normal;
+  }
+  .nh-table thead th {
+    background: var(--color-paper);
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  .nh-table tbody th {
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  .nh-table [data-num] {
+    text-align: end;
+  }
+  .nh-table[data-cols="3"] {
+    min-width: 480px;
+  }
+  .nh-table[data-cols="4"] {
+    min-width: 640px;
+  }
+  .nh-table[data-cols="5"] {
+    min-width: 760px;
+  }
+  .nh-table[data-cols="6"] {
+    min-width: 900px;
+  }
+  .nh-table a {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Long-form reading surface (articles, services, policies, calculator explainers). */
+@layer components {
+  /*
+   * The prose column fills the space beside the contents rail. Running text (paragraphs, headings,
+   * lists, quotes) keeps the reading measure; data tables use the whole column.
+   */
   .prose-nh {
-    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.75rem;
+  }
+  .prose-nh > :not(.nh-table-block) {
+    max-width: var(--nh-read-tablet);
+  }
+  @media (min-width: 1024px) {
+    .prose-nh > :not(.nh-table-block) {
+      max-width: var(--nh-read);
+    }
+    .prose-nh {
+      font-size: 1.125rem;
+      line-height: 1.875rem;
+    }
+  }
+  .prose-nh > :first-child {
+    margin-top: 0;
   }
   .prose-nh h2 {
-    @apply mt-12 mb-3 text-2xl sm:text-3xl;
+    margin-top: 2.5rem;
+    margin-bottom: 0.875rem;
+    font-size: 1.5625rem;
+    line-height: 2rem;
+  }
+  @media (min-width: 768px) {
+    .prose-nh h2 {
+      font-size: 1.75rem;
+      line-height: 2.25rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .prose-nh h2 {
+      margin-top: 3rem;
+      font-size: 2rem;
+      line-height: 2.5rem;
+    }
   }
   .prose-nh h3 {
-    @apply mt-8 mb-2 text-xl;
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1.6875rem;
   }
   .prose-nh p,
   .prose-nh ul,
   .prose-nh ol {
-    @apply mb-4;
+    margin-bottom: 1.125rem;
   }
   .prose-nh ul {
-    @apply list-disc pl-6;
+    list-style: disc;
+    padding-left: 1.5rem;
   }
   .prose-nh ol {
-    @apply list-decimal pl-6;
+    list-style: decimal;
+    padding-left: 1.5rem;
   }
   .prose-nh li {
-    @apply mb-1.5;
+    margin-bottom: 0.375rem;
   }
   .prose-nh strong {
-    @apply font-semibold text-navy-deep;
+    font-weight: 600;
+    color: var(--color-navy);
   }
   .prose-nh em {
-    @apply text-slate;
+    color: var(--color-slate);
   }
   .prose-nh a {
-    @apply font-semibold text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy;
+    color: var(--color-teal);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
   }
-  .prose-nh .table-wrap {
-    @apply my-6 overflow-x-auto rounded-md border border-line;
+  .prose-nh a:hover {
+    color: var(--color-teal-deep);
+    text-decoration-thickness: 2px;
   }
-  .prose-nh table {
-    @apply w-full border-collapse text-[0.95rem];
-  }
-  .prose-nh th {
-    @apply bg-mist/60 px-4 py-2.5 text-left font-semibold text-navy-deep;
-  }
-  .prose-nh td {
-    @apply border-t border-line px-4 py-2.5 align-top;
+  .prose-nh .nh-table-block {
+    margin-block: 1.5rem;
   }
   .prose-nh blockquote {
-    @apply my-6 border-l-4 border-gold pl-5 text-slate;
+    margin-block: 1.5rem;
+    border-left: 3px solid var(--color-gold);
+    padding-left: 1.25rem;
+    color: var(--color-slate);
   }
 }
 
@@ -98,39 +781,7 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Hero entrance: one orchestrated moment on load. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-rise {
-    animation: hero-rise 0.7s ease-out both;
-  }
-}
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-/*
- * Scroll reveal: pure CSS scroll-driven animation. Browsers without
- * animation-timeline simply show content immediately (no JS, nothing hidden).
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
-}
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+    scroll-behavior: auto !important;
   }
 }
 
@@ -139,13 +790,13 @@
   appearance: none;
   height: 4px;
   border-radius: 999px;
-  background: var(--color-mist-strong);
+  background: var(--color-line);
   accent-color: var(--color-navy);
 }
 .nh-range::-webkit-slider-thumb {
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--color-navy);
   border: 3px solid #fff;
@@ -153,72 +804,13 @@
   cursor: pointer;
 }
 .nh-range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
   background: var(--color-navy);
   border: 3px solid #fff;
   cursor: pointer;
 }
-
-/*
- * Scroll-driven effects. Pure CSS (animation-timeline), progressive enhancement:
- * browsers without support, and anyone preferring reduced motion, see the static page.
- */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Hero photo drifts and settles from a slight zoom as the page scrolls. */
-    .fx-hero-parallax {
-      animation: hero-parallax linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-    /* Service photos shift gently inside their frames. */
-    .fx-card-parallax {
-      animation: card-parallax linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    /* Header separates from content once you leave the top. */
-    .fx-header-shadow::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      box-shadow: 0 6px 24px -12px rgb(17 28 45 / 0.18);
-      animation: header-shadow linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 120px;
-    }
-  }
-}
-@keyframes hero-parallax {
-  from {
-    transform: scale(1.08) translateY(0);
-  }
-  to {
-    transform: scale(1) translateY(6%);
-  }
-}
-@keyframes card-parallax {
-  from {
-    transform: scale(1.12) translateY(-5%);
-  }
-  to {
-    transform: scale(1.12) translateY(5%);
-  }
-}
-/* Opacity only, so the browser animates it off the main thread. */
-@keyframes header-shadow {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Each dot fills when the line reaches its step (columns start at ~0%, 26%, 52%, 78%), then its ring fades. */
 
 /* Project page: construction ring fills once as it comes into view (where supported). */
 @keyframes ring-fill {
@@ -249,12 +841,217 @@
     animation: checklist-pop 0.35s ease-out;
   }
 }
-/* Keep the floating Call/WhatsApp buttons and the page end clear of the checklist bar on phones. */
 @media (max-width: 1023px) {
-  body:has([data-checklist-bar]) [data-testid="floating-contact"] {
-    bottom: calc(5.25rem + env(safe-area-inset-bottom)) !important;
-  }
   body:has([data-checklist-bar]) {
     padding-bottom: 4.5rem;
+  }
+}
+
+/* Mobile contact bar reserves its measured height so focused links stay visible. */
+body {
+  padding-bottom: var(--nh-bar);
+}
+
+@media print {
+  [data-print-hide],
+  .nh-head .nh-nav,
+  .nh-head .nh-phone,
+  .nh-head .nh-menu,
+  .nh-mobile-bar,
+  header[data-site-header],
+  footer[data-site-footer] {
+    display: none !important;
+  }
+  body {
+    padding-bottom: 0 !important;
+  }
+  .nh-table-wrap {
+    overflow: visible;
+    border: 0;
+  }
+  .nh-table-hint {
+    display: none !important;
+  }
+  .nh-table[data-cols] {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .nh-table th,
+  .nh-table td {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    padding: 4pt;
+    font-size: 9pt;
+  }
+  .nh-table thead {
+    display: table-header-group;
+  }
+  .nh-table tr {
+    break-inside: avoid;
+  }
+  details > :not(summary) {
+    display: block !important;
+  }
+}
+@media print and (min-width: 0) {
+  @page {
+    margin: 14mm;
+  }
+}
+
+/*
+ * Shared header (redesign guide v2, section 04). Static, white, one bottom rule.
+ * Phones: brand + labelled Menu; links in normal flow, shown by default until the script enhances
+ * the header, then hidden until Menu is opened. 768–1023: two rows (brand and phone, then all six
+ * destinations). 1024+: one row at default text size; [data-wrap] adds a visible row when larger
+ * text needs it. The Menu button is display:none from 768 px, so it is out of the tab order.
+ */
+.nh-head {
+  position: relative;
+  z-index: 40;
+  border-bottom: 1px solid #c2cad1;
+  background: #fff;
+}
+.nh-toolbar {
+  display: flex;
+  min-height: var(--nh-header);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
+}
+.nh-brand {
+  display: flex;
+  min-height: 48px;
+  max-width: 100%;
+  align-items: center;
+  border-radius: 4px;
+}
+.nh-nav {
+  display: flex;
+  order: 3;
+  flex-basis: 100%;
+  flex-direction: column;
+}
+.nh-nav a {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  border-top: 1px solid var(--color-line);
+  padding-block: 6px;
+  color: var(--color-navy);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.nh-nav a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--color-teal);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.nh-nav a[aria-current] {
+  font-weight: 650;
+}
+.nh-menu,
+.nh-phone {
+  min-height: 44px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid var(--color-field);
+  border-radius: 10px;
+  background: #fff;
+  padding: 9px 15px;
+  color: var(--color-navy);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms;
+}
+.nh-menu:hover,
+.nh-phone:hover {
+  background: var(--color-paper);
+}
+.nh-menu,
+.nh-phone {
+  display: none;
+}
+@media (width < 768px) {
+  /* html[data-js] is set by an inline script before the header is parsed,
+     so the collapsed layout is painted first and nothing shifts on hydration. */
+  :is(.nh-toolbar[data-enhanced], html[data-js] .nh-toolbar) .nh-menu {
+    display: inline-flex;
+  }
+  :is(.nh-toolbar[data-enhanced], html[data-js] .nh-toolbar):not([data-open]) .nh-nav {
+    display: none;
+  }
+  .nh-toolbar[data-enhanced][data-open] {
+    padding-bottom: 12px;
+  }
+}
+@media (min-width: 768px) {
+  .nh-toolbar {
+    padding-top: 8px;
+  }
+  .nh-phone {
+    display: inline-flex;
+    order: 2;
+  }
+  .nh-nav {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 0 16px;
+  }
+  .nh-nav a {
+    min-height: 44px;
+    border: 0;
+    font-size: 0.9375rem;
+  }
+  .nh-nav .nh-extra {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .nh-toolbar {
+    gap: 0 16px;
+    padding-top: 0;
+  }
+  .nh-nav {
+    order: 1;
+    min-width: min-content;
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 0 clamp(16px, 1.85vw, 26px);
+  }
+  .nh-nav a {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1280px) {
+  .nh-nav a {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 768px) {
+  .nh-toolbar[data-wrap] {
+    padding-block: 8px;
+  }
+  .nh-toolbar[data-wrap] .nh-nav {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .nh-toolbar[data-wrap] .nh-nav a {
+    white-space: normal;
+  }
+}
+@media (forced-colors: active) {
+  .nh-menu,
+  .nh-phone {
+    border-color: ButtonText;
   }
 }

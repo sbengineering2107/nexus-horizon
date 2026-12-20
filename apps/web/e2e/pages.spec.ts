@@ -52,5 +52,7 @@ test("service page headings name Pune", async ({ page }) => {
 
 test("home opening line names the service and city", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("main section").first()).toContainText("Independent real estate advisors in Pune");
+  const hero = page.locator("main section").first();
+  await expect(hero).toContainText("Pune real estate advisors");
+  await expect(hero.locator("h1")).toContainText("Pune homes");
 });

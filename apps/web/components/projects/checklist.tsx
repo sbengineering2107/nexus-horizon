@@ -23,7 +23,23 @@ export function Checklist({ steps }: { steps: ChecklistStep[] }) {
       { rootMargin: "0px 0px -15% 0px" },
     );
     ends.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // A fast scroll can jump straight past a 1 px end marker, so also count any section whose end
+    // is already above the same line (85% of the viewport), checked once per frame while scrolling.
+    let frame = 0;
+    const sweep = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const line = window.innerHeight * 0.85;
+        const passed = ends.filter((el) => el.getBoundingClientRect().top <= line).map((el) => (el as HTMLElement).dataset.checkEnd!);
+        if (passed.length) setDone((prev) => (passed.every((id) => prev.has(id)) ? prev : new Set([...prev, ...passed])));
+      });
+    };
+    window.addEventListener("scroll", sweep, { passive: true });
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", sweep);
+    };
   }, [steps]);
 
   const count = steps.filter((s) => done.has(s.id)).length;

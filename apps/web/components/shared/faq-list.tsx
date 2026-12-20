@@ -1,13 +1,19 @@
 import { faqJsonLd } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/json-ld";
+import { slugify } from "@/lib/slug";
 
-/** Answer-first FAQ block with FAQPage structured data. Uses native <details> for no-JS accessibility. */
+/**
+ * Answer-first FAQ block with FAQPage structured data. Native details and summary: the whole
+ * question row is the control (52 px minimum), several answers may stay open, and every answer
+ * stays in the document without JavaScript.
+ */
 export function FaqList({
   faqs,
   heading = "Frequently asked questions",
   id = "faq-heading",
   jsonLd = true,
   children,
+  level = 2,
 }: {
   faqs: { q: string; a: string }[];
   heading?: string;
@@ -17,24 +23,24 @@ export function FaqList({
   jsonLd?: boolean;
   /** Optional content between the heading and the questions. */
   children?: React.ReactNode;
+  level?: 2 | 3;
 }) {
+  const H = level === 2 ? "h2" : "h3";
   return (
     <section aria-labelledby={id}>
       {jsonLd && <JsonLd data={faqJsonLd(faqs)} />}
-      <h2 id={id} className="text-2xl sm:text-3xl">
+      <H id={id} className={level === 2 ? "t-h2" : "t-h3"}>
         {heading}
-      </h2>
+      </H>
       {children}
-      <div className="mt-6 divide-y divide-mist-strong border-y border-mist-strong">
+      <div className="mt-5 border-t border-line">
         {faqs.map((f) => (
-          <details key={f.q} className="group py-4">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-semibold text-navy-deep">
-              {f.q}
-              <span aria-hidden="true" className="mt-0.5 text-xl leading-none text-navy transition-transform group-open:rotate-45">
-                +
-              </span>
+          <details key={f.q} id={`q-${slugify(f.q, 56)}`} className="nh-faq border-b border-line">
+            <summary>
+              <span>{f.q}</span>
+              <span aria-hidden="true" className="nh-faq-sign w-5 shrink-0 text-center text-xl leading-none text-teal" />
             </summary>
-            <p className="mt-3 max-w-[68ch] text-slate">{f.a}</p>
+            <p className="max-w-[46rem] pb-5 text-slate">{f.a}</p>
           </details>
         ))}
       </div>

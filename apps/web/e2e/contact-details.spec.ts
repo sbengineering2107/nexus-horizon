@@ -9,11 +9,11 @@ test("footer shows the real phone number and Bavdhan address", async ({ page }) 
   await expect(footer).not.toContainText("Placeholder");
 });
 
-test("call and WhatsApp buttons use the real number", async ({ page }) => {
+test("call and WhatsApp links use the real number", async ({ page }) => {
   await page.goto("/");
-  const bar = page.getByTestId("floating-contact");
-  await expect(bar.locator('a[href="tel:+918788432367"]')).toBeAttached();
-  await expect(bar.locator('a[href^="https://wa.me/918788432367"]')).toBeAttached();
+  // The mobile contact bar offers the callback and WhatsApp; the phone number is in the footer.
+  await expect(page.getByTestId("mobile-contact-bar").locator('a[href^="https://wa.me/918788432367"]')).toBeAttached();
+  await expect(page.locator('footer a[href="tel:+918788432367"]')).toBeAttached();
 });
 
 test("structured data carries the real phone and Bavdhan locality, no placeholder email or socials", async ({ page }) => {

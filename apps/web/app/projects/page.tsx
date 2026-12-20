@@ -52,7 +52,7 @@ export default async function ProjectsPage() {
     <Container className="py-12 sm:py-16">
       <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "New projects", path: "/projects" }]} />
       <div className="mt-8 max-w-3xl">
-        <h1 className="text-4xl sm:text-5xl">New projects in Pune</h1>
+        <h1 className="t-h1">New projects in Pune</h1>
         <p className="mt-4 text-lg text-slate">
           {projects.length} {projects.length === 1 ? "project" : "projects"} with prices on carpet area, the MahaRERA record
           once we have checked it, and our honest take where we have visited. Brochures and price sheets are never behind a

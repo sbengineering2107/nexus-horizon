@@ -65,7 +65,7 @@ export function ProjectsTrack({ children, label, aside }: { children: React.Reac
       </div>
       <div
         ref={ref}
-        className="-mx-4 snap-x snap-mandatory scroll-px-4 overflow-x-auto scroll-smooth px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-[var(--nh-gutter)] snap-x snap-mandatory scroll-px-[var(--nh-gutter)] overflow-x-auto px-[var(--nh-gutter)] pb-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
         tabIndex={0}
         role="region"
         aria-label={label}

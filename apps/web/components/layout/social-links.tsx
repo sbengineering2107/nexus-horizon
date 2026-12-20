@@ -39,7 +39,7 @@ export function SocialLinks() {
   return (
     <div className="mt-7">
       <p className="text-sm text-mist/70">Follow us</p>
-      <ul aria-label="Follow us" className="mt-3 flex gap-3">
+      <ul aria-label="Follow us" className="mt-3 flex flex-wrap gap-3">
         {items.map(({ href, social }) => (
           <li key={href}>
             <a

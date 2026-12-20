@@ -81,7 +81,7 @@ export default async function ComparePage() {
           { name: "Compare", path: "/projects/compare" },
         ]}
       />
-      <h1 className="mt-8 text-4xl sm:text-5xl">Compare projects</h1>
+      <h1 className="t-h1 mt-8">Compare projects</h1>
       <p className="mt-4 max-w-2xl text-lg text-slate">
         Up to three projects side by side, on the figures that matter: price per sq ft of carpet area, what you pay in total, and how
         each project is doing on MahaRERA.

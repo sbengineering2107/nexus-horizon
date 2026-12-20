@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Container } from "@nh/ui";
 import { CATEGORIES, getCategory, getPostsByCategory } from "@/lib/content/blog";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { PageHeader } from "@/components/shared/page-header";
+import { CategoryLinks } from "@/components/blog/category-links";
+import { PostGrid } from "@/components/blog/post-grid";
 import { CtaBand } from "@/components/shared/cta-band";
-import { PostCard } from "@/components/blog/post-card";
 
 type Props = { params: Promise<{ category: string }> };
 
@@ -34,37 +34,51 @@ export default async function CategoryPage({ params }: Props) {
   const c = getCategory((await params).category);
   if (!c) notFound();
   const path = `/blog/category/${c.id}`;
+  const posts = getPostsByCategory(c.id);
   return (
     <>
-      <Container className="py-12 sm:py-16">
-        <Breadcrumbs
-          items={[
-            { name: "Home", path: "/" },
-            { name: "Guides", path: "/blog" },
-            { name: c.name, path },
-          ]}
-        />
-        <h1 className="mt-8 max-w-3xl text-4xl sm:text-5xl">{c.name}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-slate">{c.intro}</p>
-        <p className="mt-4 max-w-2xl text-basalt">{c.more}</p>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {getPostsByCategory(c.id).map((p) => (
-            <PostCard key={p.slug} post={p} headingLevel={2} />
-          ))}
-        </div>
-        <nav aria-label="Other categories" className="mt-14 border-t border-line pt-8">
-          <h2 className="font-sans text-base font-semibold text-basalt">Other guide categories</h2>
+      <PageHeader
+        warm
+        crumbs={[
+          { name: "Home", path: "/" },
+          { name: "Guides", path: "/blog" },
+          { name: c.name, path },
+        ]}
+        title={c.name}
+        lead={c.intro}
+      >
+        <p className="mt-3 max-w-[46rem]">{c.more}</p>
+        <CategoryLinks current={c.id} />
+      </PageHeader>
+      <div className="nh-wrap nh-section">
+        {posts.length > 0 ? (
+          <PostGrid posts={posts} headingLevel={2} />
+        ) : (
+          <p className="nh-notice">
+            No guides in this category yet.{" "}
+            <Link href="/blog" className="nh-link font-semibold">
+              See all guides
+            </Link>
+          </p>
+        )}
+        <nav aria-label="Other categories" className="mt-12 border-t border-line pt-8">
+          <h2 className="t-label text-slate">Other guide categories</h2>
           <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
             {CATEGORIES.filter((o) => o.id !== c.id).map((o) => (
               <li key={o.id}>
-                <Link href={`/blog/category/${o.id}`} className="text-navy hover:underline">
+                <Link href={`/blog/category/${o.id}`} className="nh-link inline-flex min-h-8 items-center">
                   {o.name}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/blog" className="nh-link inline-flex min-h-8 items-center font-semibold">
+                All guides
+              </Link>
+            </li>
           </ul>
         </nav>
-      </Container>
+      </div>
       <CtaBand
         pagePath={path}
         heading="Talk it through with an advisor"

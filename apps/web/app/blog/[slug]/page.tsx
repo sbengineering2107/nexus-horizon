@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, Container } from "@nh/ui";
 import { getCategory, getPost, getPosts, morePosts } from "@/lib/content/blog";
 import { getService } from "@/lib/content/services";
 import { getArea } from "@/lib/content/areas";
@@ -11,13 +10,19 @@ import { officialSources, shortUrl, sourceName } from "@/lib/content/official-so
 import { absoluteUrl, buildMetadata } from "@/lib/seo/metadata";
 import { blogPostingJsonLd } from "@/lib/seo/jsonld";
 import { consultationHref, whatsappChatHref } from "@/lib/cta";
+import { tocFromMarkdown } from "@/lib/content/toc";
+import { ARTICLE_FORM_INTRO, ARTICLE_NEXT } from "@/lib/content/article-next";
+import { CALL_LABEL } from "@/lib/nav";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { FaqList } from "@/components/shared/faq-list";
-import { CtaBand } from "@/components/shared/cta-band";
-import { PostCard, dateFmt } from "@/components/blog/post-card";
+import { dateFmt, postDate } from "@/components/blog/post-card";
+import { PostGrid } from "@/components/blog/post-grid";
+import { ArticleContents } from "@/components/blog/article-contents";
 import { CallBackBox } from "@/components/leads/call-back-box";
 import { leadsEnabled } from "@/lib/leads/store";
+import { Boundary, NextLink, RouteLink } from "@/components/shared/links";
+import { Icon } from "@/components/shared/icons";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -48,8 +53,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const linkClass = "text-navy hover:underline";
-
+/**
+ * Article (redesign guide section 09): breadcrumb, linked category, full title, byline, dated
+ * "Published" or "Updated" line and read time; the short answer; "On this page" from the
+ * article's H2s; the full article with its tables, sources and FAQs; one inline callback form
+ * with WhatsApp; the guide's next step; then related guides. 752 px article plus a 248–280 px
+ * rail from 1024 px.
+ */
 export default async function PostPage({ params }: Props) {
   const p = getPost((await params).slug);
   if (!p) notFound();
@@ -58,8 +68,11 @@ export default async function PostPage({ params }: Props) {
   const tools = p.related.tools.map(getTool).filter((x) => x !== null);
   const services = p.related.services.map(getService).filter((x) => x !== null);
   const areas = p.related.areas.map(getArea).filter((x) => x !== null);
-  const updated = p.updated !== p.published;
+  const d = postDate(p);
   const sources = officialSources(p.sources);
+  const toc = tocFromMarkdown(p.raw);
+  const next = ARTICLE_NEXT[p.slug];
+  const forms = leadsEnabled();
 
   return (
     <>
@@ -74,8 +87,8 @@ export default async function PostPage({ params }: Props) {
           wordCount: p.metadata.wordCount,
         })}
       />
-      <section className="border-b border-line bg-white">
-        <Container className="pt-10 pb-12 sm:pt-14">
+      <section className="bg-white">
+        <div className="nh-wrap pt-6 pb-8 md:pt-8">
           <Breadcrumbs
             items={[
               { name: "Home", path: "/" },
@@ -83,51 +96,57 @@ export default async function PostPage({ params }: Props) {
               { name: category.name, path: `/blog/category/${category.id}` },
             ]}
           />
-          <h1 className="mt-8 max-w-4xl text-4xl leading-[1.1] sm:text-[3.1rem]">{p.title}</h1>
-          <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem] text-slate">
+          <p className="t-label mt-8">
+            <Link href={`/blog/category/${category.id}`} className="text-teal hover:underline hover:underline-offset-[3px]">
+              {category.name}
+            </Link>
+          </p>
+          <h1 className="t-h1 mt-2 max-w-[56rem]">{p.title}</h1>
+          <p className="t-meta mt-4 flex flex-wrap gap-x-4 gap-y-1 text-slate">
             <span>By Nexus Horizon team</span>
             <span>
-              {updated ? "Updated " : "Published "}
-              <time dateTime={updated ? p.updated : p.published}>
-                {dateFmt.format(new Date(updated ? p.updated : p.published))}
-              </time>
+              {d.label} <time dateTime={d.iso}>{dateFmt.format(new Date(d.iso))}</time>
             </span>
             <span>{p.metadata.readingTime} min read</span>
           </p>
-          <div className="mt-8 max-w-[68ch] rounded-lg border-l-4 border-gold bg-mist/50 px-6 py-5">
-            <p className="text-sm font-semibold text-navy-deep">The short answer</p>
-            <p data-testid="post-summary" className="mt-1.5 text-lg text-basalt">
+          <div className="nh-notice mt-6 max-w-(--nh-read)">
+            <p className="font-semibold text-navy">The short answer</p>
+            <p data-testid="post-summary" className="mt-1">
               {p.summary}
             </p>
           </div>
-        </Container>
+        </div>
       </section>
 
-      <Container className="py-12 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
-          <article>
+      <Boundary />
+      <div className="nh-wrap nh-section">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(15.5rem,17.5rem)] lg:gap-8">
+          <aside aria-label="Article contents" className="min-w-0 lg:col-start-2 lg:row-start-1">
+            <ArticleContents items={toc} />
+          </aside>
+          <article className="min-w-0 lg:col-start-1 lg:row-start-1">
             <div className="prose-nh">
               <MdxContent code={p.body} />
             </div>
-            <div className="mt-14 max-w-[68ch]">
+            <div className="mt-12 max-w-(--nh-read)">
               <FaqList faqs={p.faqs} />
             </div>
-            <div className="mt-10 max-w-[68ch] text-sm text-slate">
+            <div className="mt-10 max-w-(--nh-read) text-sm text-slate">
               {sources.length > 0 && (
-                <details data-testid="post-sources" className="group rounded-md border border-line bg-white">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 font-semibold text-basalt">
+                <details data-testid="post-sources" className="group rounded-lg border border-line bg-white">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 font-semibold text-navy [&::-webkit-details-marker]:hidden">
                     Official sources ({sources.length})
-                    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4 text-navy transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4 text-teal transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </summary>
-                  <ol className="list-decimal space-y-1.5 border-t border-line px-4 py-3 pl-9">
+                  <ol className="list-decimal space-y-2 border-t border-line px-4 py-3 pl-9">
                     {sources.map((src) => (
                       <li key={src}>
-                        <a href={src} title={src} className="underline underline-offset-2" rel="noopener nofollow" target="_blank">
+                        <a href={src} className="nh-link" rel="noopener nofollow" target="_blank">
                           {sourceName(src)}
                         </a>
-                        <span className="block truncate text-xs text-slate/80">{shortUrl(src)}</span>
+                        <span className="block text-xs [overflow-wrap:anywhere] text-slate">{shortUrl(src)}</span>
                       </li>
                     ))}
                   </ol>
@@ -138,76 +157,92 @@ export default async function PostPage({ params }: Props) {
                 financial advice. Rules and rates change; confirm the figures for your own purchase before you commit.
               </p>
             </div>
-          </article>
 
-          <aside className={`space-y-8 ${leadsEnabled() ? "" : "lg:sticky lg:top-24 lg:self-start"}`}>
-            {leadsEnabled() ? (
-              <CallBackBox path={path} intro="Questions about this guide or your own purchase? Consultations are always free." />
-            ) : (
-            <div className="rounded-lg border border-line bg-paper p-6">
-              <h2 className="text-xl">Talk to an advisor</h2>
-              <p className="mt-2 text-slate">Consultations are always free, on WhatsApp or a call.</p>
-              <div className="mt-5 flex flex-col gap-3">
-                <Button asChild variant="primary">
-                  <a href={consultationHref(path)} target="_blank" rel="noopener">
-                    Book a free consultation
-                  </a>
-                </Button>
-                <Button asChild variant="secondary">
-                  <a href={whatsappChatHref(path)} target="_blank" rel="noopener">
-                    Ask on WhatsApp
-                  </a>
-                </Button>
-              </div>
+            <div className="mt-12 max-w-(--nh-read)">
+              {forms ? (
+                <CallBackBox
+                  path={path}
+                  intro={ARTICLE_FORM_INTRO[p.slug] ?? "Questions about this guide or your own purchase? Consultations are always free."}
+                />
+              ) : (
+                <section id="call-back" aria-labelledby="call-back-heading" className="rounded-2xl border border-line bg-paper p-5 lg:p-6">
+                  <h2 id="call-back-heading" className="t-h3">
+                    Talk to an advisor
+                  </h2>
+                  <p className="mt-2 text-slate">Consultations are always free, on WhatsApp or a call.</p>
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                    <a href={consultationHref(path)} target="_blank" rel="noopener" className="nh-btn nh-btn-primary">
+                      {CALL_LABEL}
+                      <Icon name="right" />
+                    </a>
+                    <a href={whatsappChatHref(path)} target="_blank" rel="noopener" className="nh-btn nh-btn-tint">
+                      Ask on WhatsApp
+                    </a>
+                  </div>
+                </section>
+              )}
             </div>
-            )}
-            {tools.length + services.length + areas.length > 0 && (
-              <nav aria-label="Useful next steps">
-                <h2 className="font-sans text-base font-semibold text-basalt">Useful next</h2>
-                <ul className="mt-3 space-y-2">
-                  {tools.map((t) => (
-                    <li key={t.slug}>
-                      <Link href={`/calculators/${t.slug}`} className={linkClass}>
-                        {t.title}
-                      </Link>
-                    </li>
-                  ))}
-                  {services.map((s) => (
-                    <li key={s.slug}>
-                      <Link href={`/services/${s.slug}`} className={linkClass}>
-                        {s.title}
-                      </Link>
-                    </li>
-                  ))}
-                  {areas.map((a) => (
-                    <li key={a.slug}>
-                      <Link href={`/pune/${a.slug}`} className={linkClass}>
-                        {a.name} area guide
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-          </aside>
+
+            <div className="mt-10 grid max-w-(--nh-read) gap-6 sm:grid-cols-2 [&>*]:min-w-0">
+              {next && (
+                <nav aria-label="Next step" className="nh-notice">
+                  <h2 className="t-h3">{next.label}</h2>
+                  <ul className="mt-3 flex flex-col items-start gap-2">
+                    {next.links.map((l) => (
+                      <li key={l.href} className="max-w-full">
+                        <RouteLink href={l.href}>{l.text}</RouteLink>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+              {tools.length + services.length + areas.length > 0 && (
+                <nav aria-label="Useful next steps">
+                  <h2 className="t-label text-slate">Useful next</h2>
+                  <ul className="mt-3 space-y-2">
+                    {tools.map((t) => (
+                      <li key={t.slug}>
+                        <Link href={`/calculators/${t.slug}`} className="nh-link">
+                          {t.title}
+                        </Link>
+                      </li>
+                    ))}
+                    {services.map((s) => (
+                      <li key={s.slug}>
+                        <Link href={`/services/${s.slug}`} className="nh-link">
+                          {s.title}
+                        </Link>
+                      </li>
+                    ))}
+                    {areas.map((a) => (
+                      <li key={a.slug}>
+                        <Link href={`/pune/${a.slug}`} className="nh-link">
+                          {a.name} area guide
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+            </div>
+          </article>
         </div>
 
-        <section aria-labelledby="more-guides" className="mt-20 border-t border-line pt-12">
-          <h2 id="more-guides" className="text-2xl sm:text-3xl">
-            More guides
-          </h2>
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            {morePosts(p).map((m) => (
-              <PostCard key={m.slug} post={m} />
-            ))}
+      </div>
+      <Boundary />
+      <section aria-labelledby="more-guides" className="nh-section">
+        <div className="nh-wrap">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+            <h2 id="more-guides" className="t-h2">
+              Related guides
+            </h2>
+            <NextLink href="/blog">Browse all guides</NextLink>
           </div>
-        </section>
-      </Container>
-      <CtaBand
-        pagePath={path}
-        heading="Buying in Pune? Start with a conversation"
-        text="Tell us what you're looking for. Consultations are always free, and we'll point you to what matters for your purchase."
-      />
+          <div className="mt-6">
+            <PostGrid posts={morePosts(p)} />
+          </div>
+        </div>
+      </section>
     </>
   );
 }

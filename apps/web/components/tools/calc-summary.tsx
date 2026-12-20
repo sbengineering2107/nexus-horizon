@@ -1,8 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { whatsappHref } from "@/lib/contact-links";
-import { siteConfig } from "@/site.config";
+import { usePageWhatsApp } from "@/components/contact/page-messages";
 
 type Ctx = { summary: string; setSummary: (s: string) => void; formEnabled: boolean };
 const SummaryContext = createContext<Ctx | null>(null);
@@ -26,18 +25,18 @@ export function useCalcSummary(): string {
   return useContext(SummaryContext)?.summary ?? "";
 }
 
-const ctaClass =
-  "mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-navy px-5 font-semibold text-paper transition-colors hover:bg-navy-deep";
-
 /**
  * "Talk to an expert" under a calculator result: jumps to the enquiry form below when lead
- * forms are on (focusing its first field), otherwise opens WhatsApp with the result.
+ * forms are on (focusing its first field). With forms off it opens WhatsApp with the page's
+ * general message only: financial figures are never put into a WhatsApp link.
  */
-export function ExpertLink({ message }: { message: string }) {
+export function ExpertLink() {
   const formEnabled = useContext(SummaryContext)?.formEnabled ?? false;
+  const { consult } = usePageWhatsApp();
+  const cls = "nh-btn nh-btn-primary mt-6 w-full sm:w-auto";
   if (!formEnabled) {
     return (
-      <a href={whatsappHref(siteConfig.whatsapp, message)} target="_blank" rel="noopener" className={ctaClass}>
+      <a href={consult} target="_blank" rel="noopener" className={cls}>
         Talk to an expert
       </a>
     );
@@ -45,12 +44,14 @@ export function ExpertLink({ message }: { message: string }) {
   return (
     <a
       href="#calc-lead"
-      className={ctaClass}
+      data-primary-cta
+      className={cls}
       onClick={(e) => {
         const section = document.getElementById("calc-lead-section");
         if (!section) return;
         e.preventDefault();
-        section.scrollIntoView({ behavior: "smooth", block: "start" });
+        const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        section.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
         section.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
         history.replaceState(null, "", "#calc-lead");
       }}

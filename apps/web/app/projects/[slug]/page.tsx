@@ -97,7 +97,7 @@ function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border-t border-line pt-10">
-      <h2 id={`${id}-h`} className="text-2xl sm:text-[1.75rem]">
+      <h2 id={`${id}-h`} className="t-h2">
         {title}
       </h2>
       {intro && <p className="mt-2 max-w-2xl text-slate">{intro}</p>}
@@ -187,7 +187,7 @@ export default async function ProjectPage({ params }: Props) {
             </Link>{" "}
             · {STATUS_LABEL[p.status]}
           </p>
-          <h1 className="mt-1 text-4xl sm:text-5xl">{p.name}</h1>
+          <h1 className="t-h1 mt-1">{p.name}</h1>
           <p className="mt-2 text-lg text-slate">
             by{" "}
             {dev ? (
@@ -261,7 +261,7 @@ export default async function ProjectPage({ params }: Props) {
               )}
               {p.towers.length > 0 && (
                 <div className="mt-8">
-                  <h3 className="text-lg">Towers and phases</h3>
+                  <h3 className="t-h3">Towers and phases</h3>
                   <div className="mt-3">
                     <TowerList towers={p.towers} />
                   </div>
@@ -274,11 +274,11 @@ export default async function ProjectPage({ params }: Props) {
           <Section id="our-take" title="Our take" intro={`Based on our site visit${p.siteVisitOn ? ` on ${dayLabel(p.siteVisitOn)}` : ""}, the developer's documents and MahaRERA.`}>
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <h3 className="text-lg">Strengths</h3>
+                <h3 className="t-h3">Strengths</h3>
                 <PointList items={p.take.strengths} tone="good" />
               </div>
               <div>
-                <h3 className="text-lg">Things to watch</h3>
+                <h3 className="t-h3">Things to watch</h3>
                 <PointList items={p.take.watch} tone="watch" />
               </div>
             </div>
@@ -417,7 +417,7 @@ export default async function ProjectPage({ params }: Props) {
                 {p.booking && <BookingTokens tokens={p.booking.tokens} note={p.booking.note} />}
                 {p.paymentPlan.length > 0 && (
                   <div>
-                    <h3 className="text-lg">When you pay</h3>
+                    <h3 className="t-h3">When you pay</h3>
                     <div className="mt-3">
                       <PaymentPlan stages={p.paymentPlan} />
                     </div>
@@ -425,7 +425,7 @@ export default async function ProjectPage({ params }: Props) {
                 )}
                 {p.conditions.length > 0 && (
                   <div>
-                    <h3 className="text-lg">Charges and conditions to know</h3>
+                    <h3 className="t-h3">Charges and conditions to know</h3>
                     <div className="mt-3">
                       <Conditions items={p.conditions} />
                     </div>
@@ -492,7 +492,7 @@ export default async function ProjectPage({ params }: Props) {
               </dl>
               {dev.deliveries.length > 0 && (
                 <div className="mt-6">
-                  <h3 className="text-lg">Past projects: promised vs completed</h3>
+                  <h3 className="t-h3">Past projects: promised vs completed</h3>
                   <div className="mt-3">
                     <DeliveryRecord deliveries={dev.deliveries.slice(-3)} />
                   </div>
@@ -509,7 +509,7 @@ export default async function ProjectPage({ params }: Props) {
 
         <aside className="flex flex-col gap-5">
           <div id="visit" className="scroll-mt-24 rounded-xl border border-line bg-white p-6">
-            <h2 className="text-xl">Visit {p.name} with an advisor</h2>
+            <h2 className="t-h3">Visit {p.name} with an advisor</h2>
             <p className="mt-2 text-[0.95rem] text-slate">
               Free site visit, no charge to you. One advisor calls you; we never share your number.
             </p>
@@ -540,7 +540,7 @@ export default async function ProjectPage({ params }: Props) {
 
       {others.length > 0 && (
         <section aria-labelledby="similar-h" className="mt-16 border-t border-line pt-10">
-          <h2 id="similar-h" className="text-2xl sm:text-[1.75rem]">
+          <h2 id="similar-h" className="t-h2">
             {similar.length ? `Other projects in ${p.areaName}` : "Other projects"}
           </h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

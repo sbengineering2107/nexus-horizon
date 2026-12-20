@@ -1,18 +1,13 @@
 import Link from "next/link";
 import type { Area, Zone } from "@/lib/content/areas";
 
-/** Wrap of area name links for one zone; used on the home page and the Pune hub. */
-export function AreaLinks({ zone, areas, size = "md" }: { zone: Zone; areas: Area[]; size?: "md" | "lg" }) {
+/** Wrapping list of area guide links for one zone; long names wrap rather than clip. */
+export function AreaLinks({ zone, areas }: { zone: Zone; areas: Area[]; size?: "md" | "lg" }) {
   return (
-    <ul data-zone={zone} className="flex flex-wrap gap-2.5">
+    <ul data-zone={zone} className="flex flex-wrap gap-2">
       {areas.map((a) => (
         <li key={a.slug}>
-          <Link
-            href={`/pune/${a.slug}`}
-            className={`inline-flex items-center rounded-full border border-line bg-white text-basalt transition-colors hover:border-navy hover:text-navy ${
-              size === "lg" ? "px-4 py-2 text-base" : "px-3.5 py-1.5 text-[0.95rem]"
-            }`}
-          >
+          <Link href={`/pune/${a.slug}`} className="nh-chip !font-normal">
             {a.name}
           </Link>
         </li>

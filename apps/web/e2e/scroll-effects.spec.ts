@@ -1,34 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-/** The header's shadow lives on its ::after layer (opacity-only animation). */
-const anim = (sel: string) => (page: import("@playwright/test").Page) =>
-  page
-    .locator(sel)
-    .first()
-    .evaluate((el, pseudo) => getComputedStyle(el, pseudo).animationName, sel.includes("header") ? "::after" : null);
-
-const EFFECTS: [string, string][] = [
-  ['[data-fx="hero-parallax"]', "hero-parallax"],
-  ['[data-fx="card-parallax"]', "card-parallax"],
-  ['[data-fx="header-shadow"]', "header-shadow"],
-];
-
-test.describe("scroll effects", () => {
-  for (const [sel, name] of EFFECTS) {
-    test(`${name} is attached`, async ({ page }) => {
-      await page.goto("/");
-      expect(await anim(sel)(page)).toBe(name);
-    });
-  }
+// The December 2026 redesign drops the scroll-linked parallax and header shadow (guide section 02:
+// no extra effects); these checks make sure none come back.
+test("no scroll-linked effects on the home page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('[data-fx="hero-parallax"], [data-fx="card-parallax"], [data-fx="header-shadow"]')).toHaveCount(0);
+  const animated = await page.locator("main *").evaluateAll((els) => els.filter((el) => getComputedStyle(el).animationName !== "none").length);
+  expect(animated).toBe(0);
 });
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-  test("turns every scroll effect off", async ({ page }) => {
+  test("colour transitions are switched off", async ({ page }) => {
     await page.goto("/");
-    for (const [sel] of EFFECTS) {
-      expect(await anim(sel)(page), sel).toBe("none");
-    }
+    const d = await page.locator("header a").last().evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(parseFloat(d)).toBeLessThan(0.02);
   });
 });
 

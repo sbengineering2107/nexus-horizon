@@ -1,24 +1,25 @@
 import Image from "next/image";
-import logoHorizontal from "@/assets/brand/logo-horizontal.png";
+import logoHeader from "@/assets/brand/logo-header.png";
 import iconBadge from "@/assets/brand/icon-badge.png";
 
 /**
- * Official logo from the approved brand kit (02_Logos/primary_horizontal_transparent.png).
- * Used as-is: no recolouring, cropping or redrawing. Aspect ratio is preserved.
+ * Approved header artwork (nexus-header.png, 1600 × 500, on white, with its own clear space).
+ * Used as-is: no recolouring, cropping, tracing or redrawing; the intrinsic 16:5 ratio is kept.
+ * 136 px wide below 1024 px, 144 px to 1279 px and 166 px from 1280 px (redesign guide v2, section 04).
  */
-export function Logo({ priority = false }: { priority?: boolean }) {
+export function Logo({ preload = false }: { preload?: boolean }) {
   return (
     <Image
-      src={logoHorizontal}
+      src={logoHeader}
       alt="Nexus Horizon Advisors"
-      priority={priority}
-      sizes="160px"
-      className="h-11 w-auto lg:h-[3.25rem]"
+      preload={preload}
+      sizes="(min-width: 1280px) 166px, (min-width: 1024px) 144px, 136px"
+      className="h-auto w-[136px] lg:w-[144px] xl:w-[166px]"
     />
   );
 }
 
-/** Badge icon for dark backgrounds (03_Favicons/icon_badge_512.png), per the kit's usage rule 5. */
+/** Square badge icon, for compact brand contexts on dark backgrounds only. */
 export function LogoBadge({ className = "h-12 w-12" }: { className?: string }) {
   return <Image src={iconBadge} alt="" data-brand="badge" sizes="48px" className={className} />;
 }

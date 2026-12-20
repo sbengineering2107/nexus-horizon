@@ -48,7 +48,7 @@ export default async function DeveloperPage({ params }: Props) {
       />
       <div className="mt-8 max-w-3xl">
         <p className="text-slate">Developer</p>
-        <h1 className="mt-1 text-4xl sm:text-5xl">{d.name}</h1>
+        <h1 className="t-h1 mt-1">{d.name}</h1>
         <p className="mt-4 text-lg text-basalt">{d.about}</p>
         {d.sample && <p className="mt-3 inline-block rounded-md bg-mist px-3 py-1 text-sm text-slate">Sample developer for preview: all names and figures are fictional.</p>}
       </div>
@@ -84,7 +84,7 @@ export default async function DeveloperPage({ params }: Props) {
 
       {d.deliveries.length > 0 && (
         <section aria-labelledby="delivery-h" className="mt-12">
-          <h2 id="delivery-h" className="text-2xl sm:text-[1.75rem]">
+          <h2 id="delivery-h" className="t-h2">
             Delivery record
           </h2>
           <p className="mt-2 text-slate">Past Pune projects: the completion date promised to MahaRERA against when the project was actually completed.</p>
@@ -96,7 +96,7 @@ export default async function DeveloperPage({ params }: Props) {
 
       {d.ourView && (
         <section aria-labelledby="view-h" className="mt-12">
-          <h2 id="view-h" className="text-2xl sm:text-[1.75rem]">
+          <h2 id="view-h" className="t-h2">
             Our view
           </h2>
           <p className="mt-3 max-w-3xl text-basalt">{d.ourView}</p>
@@ -106,7 +106,7 @@ export default async function DeveloperPage({ params }: Props) {
 
       {projects.length > 0 && (
         <section aria-labelledby="dev-projects-h" className="mt-12">
-          <h2 id="dev-projects-h" className="text-2xl sm:text-[1.75rem]">
+          <h2 id="dev-projects-h" className="t-h2">
             {d.name} projects we cover
           </h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

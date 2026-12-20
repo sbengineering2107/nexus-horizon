@@ -40,6 +40,9 @@ test("FAQ page groups questions and links each group to its page", async ({ page
 test("footer links to the trust pages", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer");
+  // On phones the footer groups expand; open the company group first.
+  const company = footer.locator("details").filter({ hasText: "Company" });
+  if (await company.isVisible()) await company.locator("summary").click();
   for (const [name, href] of ([
     ["About us", "/about"],
     ["How we work", "/how-we-work"],

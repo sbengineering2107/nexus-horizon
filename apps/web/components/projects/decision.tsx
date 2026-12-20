@@ -15,7 +15,7 @@ export function AtAGlance({ signals }: { signals: Signal[] }) {
   return (
     <section id="at-a-glance" aria-labelledby="glance-h" className="scroll-mt-24">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="glance-h" className="text-2xl sm:text-[1.75rem]">
+        <h2 id="glance-h" className="t-h2">
           At a glance
         </h2>
         <p className="text-sm text-slate">

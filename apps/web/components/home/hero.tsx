@@ -1,57 +1,97 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Container } from "@nh/ui";
-import { heroImage } from "@/lib/images";
-import { getServices } from "@/lib/content/services";
+import heroArt from "@/assets/images/pune-hero-illustration.png";
 import { siteConfig } from "@/site.config";
-import { EnquiryCard } from "./enquiry-card";
 import { leadsEnabled } from "@/lib/leads/store";
+import { consultationHref } from "@/lib/cta";
+import { CALL_LABEL } from "@/lib/nav";
+import { Icon, type IconName } from "@/components/shared/icons";
 
+/**
+ * Full-width split hero (full-width addendum V3, overriding v2 section 05). The warm band runs edge
+ * to edge. From 1024 px the inner grid is copy 47 / art 53 after a 32 px gap; the copy aligns with
+ * every other heading and the artwork runs through the right margin, flush to the top, right and
+ * bottom of the band, cropped around the sun and towers. The copy sets the band's height. Below
+ * 1024 px: copy, actions, then the full 3:2 artwork (centred up to 600 px on tablets, edge to edge
+ * on phones). Imaginary scene: decorative, empty alt, no text over it, no frame.
+ */
 export function Hero() {
-  const services = getServices().map((s) => ({ slug: s.slug, title: s.title }));
   return (
-    <section className="relative isolate overflow-hidden bg-navy-deep">
-      <Image
-        src={heroImage.src}
-        alt={heroImage.alt}
-        fill
-        preload
-        fetchPriority="high"
-        loading="eager"
-        sizes="100vw"
-        quality={60}
-        className="fx-hero-parallax -z-20 object-cover object-[72%_center] lg:object-center"
-        data-fx="hero-parallax"
-      />
-      {/* Darken only where the text sits, so the photo stays bright on the right. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0e1726]/80 via-[#0e1726]/55 to-[#0e1726]/70 lg:bg-gradient-to-r lg:from-[#0e1726]/85 lg:via-[#0e1726]/45 lg:to-transparent"
-      />
-      <Container className="flex min-h-[min(78vh,700px)] flex-col justify-center py-14 lg:py-16">
-        <div className="hero-rise max-w-2xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur-sm">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
-            MahaRERA registered, no. {siteConfig.maharera}
-          </p>
-          <h1 className="mt-6 text-[2.6rem] leading-[1.04] text-white sm:text-6xl lg:text-[4.25rem]">
-            Property in Pune, chosen with clear eyes.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-white/85 sm:text-xl">
-            Independent real estate advisors in Pune. We shortlist, verify and visit with you. Consultations are
-            always free.
-          </p>
+    <>
+      <section data-hero aria-labelledby="hero-heading" className="nh-hero bg-paper">
+        <div className="nh-hero-grid">
+          <div className="nh-hero-copy">
+            <p className="t-label flex items-center gap-3 text-teal">
+              <span aria-hidden="true" className="h-px w-8 shrink-0 bg-gold" />
+              Pune real estate advisors
+            </p>
+            <h1 id="hero-heading" className="t-home mt-4">
+              Which Pune homes are worth a visit?
+            </h1>
+            <p className="t-lead mt-4 max-w-[32rem]">
+              We shortlist 3–5 homes, compare the full cost, check the paperwork and join you on site visits.
+            </p>
+            <div className="nh-actions mt-7">
+              {leadsEnabled() ? (
+                <Link href="/contact" data-primary-cta data-testid="hero-enquiry" className="nh-btn nh-btn-primary">
+                  {CALL_LABEL}
+                  <Icon name="right" />
+                </Link>
+              ) : (
+                <a href={consultationHref("/")} target="_blank" rel="noopener" data-primary-cta data-testid="hero-enquiry" className="nh-btn nh-btn-primary">
+                  {CALL_LABEL}
+                  <Icon name="right" />
+                </a>
+              )}
+              <a href="#sample-shortlist" className="nh-btn nh-btn-secondary">
+                View sample shortlist
+                <Icon name="down" />
+              </a>
+            </div>
+            <p className="t-meta mt-4 text-slate">20-minute consultation · No obligation</p>
+          </div>
+          <Image
+            src={heroArt}
+            alt=""
+            preload
+            fetchPriority="high"
+            loading="eager"
+            quality={70}
+            sizes="(min-width: 1024px) 52vw, (min-width: 768px) 600px, 100vw"
+            className="nh-hero-art"
+          />
         </div>
-        <div className="hero-rise mt-9 max-w-2xl rounded-lg bg-white p-5 shadow-2xl shadow-black/25 [animation-delay:120ms] sm:p-6">
-          <EnquiryCard services={services} formsEnabled={leadsEnabled()} />
-          <p className="mt-4 text-sm text-slate">
-            Planning a budget?{" "}
-            <Link href="/calculators/loan-eligibility-calculator" className="font-semibold text-navy underline-offset-4 hover:underline">
-              Check your loan eligibility
-            </Link>
-          </p>
-        </div>
-      </Container>
-    </section>
+      </section>
+      <TrustRow />
+    </>
+  );
+}
+
+const TRUST: { icon: IconName; title: React.ReactNode; detail: string }[] = [
+  {
+    icon: "shield",
+    title: "MahaRERA registered",
+    detail: siteConfig.maharera,
+  },
+  { icon: "pin", title: "Based in Bavdhan", detail: "Serving Pune buyers" },
+  { icon: "person", title: "One advisor", detail: "From first call to registration" },
+];
+
+/** White trust row under the hero; stacks below 768 px. The registration number stays selectable and unbroken. */
+function TrustRow() {
+  return (
+    <div className="bg-white">
+      <ul aria-label="Why you can trust us" className="nh-wrap grid gap-5 py-6 md:grid-cols-3 md:gap-0 md:py-[27px]">
+        {TRUST.map((t, i) => (
+          <li key={t.detail} className={`flex items-start gap-3 ${i > 0 ? "md:border-l md:border-line md:pl-8" : ""} md:pr-4`}>
+            <Icon name={t.icon} size={24} className="mt-0.5 text-teal" />
+            <p>
+              <span className="block font-semibold text-navy">{t.title}</span>
+              <span className={`block text-[0.9375rem] text-slate ${i === 0 ? "whitespace-nowrap select-all" : ""}`}>{t.detail}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

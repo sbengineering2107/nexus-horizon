@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container } from "@nh/ui";
 import { siteConfig } from "@/site.config";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
@@ -17,14 +16,28 @@ export const metadata: Metadata = buildMetadata({
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="text-2xl sm:text-[1.75rem]">
+    <section aria-labelledby={id} className="mt-10">
+      <h2 id={id} className="t-h2">
         {title}
       </h2>
-      <div className="mt-4 space-y-4 text-basalt">{children}</div>
+      <div className="mt-4 space-y-4">{children}</div>
     </section>
   );
 }
+
+/** Section links, in page order. */
+const CONTENTS = [
+  { id: "who", title: "Who we are" },
+  { id: "not-an-offer", title: "Information on this site is not an offer" },
+  { id: "verify", title: "Please verify before you buy" },
+  { id: "calculators", title: "Calculators and guides" },
+  { id: "our-role", title: "Our role" },
+  { id: "links", title: "Links to other websites" },
+  { id: "use", title: "Using this website" },
+  { id: "liability", title: "Limit of our liability" },
+  { id: "law", title: "Governing law" },
+  { id: "changes", title: "Changes and contact" },
+];
 
 const list = "list-disc space-y-2 pl-5 marker:text-gold-deep";
 const link = "font-semibold text-navy underline underline-offset-2";
@@ -32,12 +45,26 @@ const link = "font-semibold text-navy underline underline-offset-2";
 export default function TermsPage() {
   const { address } = siteConfig;
   return (
-    <Container className="py-12 sm:py-16">
+    <div className="nh-wrap nh-section">
       <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Terms and disclaimer", path: "/terms" }]} />
-      <article className="mt-8 max-w-[70ch]">
-        <h1 className="text-4xl sm:text-5xl">Terms of use and disclaimer</h1>
-        <p className="mt-4 text-slate">Effective {EFFECTIVE}</p>
-        <p className="mt-6 text-lg text-basalt">
+      <article className="mt-8 max-w-[45rem] text-[1.0625rem] leading-7">
+        <h1 className="t-h1">Terms of use and disclaimer</h1>
+        <p className="mt-4 font-semibold text-navy">
+          Effective <time>{EFFECTIVE}</time>
+        </p>
+        <nav aria-label="On this page" className="mt-6 rounded-lg border border-line p-5">
+          <h2 className="t-label text-slate">On this page</h2>
+          <ol className="mt-3 list-decimal space-y-1 pl-5">
+            {CONTENTS.map((c) => (
+              <li key={c.id}>
+                <a href={`#${c.id}`} className="nh-link">
+                  {c.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <p className="mt-6">
           These terms apply to your use of this website. By using it you agree to them. If you do not agree, please do
           not use the site. Our{" "}
           <Link href="/privacy-policy" className={link}>
@@ -161,6 +188,6 @@ export default function TermsPage() {
           </p>
         </Section>
       </article>
-    </Container>
+    </div>
   );
 }
