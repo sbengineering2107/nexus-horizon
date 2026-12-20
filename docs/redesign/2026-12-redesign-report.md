@@ -204,4 +204,4 @@ Firefox, Safari/WebKit, real iOS and Android devices (including the address bar 
 
 ## Rollback (full-width only)
 
-Revert the full-width commit on the branch (`git revert <full-width commit>`), or reset the branch to `98fe25e` before merge. Frontend only: no migrations, URL, content or dependency changes.
+Revert the full-width commit on the branch (`git revert 27f1828`), or reset the branch to `98fe25e` before merge. Frontend only: no migrations, URL, content or dependency changes.
