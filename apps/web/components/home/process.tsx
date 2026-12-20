@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NextLink } from "@/components/shared/links";
 
 const STEPS: { title: string; text: string }[] = [
   { title: "Tell us your brief", text: "Budget, preferred areas, configuration and when you want to move." },
@@ -25,24 +25,25 @@ const POINTS = [
 /** The advisor's role and the four steps, in reading order. */
 export function Process() {
   return (
-    <section aria-labelledby="process-heading" className="nh-section border-t border-line bg-paper">
+    <section aria-labelledby="process-heading" className="nh-section">
       <div className="nh-wrap">
-        <div className="max-w-[40rem]">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <h2 id="process-heading" className="t-h2">
             One advisor, four steps
           </h2>
-          <p className="mt-3 text-slate">From first call to the keys in your hand.</p>
+          <NextLink href="/how-we-work">How we work, step by step</NextLink>
         </div>
-        <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <p className="mt-2 text-slate">From first call to the keys in your hand.</p>
+        <ol className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
           {STEPS.map((step, i) => (
-            <li key={step.title} data-testid="step-card" className="nh-card">
+            <li key={step.title} data-testid="step-card" className="border-t border-line pt-4">
               <p className="t-label text-teal">Step {i + 1}</p>
               <h3 className="t-h3 mt-1">{step.title}</h3>
               <p className="mt-2 text-[0.9375rem] text-slate">{step.text}</p>
             </li>
           ))}
         </ol>
-        <dl className="mt-10 grid gap-6 border-t border-line pt-8 lg:grid-cols-3">
+        <dl className="mt-10 grid gap-6 rounded-2xl bg-paper p-5 lg:grid-cols-3 lg:p-6">
           {POINTS.map((p) => (
             <div key={p.title}>
               <dt className="font-semibold text-navy">{p.title}</dt>
@@ -50,9 +51,6 @@ export function Process() {
             </div>
           ))}
         </dl>
-        <Link href="/how-we-work" className="nh-link mt-8 inline-flex min-h-11 items-center font-semibold">
-          How we work, step by step
-        </Link>
       </div>
     </section>
   );

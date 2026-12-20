@@ -14,6 +14,9 @@ import { leadsEnabled } from "@/lib/leads/store";
 import { RelatedGuides } from "@/components/blog/related-guides";
 import { getProjectsInArea, unlistedMode } from "@/lib/projects/data";
 import { ProjectCard } from "@/components/projects/project-card";
+import { Icon } from "@/components/shared/icons";
+import { NextLink, RouteLink } from "@/components/shared/links";
+import { guideAction } from "@/lib/content/guide-actions";
 
 type Props = { params: Promise<{ area: string }> };
 
@@ -80,16 +83,18 @@ export default async function AreaPage({ params }: Props) {
           {discuss.external ? (
             <a href={discuss.href} target="_blank" rel="noopener" data-primary-cta className="nh-btn nh-btn-primary">
               Discuss {a.name}
+              <Icon name="right" />
             </a>
           ) : (
             <Link href={discuss.href} data-primary-cta className="nh-btn nh-btn-primary">
               Discuss {a.name}
+              <Icon name="right" />
             </Link>
           )}
           {comparisons.map((c) => (
-            <Link key={c.slug} href={`/blog/${c.slug}`} className="nh-link font-semibold">
-              Compare: {c.title}
-            </Link>
+            <RouteLink key={c.slug} href={`/blog/${c.slug}`}>
+              {guideAction(c.slug)}
+            </RouteLink>
           ))}
         </div>
       </PageHeader>
@@ -231,9 +236,9 @@ export default async function AreaPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              <Link href="/pune" className="nh-link mt-4 inline-flex min-h-8 items-center text-sm font-semibold">
+              <NextLink href="/pune" className="mt-3 text-sm">
                 All Pune areas
-              </Link>
+              </NextLink>
             </nav>
             <RelatedGuides posts={postsRelatedTo({ area: a.slug })} />
           </aside>

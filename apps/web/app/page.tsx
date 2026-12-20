@@ -11,6 +11,7 @@ import { ToolsTeaser } from "@/components/home/tools-teaser";
 import { Testimonials } from "@/components/home/testimonials";
 import { LatestGuides } from "@/components/home/latest-guides";
 import { CtaBand } from "@/components/shared/cta-band";
+import { Boundary } from "@/components/shared/links";
 
 export const metadata: Metadata = {
   ...buildMetadata({
@@ -24,21 +25,28 @@ export const metadata: Metadata = {
 };
 
 /**
- * Order (redesign guide section 05): hero and trust strip → sample shortlist → four services →
+ * Order (redesign guide v2, section 05): hero and trust row → sample shortlist → four services →
  * published projects (only when listed) → areas → advisor and four steps → tools → approved
- * stories (hidden while none) → three guides → final callback and phone.
+ * stories (hidden while none) → three guides → final callback and phone. One major boundary at
+ * each change of subject (04B); conditional modules bring their own.
  */
 export default function HomePage() {
   return (
     <>
       <Hero />
+      <Boundary />
       <SampleShortlist />
+      <Boundary />
       <ServicesList />
       <NewProjects />
+      <Boundary />
       <AreaCards />
+      <Boundary />
       <Process />
+      <Boundary />
       <ToolsTeaser />
       <Testimonials />
+      <Boundary />
       <LatestGuides />
       <CtaBand
         pagePath="/"

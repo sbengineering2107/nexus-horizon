@@ -44,9 +44,10 @@ test.describe("on a phone", () => {
     await expect.poll(() => shown(page)).toBe(false);
   });
 
-  test("header callback button is left to the bar on phones", async ({ page }) => {
+  test("on phones the header has no callback or phone button; the bar and page carry them", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("header").getByRole("link", { name: "Request a free call" })).toBeHidden();
+    await expect(page.locator("header a[href^='tel:']")).toBeHidden();
+    await expect(page.locator("header").getByRole("link", { name: "Request a free call" })).toHaveCount(0);
   });
 });
 
@@ -54,7 +55,6 @@ test("not shown on tablets and wider", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto("/blog/baner-vs-wakad");
   await expect(page.getByTestId("mobile-contact-bar")).toBeHidden();
-  const book = page.locator("header").getByRole("link", { name: "Request a free call" });
-  await expect(book).toBeVisible();
-  expect(await book.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(27, 42, 65)");
+  // The header shows the direct phone link from 768 px.
+  await expect(page.locator("header").getByRole("link", { name: "Call 87884 32367" })).toBeVisible();
 });

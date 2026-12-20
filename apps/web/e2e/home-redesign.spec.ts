@@ -24,28 +24,39 @@ test("on a phone the copy and actions come before the artwork", async ({ page })
   const cta = (await hero.getByTestId("hero-enquiry").boundingBox())!;
   const img = (await hero.locator("img").first().boundingBox())!;
   expect(cta.y + cta.height).toBeLessThan(img.y);
-  await expect(hero.getByRole("link", { name: /See a sample shortlist/ })).toHaveAttribute("href", "#sample-shortlist");
+  await expect(hero.getByRole("link", { name: /View sample shortlist/ })).toHaveAttribute("href", "#sample-shortlist");
+  // Below 480 px the two hero actions stack full width, the main action first.
+  const view = (await hero.getByRole("link", { name: /View sample shortlist/ }).boundingBox())!;
+  expect(view.y).toBeGreaterThan(cta.y);
+  expect(Math.abs(view.width - cta.width)).toBeLessThan(2);
 });
 
 test("sample shortlist is labelled fictional and its totals add up", async ({ page }) => {
   await page.goto("/");
   const sample = page.locator("#sample-shortlist");
-  await expect(sample).toContainText("Fictional example · no properties are being advertised");
+  await expect(sample).toContainText("Fictional example · No properties are being advertised");
   await expect(sample.getByTestId("sample-total-a")).toHaveText("₹96 lakh");
   await expect(sample.getByTestId("sample-total-b")).toHaveText("₹95 lakh");
-  await sample.getByText("View the full cost breakdown").click();
-  await expect(sample).toContainText("805 sq ft / 8 weeks");
   await expect(sample).toContainText("45 sq ft less carpet area");
+  const toggle = sample.locator("summary");
+  await expect(toggle.getByText("Show cost breakdown")).toBeVisible();
+  await expect(toggle.getByText("Hide cost breakdown")).toBeHidden();
+  await toggle.click();
+  await expect(toggle.getByText("Hide cost breakdown")).toBeVisible();
+  await expect(toggle.getByText("Show cost breakdown")).toBeHidden();
+  await expect(sample).toContainText("805 sq ft, move in after 8 weeks");
+  await expect(sample).toContainText("₹1 lakh in repairs");
 });
 
 test("each service has a page link and a separate choice that the callback link carries", async ({ page }) => {
   await page.goto("/");
   const services = page.locator("#services");
-  await expect(services.locator('a[href="/services/commercial"]')).toBeVisible();
-  const choose = services.getByRole("button", { name: "Choose for my call" });
+  await expect(services.getByRole("link", { name: "Explore office advisory" })).toHaveAttribute("href", "/services/commercial");
+  await expect(services.getByRole("link", { name: "Explore new projects" })).toHaveAttribute("href", "/services/new-projects");
+  const choose = services.getByRole("button", { name: /^Select for my call:/ });
   await expect(choose).toHaveCount(4);
-  await choose.nth(2).click();
-  await expect(services.getByRole("button", { name: "Chosen for my call" })).toHaveAttribute("aria-pressed", "true");
+  await services.getByRole("button", { name: "Select for my call: Resale & Secondary Market" }).click();
+  await expect(services.getByRole("button", { name: "Selected for my call: Resale & Secondary Market" })).toHaveAttribute("aria-pressed", "true");
   const cta = services.getByTestId("service-enquiry");
   await expect(cta).toHaveText("Request a free call about Resale & Secondary Market");
   await expect(cta).toHaveAttribute("href", process.env.DATABASE_URL ? "/contact?service=resale" : /resale%20flat/);

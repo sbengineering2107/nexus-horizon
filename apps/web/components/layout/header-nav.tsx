@@ -3,22 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isCurrent, type NavItem } from "@/lib/nav";
+import { currentState, type NavItem } from "@/lib/nav";
+import { Icon } from "@/components/shared/icons";
 
 /**
- * Header navigation and compact menu (redesign guide section 04).
- * - Full navigation from 1200 px; below that a labelled Menu disclosure.
- * - If text zoom or long labels make the full navigation overflow, the header collapses to the
- *   menu earlier instead of wrapping onto a second row.
- * - Escape closes the menu and returns focus to the Menu button; choosing a link closes it.
+ * Header navigation (redesign guide section 04). One "Main" navigation with ordinary links that
+ * are visible without JavaScript. Below 768 px the enhanced header adds a labelled Menu button
+ * that shows and hides them in normal flow; it closes on selection, Escape (focus returns to the
+ * button) or a press outside. From 768 px the button does not exist in the layout or tab order and
+ * every destination is shown: two rows to 1023 px, one row from 1024 px at default text size, and
+ * an extra visible row (never a menu) when larger text needs the room.
  */
-export function HeaderNav({ items, menuItems, call }: { items: NavItem[]; menuItems: NavItem[]; call: React.ReactNode }) {
+export function HeaderNav({ brand, items, extra, phone }: { brand: React.ReactNode; items: NavItem[]; extra: NavItem[]; phone: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
-  const [compact, setCompact] = useState(false);
+  const [enhanced, setEnhanced] = useState(false);
+  const [wrap, setWrap] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
 
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -26,28 +29,54 @@ export function HeaderNav({ items, menuItems, call }: { items: NavItem[]; menuIt
     setOpen(false);
   }
 
-  // Collapse early when the full navigation would not fit on one row.
   useEffect(() => {
-    const row = rowRef.current;
-    const nav = navRef.current;
-    if (!row || !nav) return;
-    const measure = () => {
-      if (!window.matchMedia("(min-width: 75rem)").matches) {
-        setCompact(false);
-        return;
-      }
-      // Measure the navigation's natural width against the room it has in the row.
-      const header = row.closest("header");
-      header?.setAttribute("data-measuring", "true");
-      const overflow = row.scrollWidth > row.clientWidth + 1 || nav.scrollWidth > nav.clientWidth + 1;
-      header?.removeAttribute("data-measuring");
-      setCompact(overflow);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the menu exists only once scripts run
+    setEnhanced(true);
+    const phoneWidth = window.matchMedia("(width < 768px)");
+    let frame = 0;
+    const layout = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const el = bar.current;
+        const list = nav.current;
+        if (!el || !list) return;
+        if (phoneWidth.matches) return setWrap(false);
+        // Natural one-row width: logo + phone + every destination at its own width + gaps.
+        const links = [...list.querySelectorAll<HTMLElement>("a[data-primary]")];
+        const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+        const brandW = el.querySelector<HTMLElement>("[data-brand]")?.offsetWidth ?? 0;
+        const phoneW = el.querySelector<HTMLElement>("[data-phone]")?.offsetWidth ?? 0;
+        const measure = document.createElement("span");
+        measure.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+        let linksW = 0;
+        for (const a of links) {
+          measure.textContent = a.textContent;
+          measure.style.font = getComputedStyle(a).font;
+          document.body.appendChild(measure);
+          linksW += measure.offsetWidth;
+          measure.remove();
+        }
+        const need = brandW + phoneW + 48 + linksW + gap * (links.length + 1);
+        const large = parseFloat(getComputedStyle(document.documentElement).fontSize) > 18;
+        setWrap(large || need > el.clientWidth);
+      });
     };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(row);
-    document.fonts?.ready.then(measure).catch(() => undefined);
-    return () => ro.disconnect();
+    const onChange = () => {
+      const wasInNav = nav.current?.contains(document.activeElement) ?? false;
+      setOpen(false);
+      if (phoneWidth.matches && wasInNav) button.current?.focus();
+      layout();
+    };
+    layout();
+    const ro = new ResizeObserver(layout);
+    if (bar.current) ro.observe(bar.current);
+    phoneWidth.addEventListener("change", onChange);
+    document.fonts?.ready.then(layout).catch(() => undefined);
+    return () => {
+      ro.disconnect();
+      phoneWidth.removeEventListener("change", onChange);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -58,66 +87,59 @@ export function HeaderNav({ items, menuItems, call }: { items: NavItem[]; menuIt
       setOpen(false);
       button.current?.focus();
     };
+    const onPointer = (e: PointerEvent) => {
+      if (bar.current && !bar.current.contains(e.target as Node)) setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
   }, [open]);
 
-  const all = [...items, ...menuItems];
+  const all = [...items, ...extra];
+  const linkProps = (item: NavItem) => {
+    const state = currentState(pathname, item.href, all);
+    return { "aria-current": state, "data-current": state ? "" : undefined } as const;
+  };
+
   return (
-    <div ref={rowRef} data-compact={compact || undefined} className="group/nav flex min-w-0 flex-1 items-center justify-end gap-6">
-      <nav
-        ref={navRef}
-        aria-label="Main"
-        className="hidden min-w-0 items-center gap-1 nav:flex group-data-[compact]/nav:!hidden [header[data-measuring]_&]:!flex"
+    <div
+      ref={bar}
+      data-enhanced={enhanced || undefined}
+      data-open={open || undefined}
+      data-wrap={wrap || undefined}
+      onBlur={(e) => {
+        if (open && e.relatedTarget && bar.current && !bar.current.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+      className="nh-toolbar nh-wrap"
+    >
+      {brand}
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="site-nav"
+        onClick={() => setOpen((o) => !o)}
+        className="nh-menu"
       >
+        <Icon name={open ? "close" : "menu"} />
+        <span>{open ? "Close" : "Menu"}</span>
+      </button>
+      <nav ref={nav} id="site-nav" aria-label="Main" className="nh-nav">
         {items.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={isCurrent(pathname, item.href, all) ? "page" : undefined}
-            className="rounded-md px-2.5 py-2 text-[0.9375rem] font-semibold whitespace-nowrap text-navy transition-colors duration-150 hover:bg-paper aria-[current=page]:underline aria-[current=page]:decoration-gold aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
-          >
+          <Link key={item.href} href={item.href} data-primary="" onClick={() => setOpen(false)} {...linkProps(item)}>
+            {item.label}
+          </Link>
+        ))}
+        {extra.map((item) => (
+          <Link key={item.href} href={item.href} className="nh-extra" onClick={() => setOpen(false)} {...linkProps(item)}>
             {item.label}
           </Link>
         ))}
       </nav>
-      <div className="flex shrink-0 items-center gap-3">
-        {call}
-        <button
-          ref={button}
-          type="button"
-          aria-expanded={open}
-          aria-controls="site-menu"
-          onClick={() => setOpen((o) => !o)}
-          className="flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold text-navy hover:bg-paper nav:hidden group-data-[compact]/nav:!flex"
-        >
-          Menu
-          <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {open ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
-          </svg>
-        </button>
-      </div>
-      <nav
-        id="site-menu"
-        aria-label="Menu"
-        hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nh-header))] overflow-y-auto border-b border-line bg-white"
-      >
-        <ul className="nh-wrap py-2">
-          {menuItems.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={() => setOpen(false)}
-                aria-current={isCurrent(pathname, item.href, all) ? "page" : undefined}
-                className="flex min-h-12 items-center border-b border-line text-lg text-navy last:border-0 aria-[current=page]:font-semibold"
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {phone}
     </div>
   );
 }

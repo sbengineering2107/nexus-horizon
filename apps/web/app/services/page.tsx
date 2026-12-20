@@ -6,6 +6,9 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/shared/page-header";
 import { CtaBand } from "@/components/shared/cta-band";
 import { ScrollTable } from "@/components/shared/scroll-table";
+import { Boundary, RouteLink } from "@/components/shared/links";
+import { Icon } from "@/components/shared/icons";
+import { SERVICE_ROUTE } from "@/lib/content/service-route";
 
 export const metadata: Metadata = buildMetadata({
   title: "Real Estate Advisory Services in Pune",
@@ -30,16 +33,17 @@ export default function ServicesPage() {
       />
       <section aria-label="Our four services" className="nh-section">
         <div className="nh-wrap">
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {services.map((s) => {
+          <ul className="grid gap-y-8 md:grid-cols-2 md:gap-x-8 xl:grid-cols-4 xl:gap-x-0">
+            {services.map((s, i) => {
               const g = SERVICE_GUIDE[s.slug];
+              const r = SERVICE_ROUTE[s.slug];
               return (
-                <li key={s.slug} className="nh-card flex flex-col">
-                  <h2 className="t-h3">
-                    <Link href={`/services/${s.slug}`} className="nh-card-link hover:underline hover:underline-offset-[3px]">
-                      {s.title}
-                    </Link>
-                  </h2>
+                <li
+                  key={s.slug}
+                  className={`flex min-w-0 flex-col border-t border-line pt-6 md:border-t-0 md:pt-0 xl:px-6 ${i > 0 ? "xl:border-l xl:border-line" : "xl:pl-0"} ${i === services.length - 1 ? "xl:pr-0" : ""}`}
+                >
+                  <Icon name={r.icon} size={28} className="text-teal" />
+                  <h2 className="t-h3 mt-3">{s.title}</h2>
                   <p className="mt-2 text-[0.9375rem] text-slate">{g.suits}</p>
                   <ul className="mt-4 mb-5 space-y-2 text-[0.9375rem]">
                     {g.checks.map((c) => (
@@ -51,15 +55,19 @@ export default function ServicesPage() {
                       </li>
                     ))}
                   </ul>
-                  <span aria-hidden="true" className="mt-auto font-semibold text-teal underline underline-offset-[3px]">
-                    Service details
-                  </span>
+                  <RouteLink href={`/services/${s.slug}`} className="mt-auto self-start">
+                    {r.label}
+                  </RouteLink>
                 </li>
               );
             })}
           </ul>
-
-          <section aria-labelledby="compare-heading" className="mt-14">
+        </div>
+      </section>
+      <Boundary />
+      <section aria-label="Compare the services" className="nh-section">
+        <div className="nh-wrap">
+          <section aria-labelledby="compare-heading">
             <h2 id="compare-heading" className="t-h2">
               Compare the services
             </h2>

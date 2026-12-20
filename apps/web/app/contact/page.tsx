@@ -9,6 +9,7 @@ import { contactPageJsonLd } from "@/lib/seo/jsonld";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
 import { LeadForm } from "@/components/leads/lead-form";
+import { Icon } from "@/components/shared/icons";
 
 const TITLE = "Contact Nexus Horizon Advisors";
 const DESCRIPTION =
@@ -39,6 +40,7 @@ export default function ContactPage() {
         WhatsApp an advisor
       </a>
       <a href={callHref} className="nh-btn nh-btn-secondary min-w-0 flex-1 flex-wrap sm:flex-none">
+        <Icon name="phone" />
         Call {siteConfig.phone}
       </a>
     </div>

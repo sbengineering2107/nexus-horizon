@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CATEGORIES, getPostsByCategory } from "@/lib/content/blog";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/shared/page-header";
 import { CtaBand } from "@/components/shared/cta-band";
 import { CategoryLinks } from "@/components/blog/category-links";
 import { PostGrid } from "@/components/blog/post-grid";
+import { Boundary, NextLink } from "@/components/shared/links";
 
 export const metadata: Metadata = buildMetadata({
   title: "Pune Property Guides for Home Buyers and Investors",
@@ -30,28 +30,28 @@ export default function BlogIndexPage() {
         <CategoryLinks current="all" />
       </PageHeader>
 
-      <div className="nh-wrap nh-section space-y-14">
-        {CATEGORIES.map((c) => {
-          const list = getPostsByCategory(c.id);
-          if (list.length === 0) return null;
-          return (
-            <section key={c.id} aria-labelledby={`cat-${c.id}`}>
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div className="max-w-[46rem]">
+      {CATEGORIES.filter((c) => getPostsByCategory(c.id).length > 0).map((c, i) => {
+        const list = getPostsByCategory(c.id);
+        return (
+          <div key={c.id}>
+            {i > 0 && <Boundary />}
+            <section aria-labelledby={`cat-${c.id}`} className="nh-section">
+              <div className="nh-wrap">
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
                   <h2 id={`cat-${c.id}`} className="t-h2">
                     {c.name}
                   </h2>
-                  <p className="mt-2 text-slate">{c.intro}</p>
+                  <NextLink href={`/blog/category/${c.id}`}>
+                    All {list.length} {c.name.toLowerCase()} {list.length === 1 ? "guide" : "guides"}
+                  </NextLink>
                 </div>
-                <Link href={`/blog/category/${c.id}`} className="nh-link inline-flex min-h-11 items-center text-sm font-semibold">
-                  {c.name}: {list.length} {list.length === 1 ? "guide" : "guides"}
-                </Link>
+                <p className="mt-2 mb-6 max-w-[46rem] text-slate">{c.intro}</p>
+                <PostGrid posts={list} />
               </div>
-              <PostGrid posts={list} />
             </section>
-          );
-        })}
-      </div>
+          </div>
+        );
+      })}
       <CtaBand
         pagePath="/blog"
         heading="Have a question the guides don't answer?"

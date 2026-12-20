@@ -22,10 +22,14 @@ export const PROJECTS_NAV: NavItem = { href: "/projects", label: "New projects" 
 
 export const CALL_LABEL = "Request a free call";
 
-/** Whether a nav item is the current page or a parent of it ("Services" is not current on /services/commercial). */
-export function isCurrent(pathname: string, href: string, all: NavItem[]): boolean {
-  if (pathname === href) return true;
-  if (!pathname.startsWith(`${href}/`)) return false;
-  // A more specific item matches this path, so it owns the "current" state.
-  return !all.some((o) => o.href !== href && o.href.startsWith(`${href}/`) && (pathname === o.href || pathname.startsWith(`${o.href}/`)));
+/**
+ * aria-current for a nav item: "page" on an exact match, "location" when the page sits inside
+ * that section. Only the most specific item is marked, so /services/commercial marks Commercial
+ * and not Services.
+ */
+export function currentState(pathname: string, href: string, all: NavItem[]): "page" | "location" | undefined {
+  if (pathname === href) return "page";
+  if (!pathname.startsWith(`${href}/`)) return undefined;
+  const moreSpecific = all.some((o) => o.href !== href && o.href.startsWith(`${href}/`) && (pathname === o.href || pathname.startsWith(`${o.href}/`)));
+  return moreSpecific ? undefined : "location";
 }

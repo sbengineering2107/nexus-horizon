@@ -16,6 +16,8 @@ import { RelatedGuides } from "@/components/blog/related-guides";
 import { CallBackBox } from "@/components/leads/call-back-box";
 import { leadsEnabled } from "@/lib/leads/store";
 import { CALL_LABEL } from "@/lib/nav";
+import { Icon } from "@/components/shared/icons";
+import { RouteLink } from "@/components/shared/links";
 
 type Props = { params: Promise<{ service: string }> };
 
@@ -71,10 +73,12 @@ export default async function ServicePage({ params }: Props) {
           {forms ? (
             <a href="#call-back" data-primary-cta className="nh-btn nh-btn-primary">
               {CALL_LABEL}
+              <Icon name="down" />
             </a>
           ) : (
             <a href={consultationHref(path)} target="_blank" rel="noopener" data-primary-cta className="nh-btn nh-btn-primary">
               {CALL_LABEL}
+              <Icon name="right" />
             </a>
           )}
           <p className="t-meta text-slate">
@@ -104,13 +108,11 @@ export default async function ServicePage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 font-semibold text-navy">Read next</p>
-              <ul className="mt-1 space-y-1">
+              <p className="mt-5 font-semibold text-navy">Read next</p>
+              <ul className="mt-2 flex flex-col items-start gap-2">
                 {guide.next.map((n) => (
-                  <li key={n.href}>
-                    <Link href={n.href} className="nh-link">
-                      {n.label}
-                    </Link>
+                  <li key={n.href} className="max-w-full">
+                    <RouteLink href={n.href}>{n.label}</RouteLink>
                   </li>
                 ))}
               </ul>

@@ -1,8 +1,9 @@
 import { Breadcrumbs, type Crumb } from "./breadcrumbs";
+import { Boundary } from "./links";
 
 /**
  * Inner-page opening: breadcrumb, one H1 and a short introduction (redesign guide section 04).
- * `warm` uses the warm surface for hubs; reading pages stay white.
+ * `warm` uses the warm surface for hubs; reading pages stay white. A major boundary closes it (04B).
  */
 export function PageHeader({
   crumbs,
@@ -23,7 +24,8 @@ export function PageHeader({
   wide?: boolean;
 }) {
   return (
-    <section className={`border-b border-line ${warm ? "bg-paper" : "bg-white"}`}>
+    <>
+    <section className={warm ? "bg-paper" : "bg-white"}>
       <div className="nh-wrap pt-6 pb-10 md:pt-8 md:pb-12">
         <Breadcrumbs items={crumbs} />
         {eyebrow && <p className="t-label mt-8 text-teal">{eyebrow}</p>}
@@ -32,5 +34,7 @@ export function PageHeader({
         {children}
       </div>
     </section>
+    <Boundary />
+    </>
   );
 }

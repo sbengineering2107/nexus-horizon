@@ -12,7 +12,8 @@ const SLUGS = [
 test("footer and hero show the MahaRERA number A031262605250", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("maharera")).toContainText("A031262605250");
-  await expect(page.locator("main > section").first()).toContainText("A031262605250");
+  // v2: the number sits in the white trust row directly under the hero.
+  await expect(page.getByRole("list", { name: "Why you can trust us" })).toContainText("A031262605250");
 });
 
 test.describe("desktop menu", () => {
@@ -32,7 +33,11 @@ test.describe("desktop menu", () => {
     for (const [name, href] of expected) await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     const labels = (await nav.getByRole("link").allInnerTexts()).filter((l) => l !== "New projects");
     expect(labels).toEqual(expected.map(([n]) => n));
-    await expect(page.locator("header").getByRole("link", { name: "Request a free call" })).toBeVisible();
+    // v2 (section 04): the header carries a direct phone link; the callback request lives in the page.
+    const phone = page.locator("header").getByRole("link", { name: "Call 87884 32367" });
+    await expect(phone).toBeVisible();
+    await expect(phone).toHaveAttribute("href", "tel:+918788432367");
+    await expect(page.locator("header").getByRole("button", { name: "Menu" })).toHaveCount(0);
   });
 });
 

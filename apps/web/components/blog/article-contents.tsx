@@ -20,8 +20,8 @@ export function ArticleContents({ items }: { items: TocItem[] }) {
     const wide = window.matchMedia("(min-width: 1024px)");
     const sync = () => {
       if (wide.matches) el.open = true;
-      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nh-header")) || 80;
-      setSticky(wide.matches && el.offsetHeight + header + 32 <= window.innerHeight);
+      // The header is static, so the list sticks 16 px from the top when all of it fits.
+      setSticky(wide.matches && el.offsetHeight + 32 <= window.innerHeight);
     };
     sync();
     wide.addEventListener("change", sync);
@@ -36,7 +36,7 @@ export function ArticleContents({ items }: { items: TocItem[] }) {
     const headings = items.map((i) => document.getElementById(i.id)).filter((h): h is HTMLElement => h !== null);
     if (headings.length === 0) return;
     const onScroll = () => {
-      const line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nh-header")) || 80) + 24;
+      const line = 24;
       let current: string | null = null;
       for (const h of headings) if (h.getBoundingClientRect().top <= line) current = h.id;
       setActive(current);
@@ -48,7 +48,7 @@ export function ArticleContents({ items }: { items: TocItem[] }) {
 
   if (items.length === 0) return null;
   return (
-    <div className={sticky ? "lg:sticky lg:top-[calc(var(--nh-header)+16px)]" : ""}>
+    <div className={sticky ? "lg:sticky lg:top-4" : ""}>
       <details ref={ref} className="group rounded-lg border border-line bg-white lg:border-0 lg:bg-transparent">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold text-navy lg:min-h-8 lg:px-0 [&::-webkit-details-marker]:hidden">
           <span className="lg:text-xs lg:tracking-[0.08em] lg:text-slate lg:uppercase">On this page</span>

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getAreas } from "@/lib/content/areas";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/shared/page-header";
 import { CtaBand } from "@/components/shared/cta-band";
 import { AreaFinder } from "@/components/areas/area-finder";
+import { RouteLink } from "@/components/shared/links";
 
 export const metadata: Metadata = buildMetadata({
   title: "Pune Area Guides: West and East Pune Micro-Markets",
@@ -14,8 +14,8 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const COMPARISONS = [
-  { href: "/blog/baner-vs-wakad", label: "Baner versus Wakad" },
-  { href: "/blog/hinjewadi-vs-kharadi-for-it-professionals", label: "Hinjewadi versus Kharadi" },
+  { href: "/blog/baner-vs-wakad", label: "Compare Baner and Wakad" },
+  { href: "/blog/hinjewadi-vs-kharadi-for-it-professionals", label: "Compare Hinjewadi and Kharadi" },
 ];
 
 export default function PuneHubPage() {
@@ -31,14 +31,16 @@ export default function PuneHubPage() {
         title="Pune area guides"
         lead="Where each micro-market sits, how it connects to work and the airport, and who it tends to suit. Pick an area to read its guide, or ask us about current options there."
       >
-        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-          <span className="text-slate">Comparing two areas?</span>
-          {COMPARISONS.map((c) => (
-            <Link key={c.href} href={c.href} className="nh-link font-semibold">
-              {c.label}
-            </Link>
-          ))}
-        </p>
+        <div className="mt-6">
+          <p className="text-slate">Comparing two areas?</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {COMPARISONS.map((c) => (
+              <li key={c.href} className="max-w-full">
+                <RouteLink href={c.href}>{c.label}</RouteLink>
+              </li>
+            ))}
+          </ul>
+        </div>
       </PageHeader>
       <div className="nh-wrap nh-section">
         <AreaFinder areas={areas} />

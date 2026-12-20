@@ -21,6 +21,8 @@ import { PostGrid } from "@/components/blog/post-grid";
 import { ArticleContents } from "@/components/blog/article-contents";
 import { CallBackBox } from "@/components/leads/call-back-box";
 import { leadsEnabled } from "@/lib/leads/store";
+import { Boundary, NextLink, RouteLink } from "@/components/shared/links";
+import { Icon } from "@/components/shared/icons";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -85,7 +87,7 @@ export default async function PostPage({ params }: Props) {
           wordCount: p.metadata.wordCount,
         })}
       />
-      <section className="border-b border-line bg-white">
+      <section className="bg-white">
         <div className="nh-wrap pt-6 pb-8 md:pt-8">
           <Breadcrumbs
             items={[
@@ -116,6 +118,7 @@ export default async function PostPage({ params }: Props) {
         </div>
       </section>
 
+      <Boundary />
       <div className="nh-wrap nh-section">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,47rem)_minmax(15.5rem,17.5rem)] lg:justify-start lg:gap-8">
           <aside aria-label="Article contents" className="min-w-0 lg:col-start-2 lg:row-start-1">
@@ -170,6 +173,7 @@ export default async function PostPage({ params }: Props) {
                   <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                     <a href={consultationHref(path)} target="_blank" rel="noopener" className="nh-btn nh-btn-primary">
                       {CALL_LABEL}
+                      <Icon name="right" />
                     </a>
                     <a href={whatsappChatHref(path)} target="_blank" rel="noopener" className="nh-btn nh-btn-tint">
                       Ask on WhatsApp
@@ -183,12 +187,10 @@ export default async function PostPage({ params }: Props) {
               {next && (
                 <nav aria-label="Next step" className="nh-notice">
                   <h2 className="t-h3">{next.label}</h2>
-                  <ul className="mt-2 space-y-1">
+                  <ul className="mt-3 flex flex-col items-start gap-2">
                     {next.links.map((l) => (
-                      <li key={l.href}>
-                        <Link href={l.href} className="nh-link font-semibold">
-                          {l.text}
-                        </Link>
+                      <li key={l.href} className="max-w-full">
+                        <RouteLink href={l.href}>{l.text}</RouteLink>
                       </li>
                     ))}
                   </ul>
@@ -226,15 +228,21 @@ export default async function PostPage({ params }: Props) {
           </article>
         </div>
 
-        <section aria-labelledby="more-guides" className="mt-16 border-t border-line pt-10">
-          <h2 id="more-guides" className="t-h2">
-            Related guides
-          </h2>
+      </div>
+      <Boundary />
+      <section aria-labelledby="more-guides" className="nh-section">
+        <div className="nh-wrap">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+            <h2 id="more-guides" className="t-h2">
+              Related guides
+            </h2>
+            <NextLink href="/blog">Browse all guides</NextLink>
+          </div>
           <div className="mt-6">
             <PostGrid posts={morePosts(p)} />
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </>
   );
 }

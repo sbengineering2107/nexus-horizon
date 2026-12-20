@@ -5,6 +5,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/shared/page-header";
 import { FaqList } from "@/components/shared/faq-list";
 import { CtaBand } from "@/components/shared/cta-band";
+import { NextLink } from "@/components/shared/links";
 
 export const metadata: Metadata = buildMetadata({
   title: "How We Work: From Brief to Registration",
@@ -71,9 +72,9 @@ export default function HowWeWorkPage() {
                 ))}
               </ul>
               {i === 1 && (
-                <Link href="/#sample-shortlist" className="nh-link mt-4 inline-flex min-h-11 items-center font-semibold">
-                  See a sample shortlist
-                </Link>
+                <NextLink href="/#sample-shortlist" className="mt-3">
+                  View the sample shortlist
+                </NextLink>
               )}
             </li>
           ))}

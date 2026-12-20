@@ -3,6 +3,7 @@ import { getTools } from "@/lib/content/tools";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/shared/page-header";
 import { ToolCard } from "@/components/tools/tool-card";
+import { Boundary } from "@/components/shared/links";
 
 const GROUPS = [
   {
@@ -36,9 +37,10 @@ export default function ToolsPage() {
         title="Home loan and property calculators"
         lead="Plan the real cost of a purchase before you visit a site: what you can borrow, your monthly instalment, the stamp duty and registration due on the day, and what a property could earn in rent."
       />
-      <div className="nh-wrap nh-section space-y-14">
-        {GROUPS.map((g) => (
-          <section key={g.id} aria-labelledby={`group-${g.id}`}>
+      {GROUPS.map((g, i) => (
+        <div key={g.id}>
+          {i > 0 && <Boundary />}
+          <section aria-labelledby={`group-${g.id}`} className="nh-section nh-wrap">
             <h2 id={`group-${g.id}`} className="t-h2">
               {g.heading}
             </h2>
@@ -53,8 +55,8 @@ export default function ToolsPage() {
                 ))}
             </ul>
           </section>
-        ))}
-      </div>
+        </div>
+      ))}
     </>
   );
 }

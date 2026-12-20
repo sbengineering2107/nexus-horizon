@@ -143,10 +143,11 @@ test("area guides stay information-only (no lead form)", async ({ page }) => {
   await expect(page.locator("form[data-testid^='lead-form']")).toHaveCount(0);
 });
 
-test("header Request a free call opens the contact page", async ({ page }) => {
+test("home Request a free call opens the contact page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await expect(page.locator("header").getByRole("link", { name: "Request a free call" })).toHaveAttribute("href", "/contact");
+  // v2: the callback request is in the page; the header keeps a direct phone link.
+  await expect(page.getByTestId("hero-enquiry")).toHaveAttribute("href", "/contact");
 });
 
 test.describe("consultation buttons lead to the forms", () => {
@@ -162,7 +163,7 @@ test.describe("consultation buttons lead to the forms", () => {
   test("home picker opens the contact form with the chosen service selected", async ({ page }) => {
     await page.goto("/");
     const services = page.locator("#services");
-    await services.locator("li").filter({ hasText: "Resale & Secondary Market" }).getByRole("button", { name: "Choose for my call" }).click();
+    await services.getByRole("button", { name: "Select for my call: Resale & Secondary Market" }).click();
     const cta = page.getByTestId("service-enquiry");
     await expect(cta).toHaveAttribute("href", "/contact?service=resale");
     await cta.click();

@@ -1,3 +1,4 @@
+import { Boundary } from "@/components/shared/links";
 import { Container } from "@nh/ui";
 import testimonials from "@/content/home/testimonials.json";
 
@@ -20,7 +21,9 @@ export function Testimonials() {
   const items = (testimonials as Testimonial[]).slice(0, 3);
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="testimonials-heading" className="nh-section border-t border-line bg-paper">
+    <>
+      <Boundary />
+      <section aria-labelledby="testimonials-heading" className="nh-section">
       <Container>
         <div className="reveal max-w-2xl">
           <h2 id="testimonials-heading" className="t-h2">
@@ -46,6 +49,7 @@ export function Testimonials() {
           ))}
         </ul>
       </Container>
-    </section>
+      </section>
+    </>
   );
 }
