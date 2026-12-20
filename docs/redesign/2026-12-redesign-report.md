@@ -148,4 +148,4 @@ Firefox and WebKit, real phones and tablets, screen readers (NVDA, VoiceOver, Ta
 
 ## Rollback (v2 only)
 
-To keep v1 and drop v2, revert the two v2 commits on the branch (`git revert <v2 fixes commit> 00b2a4a`), or reset the branch to `75cd9db` before merge. Both are frontend-only, with no migrations, URL changes or dependencies.
+To keep v1 and drop v2, revert the two v2 commits on the branch (`git revert ca66511 00b2a4a`), or reset the branch to `75cd9db` before merge. Both are frontend-only, with no migrations, URL changes or dependencies.
