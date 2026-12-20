@@ -29,7 +29,7 @@ const COMPANY = [
 ];
 
 const linkClass =
-  "inline-flex min-h-8 items-center py-1 text-[0.9375rem] text-white/85 underline-offset-[3px] transition-colors duration-150 hover:text-white hover:underline";
+  "inline-flex min-h-8 max-w-full items-center py-1 [overflow-wrap:anywhere] text-[0.9375rem] text-white/85 underline-offset-[3px] transition-colors duration-150 hover:text-white hover:underline";
 
 type Links = { href: string; label: string }[];
 
@@ -91,7 +91,7 @@ export function SiteFooter() {
     <footer data-site-footer className="nh-dark mt-auto bg-navy text-white">
       <div className="nh-wrap nh-section">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-12">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-3">
               <LogoBadge className="h-11 w-11" />
               <p className="text-xl font-semibold">{siteConfig.name}</p>
@@ -103,7 +103,7 @@ export function SiteFooter() {
                   <span className="text-gold">{icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2")}</span>
                   <span>
                     <span className="block text-sm text-white/70">Call us</span>
-                    <span className="v block font-semibold whitespace-nowrap">{siteConfig.phone}</span>
+                    <span className="v block font-semibold">{siteConfig.phone}</span>
                   </span>
                 </a>
               </li>
@@ -145,7 +145,7 @@ export function SiteFooter() {
             <SocialLinks />
           </div>
 
-          <div className="grid gap-x-8 md:grid-cols-2 md:gap-y-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-x-6">
+          <div className="grid gap-x-8 md:grid-cols-2 md:gap-y-10 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] xl:gap-x-6">
             <div className="md:space-y-10">
               <Group title="Services" links={services} />
               <Group title="Company" links={COMPANY} />

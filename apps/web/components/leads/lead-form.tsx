@@ -334,7 +334,7 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
             onToggle={(e) => setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}
             className="group/details"
           >
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-teal [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 font-semibold text-teal [&::-webkit-details-marker]:hidden">
               <span aria-hidden="true" className="w-4 text-lg leading-none group-open/details:hidden">
                 +
               </span>

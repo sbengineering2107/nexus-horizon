@@ -173,7 +173,7 @@ export default async function AreaPage({ params }: Props) {
                   <li key={s.slug}>
                     <Link
                       href={`/services/${s.slug}`}
-                      className="flex h-full min-h-14 items-center justify-between gap-4 rounded-lg border border-line bg-white px-4 py-3 font-semibold text-navy transition-colors duration-150 hover:border-field"
+                      className="flex h-full min-h-14 min-w-0 items-center justify-between gap-4 [overflow-wrap:anywhere] rounded-lg border border-line bg-white px-4 py-3 font-semibold text-navy transition-colors duration-150 hover:border-field"
                     >
                       {SERVICE_PHRASE[s.slug]?.(a.name) ?? s.title}
                       <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2">

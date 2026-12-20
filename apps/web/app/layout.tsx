@@ -36,8 +36,14 @@ export const revalidate = 3600;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${googleSans.variable} ${rupeeGlyph.variable} h-full antialiased`}>
+    <html
+      lang="en-IN"
+      className={`${googleSans.variable} ${rupeeGlyph.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col">
+        {/* Marks JS as available before the header is parsed (prevents a mobile menu layout shift). */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.js=''" }} />
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />
         <PageMessagesProvider map={buildPageMessages()}>

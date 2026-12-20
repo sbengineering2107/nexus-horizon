@@ -54,7 +54,7 @@ export function HomeLoanCalculator() {
             <h2 id="schedule-heading" className="t-h3">
               Year-by-year repayment
             </h2>
-            <div aria-hidden="true" className="flex gap-5 text-sm text-slate">
+            <div aria-hidden="true" className="flex flex-wrap gap-x-5 text-sm text-slate">
               <span className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-sm bg-navy" /> Principal
               </span>

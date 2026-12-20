@@ -8,7 +8,7 @@ export function LoanGuide({ current }: { current: ToolSlug }) {
       <h2 id="loan-guide-heading" className="t-h2">
         Which loan calculator do I need?
       </h2>
-      <ol className="mt-6 grid gap-4 md:grid-cols-3">
+      <ol className="mt-6 grid gap-4 md:grid-cols-3 [&>li]:min-w-0 [overflow-wrap:anywhere]">
         {LOAN_JOURNEY.map((slug, i) => {
           const t = getTool(slug)!;
           const here = slug === current;

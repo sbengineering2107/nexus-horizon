@@ -48,7 +48,7 @@ export function ResultValue({ label, value, testId, tone = "ink" }: { label: str
   return (
     <>
       <p className="text-sm text-slate">{label}</p>
-      <p data-testid={testId} className={`mt-1 text-[2.25rem] leading-tight font-semibold tabular-nums lg:text-[2.75rem] ${tone === "ink" ? "text-navy" : "text-slate"}`}>
+      <p data-testid={testId} className={`mt-1 text-[min(2.25rem,13vw)] leading-tight font-semibold tabular-nums lg:text-[2.75rem] ${tone === "ink" ? "text-navy" : "text-slate"}`}>
         {value}
       </p>
     </>

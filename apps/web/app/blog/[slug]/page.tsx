@@ -183,7 +183,7 @@ export default async function PostPage({ params }: Props) {
               )}
             </div>
 
-            <div className="mt-10 grid max-w-[47rem] gap-6 sm:grid-cols-2">
+            <div className="mt-10 grid max-w-[47rem] gap-6 sm:grid-cols-2 [&>*]:min-w-0">
               {next && (
                 <nav aria-label="Next step" className="nh-notice">
                   <h2 className="t-h3">{next.label}</h2>

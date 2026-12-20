@@ -65,7 +65,7 @@ export default function ServicesPage() {
         </div>
       </section>
       <Boundary />
-      <section aria-label="Compare the services" className="nh-section">
+      <section className="nh-section">
         <div className="nh-wrap">
           <section aria-labelledby="compare-heading">
             <h2 id="compare-heading" className="t-h2">

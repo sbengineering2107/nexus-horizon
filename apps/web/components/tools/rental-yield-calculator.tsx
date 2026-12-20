@@ -37,13 +37,13 @@ export function RentalYieldCalculator() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-slate">Gross yield</p>
-                  <p data-testid="yield-gross" className="mt-1 text-[2.25rem] leading-tight font-semibold tabular-nums text-navy lg:text-[2.75rem]">
+                  <p data-testid="yield-gross" className="mt-1 text-[min(2.25rem,13vw)] leading-tight font-semibold tabular-nums text-navy lg:text-[2.75rem]">
                     {r.grossYieldPct}%
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-slate">Net yield</p>
-                  <p data-testid="yield-net" className="mt-1 text-[2.25rem] leading-tight font-semibold tabular-nums text-navy lg:text-[2.75rem]">
+                  <p data-testid="yield-net" className="mt-1 text-[min(2.25rem,13vw)] leading-tight font-semibold tabular-nums text-navy lg:text-[2.75rem]">
                     {r.netYieldPct}%
                   </p>
                 </div>

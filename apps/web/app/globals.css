@@ -296,6 +296,11 @@
     font-weight: 600;
     text-decoration: none;
   }
+  .nh-next .nh-label,
+  .nh-route .nh-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .nh-next .nh-label {
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
@@ -891,10 +896,12 @@ body {
   display: none;
 }
 @media (width < 768px) {
-  .nh-toolbar[data-enhanced] .nh-menu {
+  /* html[data-js] is set by an inline script before the header is parsed,
+     so the collapsed layout is painted first and nothing shifts on hydration. */
+  :is(.nh-toolbar[data-enhanced], html[data-js] .nh-toolbar) .nh-menu {
     display: inline-flex;
   }
-  .nh-toolbar[data-enhanced]:not([data-open]) .nh-nav {
+  :is(.nh-toolbar[data-enhanced], html[data-js] .nh-toolbar):not([data-open]) .nh-nav {
     display: none;
   }
   .nh-toolbar[data-enhanced][data-open] {

@@ -89,3 +89,63 @@ All changes are frontend only: no database migrations, no URL changes, no new de
 - Vercel: promote the previous production deployment.
 
 No enquiry records or unrelated changes are affected.
+
+---
+
+# v2 update (guide v2, sections 04–04B and all templates)
+
+Applied on the same branch (`redesign-2026`) in two commits after `75cd9db`. Nothing was published, merged or sent, and no enquiry was submitted.
+
+## What changed
+
+| Area | Change |
+| --- | --- |
+| Header (all pages) | Static header with a single "Main" nav. The six links are in the HTML, so they work without JS. Below 768 px: a Menu button (`aria-expanded`, `aria-controls`) that switches to "Close", opens the menu in the normal flow, and closes on selection, Escape (focus goes back to the button) or an outside press. 768–1023: two rows (brand and phone, then links). From 1024: one row (72 px; 80 px from 1280), with an extra row only when large text needs it. Header phone "87884 32367" goes to `tel:+918788432367`. `aria-current` is `page` on an exact match and `location` on the parent section. The header "Request a free call" button was removed, as v2 specifies. |
+| No-shift enhancement | An inline one-line script in `<body>` sets `html[data-js]` before the header is parsed, so mobile paints the collapsed menu straight away. Mobile layout shift went from 0.45 to 0. |
+| Actions | Primary and secondary buttons: 10 px radius, 12×18 padding, `#687789` secondary border, 19 px icons. Actions stack below 480 px. Collection links (`.nh-next`) are underlined with an arrow. Detail links (`.nh-route`) are tinted. Disclosure toggles (`.nh-toggle`) say Show/Hide with a rotating chevron. |
+| Section boundaries | 1 px `#788595` rule with a 48 px gold cap (32 px below 768), `aria-hidden`, between top-level sections on the homepage, page headers, CTA bands, the blog index, articles, calculators and services. |
+| Homepage | Hero copy from v2. "View sample shortlist" jumps to the sample. The trust row is now a white list with icons. The sample shortlist has a caption plus a "Fictional example" line, a total row, and a Show/Hide cost breakdown. Service columns have route links ("Explore new projects", etc.) and "Select for my call" toggles that build the contact link. The guides and areas use route links. |
+| Other templates | Services hub (open columns, route links, comparison section), service detail, Pune hub and area pages, blog index and articles (related guides, next steps), calculators hub and tool pages, how we work, contact. |
+| Large-text fixes found in v2 QA | Footer grid now has four columns only from 1280. Footer links, phone and social icons wrap. The optional-details summary and the chart legend wrap. The calculator headline figure is capped at `min(2.25rem, 13vw)`. Area service links wrap. |
+
+## Commands and results (local, CI environment)
+
+| Check | Result |
+| --- | --- |
+| `pnpm lint`, `pnpm typecheck` | pass |
+| `pnpm test` | 48 files, 295 tests passed |
+| `pnpm build` (includes SEO check) | pass; SEO check passed for 70 pages |
+| Playwright e2e (mobile project, system Chrome) | 137 passed. New: `header-v2.spec.ts`. Rewritten: `mobile-menu.spec.ts`. |
+| `qa/check_components.py` (v2 reference) | geometry 33 of 33; hrefs, menu, resize, Escape, local jump, disclosure and no-JS fallback all passed |
+| `qa/check_routes.py` | 124 checks, 2 marked "review table dimensions": the intentional /services comparison table, as in v1 |
+| Layout sweep: 26 widths × 16 templates + 62 routes at 320 px | no problems (overflow, menu and link state, action size ≥44 px, unclipped actions, 1 px boundaries, one H1, header minimum height) |
+| 200% text: 10 widths (320–1440) × 6 templates | no horizontal overflow |
+| axe-core (WCAG 2.2 AA rules) | 0 violations (one duplicate landmark on /services was found and fixed) |
+| Lab performance (local) | CLS 0 on mobile and desktop for home, article and calculator; LCP elements unchanged (hero image, H1, intro) |
+
+Production-like build (no sample projects): the header is a single row from 1024. In the preview build, which lists "New projects" as a seventh link, the header uses its extra row from 1024 to 1198 and is a single row from 1199.
+
+Before/after sheets: `v2-before-after-desktop-1440.jpg` and `v2-before-after-mobile-390.jpg`, shared with the owner and not committed.
+
+## v2 deviations and decisions
+
+1. **Seven-link preview header.** The guide sizes the one-row header for six links. When `SHOW_SAMPLE_PROJECTS` lists "New projects", the header wraps to a second row from 1024 to 1198 px instead of shrinking the text.
+2. **Section heading.** The homepage services section is titled "How can we help?" with "Compare all services".
+3. **Guide action labels.** Route links on guides use short per-article labels (`lib/content/guide-actions.ts`), for example "Compare Baner and Wakad".
+4. **Service selection naming.** Toggle buttons are named "Select for my call: [service]" or "Selected for my call: [service]". Selection only changes the `?service=` value on the contact link. No new fields or tracking are added.
+5. **Inline script.** The only script added is the one-line `data-js` flag. It reads and sends nothing.
+
+## Not tested here (v2)
+
+Firefox and WebKit, real phones and tablets, screen readers (NVDA, VoiceOver, TalkBack), 400% browser zoom as a separate pass, landscape phones, and the printed output (only checked by CSS).
+
+## Additional approvals for v2
+
+- The new homepage hero line and the sample-shortlist explanation ("Home B costs ₹1 lakh less…").
+- The trust row wording ("Serving Pune buyers", "From first call to registration").
+- The route link labels on services and guides.
+- Removal of the header callback button (the CTA remains in the hero, the CTA bands and the mobile contact bar).
+
+## Rollback (v2 only)
+
+To keep v1 and drop v2, revert the two v2 commits on the branch (`git revert <v2 fixes commit> 00b2a4a`), or reset the branch to `75cd9db` before merge. Both are frontend-only, with no migrations, URL changes or dependencies.
