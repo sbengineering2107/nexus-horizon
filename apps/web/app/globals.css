@@ -13,6 +13,12 @@
  * 72 / 80 px at <768 / 768 / 1024 / 1280.
  */
 :root {
+  /* Full-width layout (V3): shared grid up to 1440 px; backgrounds run edge to edge on sections. */
+  --nh-max: 1440px;
+  --nh-read: 47rem; /* 752 px long prose on desktop */
+  --nh-read-tablet: 45rem; /* 720 px below 1024 px */
+  --nh-tool: 1200px; /* calculator workspace */
+  --nh-contact: 1040px; /* contact form + office group */
   --nh-gutter: 16px;
   --nh-section: 40px;
   --nh-header: 64px;
@@ -49,6 +55,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 16px;
+    /* Keyboard focus and in-page jumps stop above the phone contact bar when it is shown. */
+    scroll-padding-bottom: calc(var(--nh-bar) + 16px);
   }
   body {
     @apply bg-white font-sans text-basalt;
@@ -83,15 +91,82 @@
 }
 
 @layer components {
-  /* Content area: 1200 px maximum plus gutters. */
+  /*
+   * Shared inner grid: min(1440 px, available width − 2 gutters), centred. Equivalent to
+   * width: min(var(--nh-max), 100% − 2 × gutter); the gutter is padding so a background set on a
+   * wrapper still fills its own box. Sections carry full-width backgrounds outside this wrapper.
+   */
   .nh-wrap {
     width: 100%;
-    max-width: calc(75rem + 2 * var(--nh-gutter));
+    max-width: calc(var(--nh-max) + 2 * var(--nh-gutter));
     margin-inline: auto;
     padding-inline: var(--nh-gutter);
   }
   .nh-section {
     padding-block: var(--nh-section);
+  }
+
+  /*
+   * Full-width hero (V3). The grid spans the viewport; the outer "edge" columns equal the gutter,
+   * or half the space beyond the 1440 px grid, so the copy lines up with .nh-wrap content.
+   */
+  .nh-hero-grid {
+    --edge: max(var(--nh-gutter), (100% - var(--nh-max)) / 2);
+    display: grid;
+    grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge);
+  }
+  .nh-hero-copy {
+    grid-column: 2;
+    min-width: 0;
+    padding-block: 32px;
+  }
+  .nh-hero-copy > h1 {
+    max-width: min(17ch, 100%);
+  }
+  .nh-hero-art {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+  @media (min-width: 768px) and (width < 1024px) {
+    .nh-hero-copy {
+      padding-block: 40px;
+    }
+    .nh-hero-art {
+      max-width: 600px;
+      margin-inline: auto;
+    }
+  }
+  @media (min-width: 1024px) {
+    .nh-hero-grid {
+      grid-template-columns: var(--edge) minmax(0, 47fr) 32px minmax(0, 53fr) var(--edge);
+    }
+    .nh-hero-copy {
+      grid-row: 1;
+      min-height: clamp(420px, 34vw, 640px);
+      padding-block: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .nh-hero-copy > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .nh-hero-art {
+      grid-row: 1;
+      grid-column: 4 / -1;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      contain: size;
+      object-fit: cover;
+      object-position: 68% 28%;
+    }
   }
 
   /* Type scale (section 03). Sizes in rem so browser font scaling is preserved. */
@@ -604,12 +679,13 @@
 /* Long-form reading surface (articles, services, policies, calculator explainers). */
 @layer components {
   .prose-nh {
-    max-width: 47rem;
+    max-width: var(--nh-read-tablet);
     font-size: 1.0625rem;
     line-height: 1.75rem;
   }
   @media (min-width: 1024px) {
     .prose-nh {
+      max-width: var(--nh-read);
       font-size: 1.125rem;
       line-height: 1.875rem;
     }

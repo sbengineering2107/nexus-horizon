@@ -149,3 +149,59 @@ Firefox and WebKit, real phones and tablets, screen readers (NVDA, VoiceOver, Ta
 ## Rollback (v2 only)
 
 To keep v1 and drop v2, revert the two v2 commits on the branch (`git revert ca66511 00b2a4a`), or reset the branch to `75cd9db` before merge. Both are frontend-only, with no migrations, URL changes or dependencies.
+
+---
+
+# Full-width layout (addendum V3)
+
+Applied on `redesign-2026` after `98fe25e`. It overrides the 1200 px content cap (v2 section 03) and the inset homepage image (v2 section 05). Every other v2 rule still applies. Nothing was deployed, merged or submitted.
+
+## What changed
+
+| Area | Change | Files |
+| --- | --- | --- |
+| Shared grid | `--nh-max: 1440px`. `.nh-wrap` is now min(1440 px, width − 2 gutters), centred, with the existing gutters (16/24/32/40/56). At 1440 px: 56 px margins, 1328 px content. At 1920 px: 240 px margins. Backgrounds stay on full-width sections. `Container` (`@nh/ui`) uses the same class, so every template follows. New central tokens: `--nh-read` (752 px), `--nh-read-tablet` (720 px), `--nh-tool` (1200 px), `--nh-contact` (1040 px). | `app/globals.css` |
+| Hero | Edge-to-edge grid. From 1024 px: copy 47 / art 53 after a 32 px gap. The copy aligns with the grid and the art runs through the right margin, flush top, right and bottom, `object-fit: cover` at 68% 28%. Copy sets the minimum height, clamp(420 px, 34vw, 640 px). No rounded frame. Below 1024 px: copy, actions, then the 3:2 art, centred up to 600 px on tablets and edge to edge on phones. `sizes` updated for the larger art. | `components/home/hero.tsx`, `app/globals.css` |
+| Reading width | Long prose is at most 752 px from 1024 px and 720 px below. The article contents rail stays 248–280 px with a 32 px gap. Service, area, about, FAQ, how-we-work and calculator explainer columns use the same token. | `.prose-nh`, `app/blog/[slug]`, `app/services/[service]`, `app/pune/[area]`, `app/about`, `app/faq`, `app/how-we-work`, `components/tools/tool-page.tsx` |
+| Calculators | Tool workspace (controls, result, callback, loan guide) centred at up to 1200 px; the 54/46 split is unchanged. The hub lists up to three tools per row from 1024 px. | `components/tools/tool-page.tsx`, `app/calculators/page.tsx` |
+| Contact | Form and office group centred at up to 1040 px, 2:1 with a 32 px gap, stacked below 1024 px. Fields, consent and backend unchanged. | `app/contact/page.tsx` |
+| Stories | A two-story group uses two columns of up to 680 px (the module stays hidden until approved stories exist). | `components/home/testimonials.tsx` |
+| Keyboard | `scroll-padding-bottom` now includes the phone contact bar's height, so a focused link is never hidden behind the bar. | `app/globals.css` |
+| Large text | About page: the registration figure scales down on narrow screens (still unbroken and selectable), and the phone line and principle cards wrap. | `app/about/page.tsx` |
+| Tests | New `e2e/full-width.spec.ts`: grid margins and widths at 390/480/768/1024/1440/1920/2560, full-width footer, the hero art reaching the edge and filling the band at 1024/1440/1920, copy aligned with the grid, the 32 px gap, no frame, tablet and phone art sizes, reading/tool/contact measures, service columns 2 → 4. | `apps/web/e2e/full-width.spec.ts` |
+
+Already compliant and unchanged: the full-width white header, the six links visible from 768 px and in one row from 1024 px (production), the Menu only below 768 px, the trust row stacking below 768 px, the service columns (two at 768–1279, four from 1280), the navy footer on the shared grid, 48 px hero actions stacked below 480 px, and 150 ms transitions. The phone contact bar already stays hidden while a "Request a free call" button is on screen, so the primary CTA is never shown twice.
+
+## Commands and results
+
+| Check | Result |
+| --- | --- |
+| `pnpm lint`, `pnpm typecheck` | pass |
+| `pnpm test` | 295 passed |
+| `pnpm build` (CI env) | pass; SEO check passed for 70 pages |
+| Playwright e2e | 150 passed (137 existing + 13 full-width) |
+| `qa/check_components.py` | geometry 33 of 33; all interaction checks passed |
+| `qa/check_routes.py` at 320, 390, 767, 768, 1023, 1024, 1199, 1200, 1280, 1366, 1440, 1552, 1920, 2560 | 868 checks; the 14 "review" flags are all the intentional /services comparison table (one per width) |
+| Layout sweep: 30 widths (320–2560, including 1551/1552/1553) × 16 templates, plus 62 routes at 320 px | no problems |
+| 200% text: 12 widths (320–2560) × 10 templates | no horizontal overflow |
+| axe-core | 0 violations |
+| Keyboard: 60 Tab stops on home, contact, calculator, article, services at 390/820/1440/1920 | every stop visible with a focus ring (after the bar fix) |
+| Orientation: 390×844 ↔ 844×390 with the menu open and closed | no overflow; the menu closes on rotation to 844 px, six links show in landscape, and the closed state is restored on rotating back |
+| Landscape phones (844×390, 932×430), tablet landscape (1024×768), zoom equivalents (1440 at 200% = 720 px, 1280 at 200% = 640 px, 1280 at 400% = 320 px) | no sideways scroll |
+| Layout shift | 0 on phone and desktop for home, article and calculator; home at 768 px 0.004, 1024–2560 px 0 |
+
+Screenshots: before and after at 390, 768, 1024, 1440 and 1920 px for 15 templates. The comparison sheets were shared with the owner and are not committed. In the "after" captures the fixed phone contact bar is hidden, because a full-page capture draws it partway down the page.
+
+## Decisions and deviations
+
+1. The wrapper keeps the gutter as padding instead of `width: min(...)`. The geometry is identical (checked at every width), and a background set on a wrapper still fills its own box.
+2. The tool workspace and the contact group are centred inside the wider grid, as the addendum specifies, so they sit 64 px (tool) or 144 px (contact) inside the heading edge at 1440 px.
+3. With "New projects" listed (preview only), the header still uses its extra row from 1024 to 1198 px, as in v2.
+
+## Not tested
+
+Firefox, Safari/WebKit, real iOS and Android devices (including the address bar and safe-area behaviour), screen readers, print preview, and real browser zoom (zoom was simulated by the equivalent CSS widths).
+
+## Rollback (full-width only)
+
+Revert the full-width commit on the branch (`git revert <full-width commit>`), or reset the branch to `98fe25e` before merge. Frontend only: no migrations, URL, content or dependency changes.

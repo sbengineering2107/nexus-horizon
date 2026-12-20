@@ -56,7 +56,7 @@ export default function FaqPage() {
         </nav>
       </PageHeader>
       <div className="nh-wrap nh-section">
-        <div className="max-w-[47.5rem] space-y-14">
+        <div className="max-w-(--nh-read) space-y-14">
           <FaqList faqs={GENERAL_FAQS} heading="Working with us" id="faq-general" jsonLd={false} />
           {services.map((s) => (
             <FaqList key={s.slug} faqs={s.faqs} heading={s.title} id={`faq-${s.slug}`} jsonLd={false}>

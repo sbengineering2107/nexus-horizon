@@ -60,6 +60,8 @@ export function ToolPage({ tool, children, explainer }: { tool: Tool; children: 
         lead={tool.short}
       />
       <div className="nh-wrap nh-section">
+        {/* Tool workspace: centred, up to 1200 px inside the 1440 px grid. */}
+        <div className="mx-auto max-w-(--nh-tool)">
         <CalcSummaryProvider formEnabled={forms}>
           {children}
           {forms && (
@@ -86,10 +88,11 @@ export function ToolPage({ tool, children, explainer }: { tool: Tool; children: 
             <LoanGuide current={tool.slug} />
           </div>
         )}
+        </div>
       </div>
       <Boundary />
       <div className="nh-wrap nh-section">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,47.5rem)_minmax(16.25rem,19rem)] lg:justify-start lg:gap-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,var(--nh-read))_minmax(16.25rem,19rem)] lg:justify-start lg:gap-8">
           <div className="min-w-0">
             <div className="prose-nh">{explainer}</div>
             <p className="t-meta mt-6 text-slate">

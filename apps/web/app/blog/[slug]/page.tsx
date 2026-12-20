@@ -109,7 +109,7 @@ export default async function PostPage({ params }: Props) {
             </span>
             <span>{p.metadata.readingTime} min read</span>
           </p>
-          <div className="nh-notice mt-6 max-w-[47rem]">
+          <div className="nh-notice mt-6 max-w-(--nh-read)">
             <p className="font-semibold text-navy">The short answer</p>
             <p data-testid="post-summary" className="mt-1">
               {p.summary}
@@ -120,7 +120,7 @@ export default async function PostPage({ params }: Props) {
 
       <Boundary />
       <div className="nh-wrap nh-section">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,47rem)_minmax(15.5rem,17.5rem)] lg:justify-start lg:gap-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,var(--nh-read))_minmax(15.5rem,17.5rem)] lg:justify-start lg:gap-8">
           <aside aria-label="Article contents" className="min-w-0 lg:col-start-2 lg:row-start-1">
             <ArticleContents items={toc} />
           </aside>
@@ -128,10 +128,10 @@ export default async function PostPage({ params }: Props) {
             <div className="prose-nh">
               <MdxContent code={p.body} />
             </div>
-            <div className="mt-12 max-w-[47rem]">
+            <div className="mt-12 max-w-(--nh-read)">
               <FaqList faqs={p.faqs} />
             </div>
-            <div className="mt-10 max-w-[47rem] text-sm text-slate">
+            <div className="mt-10 max-w-(--nh-read) text-sm text-slate">
               {sources.length > 0 && (
                 <details data-testid="post-sources" className="group rounded-lg border border-line bg-white">
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 font-semibold text-navy [&::-webkit-details-marker]:hidden">
@@ -158,7 +158,7 @@ export default async function PostPage({ params }: Props) {
               </p>
             </div>
 
-            <div className="mt-12 max-w-[47rem]">
+            <div className="mt-12 max-w-(--nh-read)">
               {forms ? (
                 <CallBackBox
                   path={path}
@@ -183,7 +183,7 @@ export default async function PostPage({ params }: Props) {
               )}
             </div>
 
-            <div className="mt-10 grid max-w-[47rem] gap-6 sm:grid-cols-2 [&>*]:min-w-0">
+            <div className="mt-10 grid max-w-(--nh-read) gap-6 sm:grid-cols-2 [&>*]:min-w-0">
               {next && (
                 <nav aria-label="Next step" className="nh-notice">
                   <h2 className="t-h3">{next.label}</h2>

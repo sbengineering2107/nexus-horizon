@@ -65,7 +65,7 @@ export default function ContactPage() {
       />
 
       <div className="nh-wrap nh-section">
-        <div className={enabled ? "grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8" : "max-w-[40rem]"}>
+        <div className={enabled ? "mx-auto grid max-w-(--nh-contact) gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8" : "max-w-[40rem]"}>
           <div className="min-w-0 space-y-6">
             <div className="lg:hidden">{quick}</div>
             {enabled && (

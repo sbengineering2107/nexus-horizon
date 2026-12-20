@@ -35,7 +35,7 @@ export default function AboutPage() {
       />
 
       <div className="nh-wrap nh-section">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,47.5rem)_minmax(16.25rem,19rem)] lg:justify-start lg:gap-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,var(--nh-read))_minmax(16.25rem,19rem)] lg:justify-start lg:gap-8">
           <div className="min-w-0">
             <section aria-labelledby="what-we-do">
               <h2 id="what-we-do" className="t-h2">
@@ -61,7 +61,7 @@ export default function AboutPage() {
               <h2 id="principles" className="t-h2">
                 What we stand for
               </h2>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 [&>*]:min-w-0 [overflow-wrap:anywhere]">
                 {PRINCIPLES.map((p) => (
                   <div key={p.title} className="nh-card">
                     <h3 className="t-h3">{p.title}</h3>
@@ -99,7 +99,7 @@ export default function AboutPage() {
           <aside aria-label="Registration and office" className="min-w-0 space-y-4">
             <div className="rounded-2xl border border-line bg-paper p-5 lg:p-6">
               <h2 className="t-label text-slate">MahaRERA registration</h2>
-              <p className="mt-2 text-2xl font-semibold whitespace-nowrap text-navy tabular-nums select-all">{siteConfig.maharera}</p>
+              <p className="mt-2 text-[min(1.5rem,7.5vw)] leading-tight font-semibold whitespace-nowrap text-navy tabular-nums select-all">{siteConfig.maharera}</p>
               <p className="mt-2 text-sm text-slate">
                 Registered real estate agent with the Maharashtra Real Estate Regulatory Authority. You can check this
                 number in the agent search on the{" "}
@@ -122,7 +122,7 @@ export default function AboutPage() {
                 {address.city} {address.postalCode}, {address.region}
               </address>
               <p className="mt-2">
-                <a href={callHref} className="nh-link whitespace-nowrap">
+                <a href={callHref} className="nh-link">
                   {siteConfig.phone}
                 </a>
               </p>

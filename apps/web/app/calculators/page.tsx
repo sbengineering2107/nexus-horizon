@@ -45,7 +45,7 @@ export default function ToolsPage() {
               {g.heading}
             </h2>
             <p className="mt-2 max-w-[46rem] text-slate">{g.intro}</p>
-            <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {getTools()
                 .filter((t) => t.group === g.id)
                 .map((t) => (

@@ -30,7 +30,7 @@ export function Testimonials() {
             What clients say
           </h2>
         </div>
-        <ul className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:overflow-visible [&::-webkit-scrollbar]:hidden">
+        <ul className={`mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 [scrollbar-width:none] md:grid ${items.length === 2 ? "md:grid-cols-[repeat(2,minmax(0,42.5rem))]" : "md:grid-cols-3"} md:overflow-visible [&::-webkit-scrollbar]:hidden`}>
           {items.map((t, i) => (
             <li key={i} className="reveal w-[85%] shrink-0 snap-start md:w-auto">
               <figure className="flex h-full flex-col justify-between rounded-lg border border-line bg-white p-7">

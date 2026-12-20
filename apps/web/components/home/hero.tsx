@@ -8,22 +8,24 @@ import { CALL_LABEL } from "@/lib/nav";
 import { Icon, type IconName } from "@/components/shared/icons";
 
 /**
- * Warm split hero (redesign guide v2, section 05): copy left, illustration right from 1024 px
- * (about 47 / 53, 32 px apart), stacked below 1024 px as copy, actions, then the full 3:2 artwork.
- * Natural height; 44 px vertical padding, 48 px from 1280 px. The artwork is an imaginary scene:
- * decorative, empty alt, no text over it.
+ * Full-width split hero (full-width addendum V3, overriding v2 section 05). The warm band runs edge
+ * to edge. From 1024 px the inner grid is copy 47 / art 53 after a 32 px gap; the copy aligns with
+ * every other heading and the artwork runs through the right margin, flush to the top, right and
+ * bottom of the band, cropped around the sun and towers. The copy sets the band's height. Below
+ * 1024 px: copy, actions, then the full 3:2 artwork (centred up to 600 px on tablets, edge to edge
+ * on phones). Imaginary scene: decorative, empty alt, no text over it, no frame.
  */
 export function Hero() {
   return (
     <>
-      <section data-hero aria-labelledby="hero-heading" className="bg-paper">
-        <div className="nh-wrap grid items-center gap-8 py-10 lg:grid-cols-[47fr_53fr] lg:py-11 xl:py-12">
-          <div className="min-w-0">
+      <section data-hero aria-labelledby="hero-heading" className="nh-hero bg-paper">
+        <div className="nh-hero-grid">
+          <div className="nh-hero-copy">
             <p className="t-label flex items-center gap-3 text-teal">
               <span aria-hidden="true" className="h-px w-8 shrink-0 bg-gold" />
               Pune real estate advisors
             </p>
-            <h1 id="hero-heading" className="t-home mt-4 max-w-[34rem]">
+            <h1 id="hero-heading" className="t-home mt-4">
               Which Pune homes are worth a visit?
             </h1>
             <p className="t-lead mt-4 max-w-[32rem]">
@@ -48,18 +50,16 @@ export function Hero() {
             </div>
             <p className="t-meta mt-4 text-slate">20-minute consultation · No obligation</p>
           </div>
-          <div className="mx-auto w-full max-w-[600px] lg:max-w-none">
-            <Image
-              src={heroArt}
-              alt=""
-              preload
-              fetchPriority="high"
-              loading="eager"
-              quality={70}
-              sizes="(min-width: 1280px) 636px, (min-width: 1024px) 53vw, (min-width: 640px) 600px, 100vw"
-              className="h-auto w-full rounded-2xl"
-            />
-          </div>
+          <Image
+            src={heroArt}
+            alt=""
+            preload
+            fetchPriority="high"
+            loading="eager"
+            quality={70}
+            sizes="(min-width: 1024px) 52vw, (min-width: 768px) 600px, 100vw"
+            className="nh-hero-art"
+          />
         </div>
       </section>
       <TrustRow />

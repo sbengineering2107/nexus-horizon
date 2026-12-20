@@ -114,7 +114,7 @@ export default function HowWeWorkPage() {
           </section>
         </div>
 
-        <div className="mt-12 max-w-[47.5rem]">
+        <div className="mt-12 max-w-(--nh-read)">
           <FaqList faqs={FAQS} />
         </div>
       </div>
