@@ -15,6 +15,9 @@ export type LeadState = { status: "idle" } | Exclude<LeadResult, { status: "ok" 
 export async function submitLead(_prev: LeadState, formData: FormData): Promise<LeadState> {
   const fields: Record<string, string> = {};
   for (const [k, v] of formData.entries()) if (typeof v === "string") fields[k] = v;
+  // The calculator form sends its result and the visitor's own note, both named "message".
+  const messages = formData.getAll("message").filter((v): v is string => typeof v === "string" && v.trim() !== "");
+  if (messages.length) fields.message = messages.join("\n\n");
 
   const jar = await cookies();
   const pending = getLeadStore();
