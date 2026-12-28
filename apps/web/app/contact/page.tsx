@@ -34,6 +34,7 @@ export default function ContactPage() {
   const guides = getAreas();
   const areas = guides.map((a) => ({
     name: a.name,
+    suits: a.suits,
     nearby: a.nearby.flatMap((slug) => guides.find((g) => g.slug === slug)?.name ?? []),
   }));
   const quick = (

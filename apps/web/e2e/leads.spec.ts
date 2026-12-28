@@ -63,6 +63,26 @@ test("preferred areas: tap several, add a neighbour, search the rest, up to five
   await expect(page).toHaveURL(/\/thank-you\?form=consultation$/);
 });
 
+test("Help me choose suggests areas and fills Preferred areas on the same form", async ({ page }) => {
+  await page.goto("/contact");
+  const form = page.getByTestId("lead-form-consultation");
+  const panel = form.getByTestId("help-me-choose");
+  await expect(panel).toBeHidden();
+  await expect(form.locator('input[name="workArea"]')).toHaveCount(0);
+  await form.getByRole("button", { name: "Not sure? Help me choose" }).click();
+  await panel.getByRole("button", { name: "Hinjewadi" }).click();
+  await expect(panel.getByRole("listitem")).toHaveCount(3);
+  await panel.getByRole("button", { name: "Yes" }).click();
+  await panel.getByRole("button", { name: "Add Mahalunge" }).click();
+  await panel.getByRole("button", { name: "Add Punawale" }).click();
+  await expect(form.locator('input[name="area"]')).toHaveValue("Mahalunge, Punawale");
+  await expect(form.locator('input[name="workArea"]')).toHaveValue("hinjewadi");
+  await expect(form.locator('input[name="newerHomes"]')).toHaveValue("yes");
+  await fillQuick(page, form);
+  await form.getByRole("button", { name: "Request a free call" }).click();
+  await expect(page).toHaveURL(/\/thank-you\?form=consultation$/);
+});
+
 test("calculator form carries the current result as its message", async ({ page }) => {
   await page.goto("/calculators/emi-calculator");
   const form = page.getByTestId("lead-form-calculator");

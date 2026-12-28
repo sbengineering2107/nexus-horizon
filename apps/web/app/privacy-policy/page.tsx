@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ATTRIBUTION_MAX_AGE } from "@/lib/leads/attribution";
 
 /** Change this date whenever the policy text changes. */
-const EFFECTIVE = "22 November 2026";
+const EFFECTIVE = "28 December 2026";
 
 export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage() {
           <p>
             <strong>Details you give us.</strong> When you fill in a form on this website we collect your name and mobile
             number, and anything else you choose to add: email address, the type of property you are looking for,
-            preferred area, budget range, buying timeline, a message, or the calculator result you ask us to review. We
+            preferred areas, where in Pune you work, budget range, buying timeline, a message, or the calculator result you ask us to review. We
             also record that you ticked the consent box, when, and which version of the consent wording you agreed to.
           </p>
           <p>
