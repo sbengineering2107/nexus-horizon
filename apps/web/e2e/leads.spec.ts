@@ -72,6 +72,40 @@ test("calculator form carries the current result as its message", async ({ page 
   await expect(page).toHaveURL(/\/thank-you\?form=calculator$/);
 });
 
+test("every request-a-call form asks the same questions as the contact page", async ({ page }) => {
+  const questions = async (path: string) => {
+    await page.goto(path);
+    const form = page.locator("main form[data-testid^='lead-form']");
+    await expect(form, path).toHaveCount(1);
+    const names = await form
+      .locator("input, select, textarea")
+      .evaluateAll((els) => (els as HTMLInputElement[]).map((el) => el.name).filter((n) => n && !["formType", "sourcePage", "nh_hp_extra"].includes(n)));
+    return [...new Set(names)].sort();
+  };
+  const contact = await questions("/contact");
+  expect(contact).toEqual(["area", "budgetRange", "consent", "email", "message", "name", "phone", "service", "timeline"]);
+  const paths = await page.request.get("/sitemap.xml").then(async (r) => [...(await r.text()).matchAll(/<loc>https?:\/\/[^/]+(\/(?:blog|services|calculators)\/[^<]+)<\/loc>/g)].map((m) => m[1]!));
+  const withForm = paths.filter((p) => !p.startsWith("/blog/category/"));
+  expect(withForm.length).toBeGreaterThanOrEqual(19);
+  for (const path of withForm) expect(await questions(path), path).toEqual(contact);
+});
+
+test("calculator form keeps the result and the visitor's own note", async ({ page }) => {
+  await page.goto("/calculators/emi-calculator");
+  const form = page.getByTestId("lead-form-calculator");
+  await fillQuick(page, form);
+  await form.getByRole("button", { name: "Baner", exact: true }).click();
+  await form.getByText("Add property details").click();
+  await form.getByLabel("Anything else we should know?").fill("Call after 6 pm.");
+  await expect(form).toContainText("Also sent: Anything else we should know?.");
+  const sent = page.waitForRequest((r) => r.method() === "POST" && r.url().includes("/calculators/emi-calculator"));
+  await form.getByRole("button", { name: "Ask an advisor to check this" }).click();
+  const body = (await sent).postData() ?? "";
+  expect(body).toContain("EMI calculator: loan");
+  expect(body).toContain("Call after 6 pm.");
+  await expect(page).toHaveURL(/\/thank-you\?form=calculator$/);
+});
+
 test("fields are checked as you go: error on leaving the field, cleared live once fixed", async ({ page }) => {
   await page.goto("/services/resale");
   const form = page.getByTestId("lead-form-quick");
@@ -213,7 +247,7 @@ test.describe("consultation buttons lead to the forms", () => {
   });
 
   test("no page's consultation button opens WhatsApp", async ({ page }) => {
-    for (const path of ["/", "/services/resale", "/blog", "/blog/baner-vs-wakad", "/about", "/how-we-work", "/faq", "/calculators/emi-calculator", "/pune"]) {
+    for (const path of ["/", "/services/resale", "/blog", "/blog/baner-vs-wakad", "/about", "/how-we-work", "/faq", "/calculators", "/calculators/emi-calculator", "/pune"]) {
       await page.goto(path);
       const hrefs = await page
         .locator("main a")

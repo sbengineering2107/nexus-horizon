@@ -20,9 +20,9 @@ type Props = {
   /** Pre-selected service; when set, the service is fixed by the page and sent as a hidden field. */
   service?: string;
   services?: Option[];
-  /** Area guides with their neighbours, for "Preferred areas" (consultation form). */
+  /** Area guides with their neighbours, for "Preferred areas" (every form except site visits). */
   areas?: AreaOption[];
-  /** Calculator summary sent as the message (calculator form). */
+  /** Calculator summary sent with the message (calculator form); the visitor's own note is added to it. */
   message?: string;
   submitLabel?: string;
   /** Compact layout for asides. */
@@ -110,7 +110,8 @@ async function sendLead(prev: FormState, data: FormData): Promise<FormState> {
 }
 
 /**
- * One form for every lead entry point (redesign guide section 16). Name, mobile number and the
+ * One form for every lead entry point (redesign guide section 16), with the same questions wherever
+ * a call is requested; only the site-visit form is shorter. Name, mobile number and the
  * approved consent stay visible; the optional details sit behind "Add property details" and keep
  * their values when collapsed. Each field is checked as the visitor leaves it and re-checked live
  * while they fix it, using the server's own rules and wording; the server validates again. On a
@@ -119,7 +120,7 @@ async function sendLead(prev: FormState, data: FormData): Promise<FormState> {
 export function LeadForm({ formType, sourcePage, service, services, areas, message, submitLabel, compact, project, label, sendsNote }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(sendLead, { status: "idle" });
   const { chat } = usePageWhatsApp();
-  const full = formType === "consultation";
+  const full = formType !== "site-visit";
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const detailsId = useId();
@@ -135,22 +136,20 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
   const [filled, setFilled] = useState<string[]>([]);
 
   const showServiceSelect = !service && Boolean(services);
-  const hasDetails = full || showServiceSelect;
 
   // Fields this form actually shows, in screen order (for "focus the first problem").
   const checked: FieldName[] = full
-    ? ["name", "phone", "email", "service", "area", "budgetRange", "timeline", "message", "consent"]
-    : showServiceSelect
-      ? ["name", "phone", "service", "consent"]
-      : ["name", "phone", "consent"];
+    ? ["name", "phone", "area", "email", ...(showServiceSelect ? (["service"] as const) : []), "budgetRange", "timeline", "message", "consent"]
+    : ["name", "phone", "consent"];
 
   const describeFilled = () => {
     const form = formRef.current;
     if (!form) return;
     const names: string[] = [];
     for (const n of OPTIONAL) {
-      const el = form.elements.namedItem(n);
-      if (el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.type !== "hidden")) {
+      // The calculator form also has a hidden "message" (the result), so look past hidden inputs.
+      const el = form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`[name="${n}"]:not([type="hidden"])`);
+      if (el) {
         if (el.value.trim() !== "") names.push(form.querySelector(`label[for="${el.id}"]`)?.firstChild?.textContent?.trim() ?? n);
       }
     }
@@ -332,7 +331,7 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
 
       {full && areas && <AreaPicker areas={areas} error={errors.area} />}
 
-      {hasDetails && (
+      {full && (
         <div>
           <details
             open={detailsOpen}
@@ -350,12 +349,10 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
               <span className="font-normal text-slate">(optional)</span>
             </summary>
           <div id={detailsId} className="mt-3">
-            <div className={full && !compact ? "grid gap-5 sm:grid-cols-2" : "space-y-4"}>
-              {full && (
-                <Field label="Email" name="email" error={errors.email} optional>
-                  {(p) => <input {...p} name="email" type="email" maxLength={120} autoComplete="email" className="nh-field" />}
-                </Field>
-              )}
+            <div className={compact ? "space-y-4" : "grid gap-5 sm:grid-cols-2"}>
+              <Field label="Email" name="email" error={errors.email} optional>
+                {(p) => <input {...p} name="email" type="email" maxLength={120} autoComplete="email" className="nh-field" />}
+              </Field>
               {showServiceSelect && (
                 <Field label="What are you looking for?" name="service" error={errors.service} optional>
                   {(p) => (
@@ -370,42 +367,36 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
                   )}
                 </Field>
               )}
-              {full && (
-                <Field label="Budget" name="budgetRange" error={errors.budgetRange} optional>
-                  {(p) => (
-                    <select {...p} name="budgetRange" defaultValue="" className="nh-field">
-                      <option value="">Prefer to discuss</option>
-                      {BUDGETS.map((b) => (
-                        <option key={b.value} value={b.value}>
-                          {b.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-              )}
-              {full && (
-                <Field label="When do you plan to buy?" name="timeline" error={errors.timeline} optional>
-                  {(p) => (
-                    <select {...p} name="timeline" defaultValue="" className="nh-field">
-                      <option value="">Not decided</option>
-                      {TIMELINES.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-              )}
+              <Field label="Budget" name="budgetRange" error={errors.budgetRange} optional>
+                {(p) => (
+                  <select {...p} name="budgetRange" defaultValue="" className="nh-field">
+                    <option value="">Prefer to discuss</option>
+                    {BUDGETS.map((b) => (
+                      <option key={b.value} value={b.value}>
+                        {b.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+              <Field label="When do you plan to buy?" name="timeline" error={errors.timeline} optional>
+                {(p) => (
+                  <select {...p} name="timeline" defaultValue="" className="nh-field">
+                    <option value="">Not decided</option>
+                    {TIMELINES.map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
             </div>
-            {full && (
-              <div className="mt-5">
-                <Field label="Anything else we should know?" name="message" error={errors.message} optional>
-                  {(p) => <textarea {...p} name="message" rows={4} maxLength={2000} className="nh-field" />}
-                </Field>
-              </div>
-            )}
+            <div className="mt-5">
+              <Field label="Anything else we should know?" name="message" error={errors.message} optional>
+                {(p) => <textarea {...p} name="message" rows={4} maxLength={2000 - (message ? message.length + 2 : 0)} className="nh-field" />}
+              </Field>
+            </div>
           </div>
           </details>
           <p className="mt-1 text-sm text-slate" aria-live="polite">

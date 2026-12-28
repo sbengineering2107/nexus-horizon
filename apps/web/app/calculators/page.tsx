@@ -3,6 +3,7 @@ import { getTools } from "@/lib/content/tools";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/shared/page-header";
 import { ToolCard } from "@/components/tools/tool-card";
+import { CtaBand } from "@/components/shared/cta-band";
 import { Boundary } from "@/components/shared/links";
 
 const GROUPS = [
@@ -57,6 +58,11 @@ export default function ToolsPage() {
           </section>
         </div>
       ))}
+      <CtaBand
+        pagePath="/calculators"
+        heading="Want an advisor to check your numbers?"
+        text="Tell us your budget and what you are looking for. Consultations are always free."
+      />
     </>
   );
 }

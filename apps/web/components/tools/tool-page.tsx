@@ -9,6 +9,8 @@ import { LoanGuide } from "./loan-guide";
 import { postsRelatedTo } from "@/lib/content/blog";
 import { RelatedGuides } from "@/components/blog/related-guides";
 import { CalcSummaryProvider } from "./calc-summary";
+import { getAreaOptions } from "@/lib/content/area-options";
+import { getServices } from "@/lib/content/services";
 import { CalculatorLeadForm } from "@/components/leads/calculator-lead-form";
 import { leadsEnabled } from "@/lib/leads/store";
 import { Boundary } from "@/components/shared/links";
@@ -76,10 +78,14 @@ export function ToolPage({ tool, children, explainer }: { tool: Tool; children: 
                 </h2>
                 <p className="mt-2 text-slate">
                   Leave your number and we&apos;ll call you back. Your current result is sent along, so you won&apos;t have
-                  to explain it again.
+                  to explain it again. Only your name and mobile number are required.
                 </p>
               </div>
-              <CalculatorLeadForm sourcePage={path} />
+              <CalculatorLeadForm
+                sourcePage={path}
+                services={getServices().map((s) => ({ value: s.slug, label: s.title }))}
+                areas={getAreaOptions()}
+              />
             </section>
           )}
         </CalcSummaryProvider>

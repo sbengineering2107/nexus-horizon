@@ -1,11 +1,12 @@
 import { getServices, type ServiceSlug } from "@/lib/content/services";
+import { getAreaOptions } from "@/lib/content/area-options";
 import { whatsappChatHref } from "@/lib/cta";
 import { LeadForm } from "./lead-form";
 
 /**
  * Inline "Request a free call" form for service pages and guides: one per page, in normal flow.
- * With a service it is sent along (the page sets it); without one the visitor can choose it
- * under "Add property details".
+ * Asks the same questions as the contact page. With a service it is sent along (the page sets it);
+ * without one the visitor can choose it under "Add property details".
  */
 export function CallBackBox({ path, service, intro, heading = "Request a free call" }: { path: string; service?: ServiceSlug; intro: string; heading?: string }) {
   const services = getServices().map((s) => ({ value: s.slug, label: s.title }));
@@ -15,14 +16,14 @@ export function CallBackBox({ path, service, intro, heading = "Request a free ca
       <h2 id="call-back-heading" className="t-h3">
         {heading}
       </h2>
-      <p className="mt-2 text-slate">{intro}</p>
+      <p className="mt-2 text-slate">{intro} Only your name and mobile number are required.</p>
       {chosen && (
         <p className="t-meta mt-2 text-slate">
           About: <span className="font-semibold text-navy">{chosen.label}</span>
         </p>
       )}
       <div className="mt-5">
-        <LeadForm formType="quick" sourcePage={path} service={service} services={service ? undefined : services} compact />
+        <LeadForm formType="quick" sourcePage={path} service={service} services={service ? undefined : services} areas={getAreaOptions()} compact />
       </div>
       <p className="mt-5 border-t border-line pt-4 text-sm text-slate">
         Prefer chat?{" "}
