@@ -29,10 +29,36 @@ test("contact page consultation form sends the optional details too", async ({ p
   await form.getByText("Add property details").click();
   await form.getByRole("textbox", { name: "Email (optional)" }).fill("asha@example.com");
   await form.getByLabel("What are you looking for?").selectOption("new-projects");
-  await form.getByLabel("Preferred area").selectOption("Baner");
   await form.getByLabel("Budget").selectOption("50l-1cr");
   await form.getByLabel("When do you plan to buy?").selectOption("3-months");
   await form.getByLabel("Anything else we should know?").fill("2 BHK near the metro, please.");
+  await form.getByRole("button", { name: "Request a free call" }).click();
+  await expect(page).toHaveURL(/\/thank-you\?form=consultation$/);
+});
+
+test("preferred areas: tap several, add a neighbour, search the rest, up to five", async ({ page }) => {
+  await page.goto("/contact");
+  const form = page.getByTestId("lead-form-consultation");
+  const picker = form.getByTestId("area-picker");
+  const value = form.locator('input[name="area"]');
+  await expect(picker.getByRole("group", { name: "Nearby areas" })).toHaveCount(0);
+  await picker.getByRole("button", { name: "Baner", exact: true }).click();
+  await picker.getByRole("button", { name: "Wakad", exact: true }).click();
+  await expect(value).toHaveValue("Baner, Wakad");
+  await picker.getByRole("group", { name: "Nearby areas" }).getByRole("button", { name: "Add Aundh" }).click();
+  await expect(picker.getByRole("button", { name: "Aundh", exact: true })).toBeFocused();
+  // Enter picks the first match and does not send the form.
+  const search = picker.getByLabel("Search all areas");
+  await search.fill("warj");
+  await search.press("Enter");
+  await expect(value).toHaveValue("Baner, Wakad, Aundh, Warje");
+  await expect(page).toHaveURL(/\/contact$/);
+  await picker.getByRole("button", { name: "Kharadi", exact: true }).click();
+  await expect(picker).toContainText("5 picked, the most you can choose");
+  await expect(picker.getByRole("button", { name: "Hadapsar", exact: true })).toBeDisabled();
+  await picker.getByRole("button", { name: "Warje", exact: true }).click();
+  await expect(value).toHaveValue("Baner, Wakad, Aundh, Kharadi");
+  await fillQuick(page, form);
   await form.getByRole("button", { name: "Request a free call" }).click();
   await expect(page).toHaveURL(/\/thank-you\?form=consultation$/);
 });

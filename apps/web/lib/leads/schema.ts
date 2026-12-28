@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 import { FORM_TYPES, SERVICE_SLUGS } from "@nh/db/constants";
+import { MAX_AREAS, splitAreas } from "./areas";
 import { BUDGETS, TIMELINES } from "./options";
 
 /*
@@ -43,7 +44,13 @@ export const leadSchema = z.object({
   ),
   email: optional(z.email("Please check the email address").check(z.maxLength(120))),
   service: optional(z.enum(SERVICE_SLUGS, "Please choose a service from the list")),
-  area: optional(z.string().check(z.maxLength(60))),
+  /** One or more area names, "Baner, Wakad". */
+  area: optional(
+    z.string().check(
+      z.maxLength(160),
+      z.refine((v) => splitAreas(v).length <= MAX_AREAS, `Please pick up to ${MAX_AREAS} areas`),
+    ),
+  ),
   budgetRange: optional(z.enum(values(BUDGETS), "Please choose a budget from the list")),
   timeline: optional(z.enum(values(TIMELINES), "Please choose a timeline from the list")),
   message: optional(z.string().check(z.maxLength(2000, "Please keep the message under 2,000 characters"))),

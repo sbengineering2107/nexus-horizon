@@ -31,9 +31,11 @@ const MAPS = siteConfig.mapsUrl;
 export default function ContactPage() {
   const enabled = leadsEnabled();
   const services = getServices().map((s) => ({ value: s.slug, label: s.title }));
-  const areas = getAreas()
-    .map((a) => ({ value: a.slug, label: a.name }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+  const guides = getAreas();
+  const areas = guides.map((a) => ({
+    name: a.name,
+    nearby: a.nearby.flatMap((slug) => guides.find((g) => g.slug === slug)?.name ?? []),
+  }));
   const quick = (
     <div className="flex flex-wrap gap-3">
       <a href={whatsappChatHref("/contact")} target="_blank" rel="noopener" className="nh-btn nh-btn-tint min-w-0 flex-1 sm:flex-none">
