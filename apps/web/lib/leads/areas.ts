@@ -3,8 +3,8 @@
  * "Baner, Wakad", in the lead's existing `area` column; the CRM splits it on the comma.
  */
 
-/** nearby holds names, not slugs. */
-export type AreaOption = { name: string; nearby: string[] };
+/** nearby holds names, not slugs; suits is the guide's "who it suits" line. */
+export type AreaOption = { name: string; nearby: string[]; suits?: string };
 
 export const MAX_AREAS = 5;
 /** Shown before searching: enough to start with, few enough to keep the form short on a phone. */

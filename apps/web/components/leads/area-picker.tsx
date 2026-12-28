@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { HelpMeChoose } from "@/components/leads/help-me-choose";
 import { MAX_AREAS, STARTER_AREAS, nearbyAreas, searchAreas, type AreaOption } from "@/lib/leads/areas";
 
 /**
@@ -100,6 +101,7 @@ export function AreaPicker({ areas, error }: { areas: AreaOption[]; error?: stri
           {found.length === 0 && <p className="text-sm text-slate">No matching area. Add it under &quot;Anything else we should know?&quot;</p>}
         </div>
       )}
+      <HelpMeChoose areas={areas} picked={picked} onToggle={toggle} />
       {error && (
         <p data-field-error="area" className="mt-1.5 text-sm font-semibold text-error">
           {error}

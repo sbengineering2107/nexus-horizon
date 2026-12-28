@@ -44,6 +44,20 @@ describe("processLead", () => {
     expect(saved).toMatchObject({ formType: "site-visit", project: "riverstone-heights", visitDate: "2026-12-20" });
   });
 
+  test("Help me choose answers are saved with the buyer's message", async () => {
+    const saved: (string | undefined | null)[] = [];
+    const deps = { store: { insertLead: async (v: NewLead) => void saved.push(v.message) }, now, attribution: {} };
+    await processLead({ ...form, message: "2 BHK", workArea: "hinjewadi", newerHomes: "yes" }, deps);
+    await processLead({ ...form, workArea: "city-centre", newerHomes: "any" }, deps);
+    await processLead(form, deps);
+    expect(saved).toEqual([
+      "2 BHK\n\nHelp me choose: Works in Hinjewadi, wants newer housing.",
+      "Help me choose: Works in the city centre, no preference on newer housing.",
+      undefined,
+    ]);
+    expect((await processLead({ ...form, workArea: "mars" }, deps)).status).toBe("invalid");
+  });
+
   test("rejects a malformed project or visit date", async () => {
     const store = { insertLead: async () => {} };
     const bad = await processLead({ ...form, formType: "site-visit", project: "Bad Slug!", visitDate: "20-12-2026" }, { store, now, attribution: {} });

@@ -1,5 +1,6 @@
 import { FORM_TYPES } from "@nh/db/constants";
 import type { LeadStore } from "@nh/db";
+import { choosingNote } from "./choose";
 import { leadSchema } from "./schema";
 import { CONSENT_VERSION, type FormType } from "./submit-text";
 import type { Attribution } from "./attribution";
@@ -41,7 +42,9 @@ export async function processLead(fields: Record<string, unknown>, { store, now,
     console.error("[leads] no database configured");
     return { status: "failed" };
   }
-  const d = parsed.data;
+  // The "Help me choose" answers travel with the message, so the email alert and the CRM show them.
+  const { workArea, newerHomes, ...rest } = parsed.data;
+  const d = { ...rest, message: [rest.message, choosingNote(workArea, newerHomes)].filter(Boolean).join("\n\n") || undefined };
   try {
     await store.insertLead({
       name: d.name,
