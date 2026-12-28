@@ -1,6 +1,7 @@
 import * as z from "zod/mini";
 import { FORM_TYPES, SERVICE_SLUGS } from "@nh/db/constants";
 import { MAX_AREAS, splitAreas } from "./areas";
+import { WORK_AREAS } from "./choose";
 import { BUDGETS, TIMELINES } from "./options";
 
 /*
@@ -54,6 +55,9 @@ export const leadSchema = z.object({
   budgetRange: optional(z.enum(values(BUDGETS), "Please choose a budget from the list")),
   timeline: optional(z.enum(values(TIMELINES), "Please choose a timeline from the list")),
   message: optional(z.string().check(z.maxLength(2000, "Please keep the message under 2,000 characters"))),
+  /** Answers from "Help me choose", when the buyer used it. */
+  workArea: optional(z.enum(values(WORK_AREAS))),
+  newerHomes: optional(z.enum(["yes", "any"])),
   /** Project slug, sent by the site-visit form on a project page. */
   project: optional(z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), z.maxLength(80))),
   visitDate: optional(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/, "Please choose a date"))),
