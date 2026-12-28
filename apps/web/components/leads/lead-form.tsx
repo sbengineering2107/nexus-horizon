@@ -8,6 +8,8 @@ import { formatPhone, validateField, validateFields, type FieldName } from "@/li
 import { callHref } from "@/lib/contact-links-client";
 import { siteConfig } from "@/site.config";
 import { usePageWhatsApp } from "@/components/contact/page-messages";
+import { AreaPicker } from "@/components/leads/area-picker";
+import type { AreaOption } from "@/lib/leads/areas";
 import type { FormType } from "@/lib/leads/submit-text";
 
 type Option = { value: string; label: string };
@@ -18,7 +20,8 @@ type Props = {
   /** Pre-selected service; when set, the service is fixed by the page and sent as a hidden field. */
   service?: string;
   services?: Option[];
-  areas?: Option[];
+  /** Area guides with their neighbours, for "Preferred areas" (consultation form). */
+  areas?: AreaOption[];
   /** Calculator summary sent as the message (calculator form). */
   message?: string;
   submitLabel?: string;
@@ -327,6 +330,8 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
         )}
       </div>
 
+      {full && areas && <AreaPicker areas={areas} error={errors.area} />}
+
       {hasDetails && (
         <div>
           <details
@@ -359,20 +364,6 @@ export function LeadForm({ formType, sourcePage, service, services, areas, messa
                       {services!.map((s) => (
                         <option key={s.value} value={s.value}>
                           {s.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-              )}
-              {full && areas && (
-                <Field label="Preferred area" name="area" error={errors.area} optional>
-                  {(p) => (
-                    <select {...p} name="area" defaultValue="" className="nh-field">
-                      <option value="">Open to suggestions</option>
-                      {areas.map((a) => (
-                        <option key={a.value} value={a.label}>
-                          {a.label}
                         </option>
                       ))}
                     </select>
