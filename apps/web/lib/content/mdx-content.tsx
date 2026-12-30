@@ -31,6 +31,7 @@ function textOf(node: React.ReactNode): string {
 /** Internal links use next/link (prefetch); anything else opens normally. */
 function MdxLink({ href = "", ...rest }: React.ComponentProps<"a">) {
   if (href.startsWith("/") || href.startsWith("#")) return <Link href={href} {...rest} />;
+  if (href.startsWith("tel:")) return <a href={href} {...rest} />;
   return <a href={href} rel="noopener" target="_blank" {...rest} />;
 }
 
