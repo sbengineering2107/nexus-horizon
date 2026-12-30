@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { CATEGORIES, getPost, getPosts, getPostsByCategory, morePosts, postsRelatedTo } from "@/lib/content/blog";
@@ -52,6 +52,15 @@ describe("blog content", () => {
       expect(body, p.slug).not.toMatch(/^# /m);
       expect(body.toLowerCase(), p.slug).not.toContain("placeholder");
       expect(body, p.slug).not.toMatch(/\[(TODO|TBD)/i);
+    }
+  });
+
+  test("a guide's video and poster files exist and stay small", () => {
+    const withVideo = getPosts().filter((p) => p.video);
+    expect(withVideo.length).toBeGreaterThan(0);
+    for (const p of withVideo) {
+      expect(statSync(join(process.cwd(), "public", p.video!.src)).size, p.slug).toBeLessThan(4_000_000);
+      expect(statSync(join(process.cwd(), "public", p.video!.poster)).size, p.slug).toBeLessThan(200_000);
     }
   });
 

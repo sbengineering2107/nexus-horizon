@@ -7,12 +7,14 @@ import type {
   Place,
   RealEstateAgent,
   Service as SchemaService,
+  VideoObject,
   WebApplication,
   WebSite,
   WithContext,
 } from "schema-dts";
 import { siteConfig } from "@/site.config";
 import type { Service } from "@/lib/content/services";
+import type { PostVideo } from "@/lib/content/blog";
 import { absoluteUrl } from "./metadata";
 import { getAreas } from "@/lib/content/areas";
 
@@ -169,6 +171,21 @@ export function blogPostingJsonLd(p: {
     inLanguage: "en-IN",
     image: `${siteConfig.url}/og-image.png`,
     author: { "@type": "Organization", name: `${siteConfig.name} team`, url: siteConfig.url },
+    publisher: { "@id": orgId() },
+  };
+}
+
+export function videoJsonLd(v: PostVideo, published: string): WithContext<VideoObject> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: v.title,
+    description: v.description,
+    thumbnailUrl: absoluteUrl(v.poster),
+    contentUrl: absoluteUrl(v.src),
+    uploadDate: `${published.slice(0, 10)}T00:00:00+05:30`,
+    duration: `PT${v.seconds}S`,
+    inLanguage: "en-IN",
     publisher: { "@id": orgId() },
   };
 }

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests inspect loosely-typed JSON-LD output */
 import { describe, expect, test } from "vitest";
-import { breadcrumbJsonLd, faqJsonLd, organizationJsonLd, serviceJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
+import { breadcrumbJsonLd, faqJsonLd, organizationJsonLd, serviceJsonLd, videoJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { getService } from "@/lib/content/services";
 import { siteConfig } from "@/site.config";
 
@@ -45,6 +45,11 @@ describe("JSON-LD builders", () => {
     expect(s["@type"]).toBe("Service");
     expect(s.url).toBe(`${siteConfig.url}/services/resale`);
     expect(s.provider["@id"]).toBe(`${siteConfig.url}/#organization`);
+  });
+
+  test("video has absolute file URLs, a length and an upload time in IST", () => {
+    const v = videoJsonLd({ src: "/video/a.mp4", poster: "/video/a.jpg", title: "t", description: "d", seconds: 28, width: 1, height: 1 }, "2026-12-30T00:00:00.000Z") as Record<string, any>;
+    expect(v).toMatchObject({ "@type": "VideoObject", contentUrl: `${siteConfig.url}/video/a.mp4`, thumbnailUrl: `${siteConfig.url}/video/a.jpg`, duration: "PT28S", uploadDate: "2026-12-30T00:00:00+05:30" });
   });
 
   test("FAQ maps questions to accepted answers", () => {

@@ -84,3 +84,15 @@ test("each page type has its own generated share image", async ({ page, request 
     expect(res.headers()["content-type"]).toBe("image/png");
   }
 });
+
+test("the cheap, fast or good guide has its video and an interactive diagram", async ({ page, request }) => {
+  await page.goto("/blog/cheap-fast-or-good-flat-pune");
+  const src = await page.getByTestId("guide-video").locator("source").getAttribute("src");
+  expect((await request.get(src!)).headers()["content-type"]).toBe("video/mp4");
+  expect(await ld(page)).toContain('"VideoObject"');
+  const diagram = page.getByTestId("pick-two");
+  await expect(diagram).toContainText("older resale flat");
+  await diagram.getByRole("button", { name: "Cheap + good" }).click();
+  await expect(diagram).toContainText("under-construction flat");
+  await expect(diagram.getByRole("button", { name: "Cheap + good" })).toHaveAttribute("aria-pressed", "true");
+});

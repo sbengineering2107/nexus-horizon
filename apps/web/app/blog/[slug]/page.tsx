@@ -8,7 +8,7 @@ import { getTool } from "@/lib/content/tools";
 import { MdxContent } from "@/lib/content/mdx-content";
 import { officialSources, shortUrl, sourceName } from "@/lib/content/official-sources";
 import { absoluteUrl, buildMetadata } from "@/lib/seo/metadata";
-import { blogPostingJsonLd } from "@/lib/seo/jsonld";
+import { blogPostingJsonLd, videoJsonLd } from "@/lib/seo/jsonld";
 import { consultationHref, whatsappChatHref } from "@/lib/cta";
 import { tocFromMarkdown } from "@/lib/content/toc";
 import { ARTICLE_FORM_INTRO, ARTICLE_NEXT } from "@/lib/content/article-next";
@@ -17,6 +17,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { FaqList } from "@/components/shared/faq-list";
 import { dateFmt, postDate } from "@/components/blog/post-card";
+import { GuideVideo } from "@/components/blog/guide-video";
 import { PostGrid } from "@/components/blog/post-grid";
 import { ArticleContents } from "@/components/blog/article-contents";
 import { CallBackBox } from "@/components/leads/call-back-box";
@@ -87,6 +88,7 @@ export default async function PostPage({ params }: Props) {
           wordCount: p.metadata.wordCount,
         })}
       />
+      {p.video && <JsonLd data={videoJsonLd(p.video, p.published)} />}
       <section className="bg-white">
         <div className="nh-wrap pt-6 pb-8 md:pt-8">
           <Breadcrumbs
@@ -125,6 +127,7 @@ export default async function PostPage({ params }: Props) {
             <ArticleContents items={toc} />
           </aside>
           <article className="min-w-0 lg:col-start-1 lg:row-start-1">
+            {p.video && <GuideVideo video={p.video} />}
             <div className="prose-nh">
               <MdxContent code={p.body} />
             </div>

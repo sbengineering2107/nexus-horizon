@@ -19,6 +19,10 @@ describe("llms-full.txt", () => {
     expect(text.toLowerCase()).not.toContain("placeholder");
   });
 
+  test("leaves out interactive component tags", () => {
+    expect(text).not.toMatch(/^<[A-Z]/m);
+  });
+
   test("keeps exactly one top-level heading", () => {
     expect(text.match(/^# /gm)).toHaveLength(1);
   });

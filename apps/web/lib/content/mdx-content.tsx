@@ -3,6 +3,7 @@ import Link from "next/link";
 import { isValidElement } from "react";
 import { uniqueSlugger } from "@/lib/slug";
 import { ScrollTable } from "@/components/shared/scroll-table";
+import { PickTwo } from "@/components/blog/pick-two";
 
 type MdxComponents = Record<string, React.ComponentType<Record<string, unknown>>>;
 const cache = new Map<string, React.FC<{ components?: MdxComponents }>>();
@@ -53,6 +54,6 @@ export function MdxContent({ code }: { code: string }) {
       {children}
     </h2>
   );
-  const components = { a: MdxLink, table: MdxTable, h2: H2 } as unknown as MdxComponents;
+  const components = { a: MdxLink, table: MdxTable, h2: H2, PickTwo } as unknown as MdxComponents;
   return getMdxComponent(code)({ components });
 }
