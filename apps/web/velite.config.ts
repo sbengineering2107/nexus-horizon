@@ -112,6 +112,7 @@ type Node = {
 /** Per-article captions and corner labels, keyed by file name without extension. */
 const ARTICLE: Record<string, { captions?: string[]; corner?: string }> = {
   "new-vs-ready-to-move-vs-resale-flat-pune": { corner: "Factor" },
+  "buy-a-flat-in-pune-now-or-wait": { captions: ["Price plus extra rent for each handover date"] },
   "cheap-fast-or-good-flat-pune": { corner: "Factor" },
   "rental-yield-in-pune": {
     captions: ["Market evidence: rental yield in Pune", "Annual costs in the worked example", "Historical growth by micro-market, 2021–24"],

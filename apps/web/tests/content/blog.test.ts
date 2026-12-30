@@ -5,6 +5,7 @@ import { CATEGORIES, getPost, getPosts, getPostsByCategory, morePosts, postsRela
 import { getAreas } from "@/lib/content/areas";
 import { getServices } from "@/lib/content/services";
 import { getTools } from "@/lib/content/tools";
+import { siteConfig } from "@/site.config";
 
 const dir = join(process.cwd(), "content/blog");
 const raw = (slug: string) => readFileSync(join(dir, `${slug}.mdx`), "utf8");
@@ -32,6 +33,8 @@ describe("blog content", () => {
       "/pune",
       "/calculators",
       "/blog",
+      "/contact",
+      "/how-we-work",
       ...getServices().map((s) => `/services/${s.slug}`),
       ...getAreas().map((a) => `/pune/${a.slug}`),
       ...getTools().map((t) => `/calculators/${t.slug}`),
@@ -61,6 +64,12 @@ describe("blog content", () => {
     for (const p of withVideo) {
       expect(statSync(join(process.cwd(), "public", p.video!.src)).size, p.slug).toBeLessThan(4_000_000);
       expect(statSync(join(process.cwd(), "public", p.video!.poster)).size, p.slug).toBeLessThan(200_000);
+    }
+  });
+
+  test("phone links in articles use the firm's own number", () => {
+    for (const p of getPosts()) {
+      for (const [, tel] of raw(p.slug).matchAll(/\]\(tel:([^)]*)\)/g)) expect(tel, p.slug).toBe(siteConfig.phone.replace(/\s/g, ""));
     }
   });
 
