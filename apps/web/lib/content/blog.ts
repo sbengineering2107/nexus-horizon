@@ -4,6 +4,17 @@ import type { ToolSlug } from "./tools";
 
 export type CategoryId = "buying-guides" | "costs-and-loans" | "area-comparisons" | "commercial-and-investment";
 
+export type PostVideo = {
+  src: string;
+  poster: string;
+  title: string;
+  /** What the video shows, for readers who can't watch it and for search. */
+  description: string;
+  seconds: number;
+  width: number;
+  height: number;
+};
+
 export type Post = {
   slug: string;
   title: string;
@@ -16,6 +27,7 @@ export type Post = {
   related: { services: ServiceSlug[]; areas: string[]; tools: ToolSlug[] };
   faqs: { q: string; a: string }[];
   sources: string[];
+  video?: PostVideo;
   metadata: { readingTime: number; wordCount: number };
   /** Compiled MDX function body; render with <MdxContent code={body} />. */
   body: string;

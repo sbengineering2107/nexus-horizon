@@ -1,6 +1,7 @@
 /** Each guide's closing next step (redesign guide sections 10 and 11). */
 export const ARTICLE_NEXT: Record<string, { label: string; links: { href: string; text: string }[] }> = {
   "new-vs-ready-to-move-vs-resale-flat-pune": { label: "Compare services", links: [{ href: "/services", text: "Compare our four services" }] },
+  "cheap-fast-or-good-flat-pune": { label: "Compare the three routes", links: [{ href: "/blog/new-vs-ready-to-move-vs-resale-flat-pune", text: "Under-construction, ready-to-move or resale" }] },
   "how-to-check-a-project-on-maharera": { label: "Discuss a new project", links: [{ href: "/services/new-projects", text: "New Project Advisory" }] },
   "resale-flat-document-checklist-pune": { label: "Review the resale process", links: [{ href: "/services/resale", text: "Resale & Secondary Market" }] },
   "how-to-improve-home-loan-eligibility": {
@@ -28,6 +29,7 @@ export const ARTICLE_NEXT: Record<string, { label: string; links: { href: string
 
 /** Intro line for the inline callback form, written for the guide's reader. */
 export const ARTICLE_FORM_INTRO: Record<string, string> = {
+  "cheap-fast-or-good-flat-pune": "Not sure which two to pick? Tell an advisor your budget and move-in date. Consultations are always free.",
   "office-space-lease-terms-pune": "Looking for office space in Pune? An advisor can walk you through the terms before you sign.",
   "rental-yield-in-pune": "Weighing a flat as an investment? An advisor can check the numbers for a specific property.",
 };

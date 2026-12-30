@@ -1,5 +1,6 @@
 /** Tinted action labels that name each guide's destination (redesign guide v2, sections 04A and 08). */
 export const GUIDE_ACTION: Record<string, string> = {
+  "cheap-fast-or-good-flat-pune": "See which two you can get",
   "new-vs-ready-to-move-vs-resale-flat-pune": "Compare the three buying routes",
   "how-to-check-a-project-on-maharera": "Read the MahaRERA guide",
   "resale-flat-document-checklist-pune": "View the resale checklist",

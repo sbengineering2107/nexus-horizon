@@ -7,12 +7,12 @@ import { GENERAL_FAQS, PRINCIPLES, STEPS, type Faq } from "@/lib/content/company
 import { officialSources } from "@/lib/content/official-sources";
 import { absoluteUrl } from "./metadata";
 
-/** Root-relative markdown links become absolute; placeholder notes are dropped. */
+/** Root-relative markdown links become absolute; placeholder notes and interactive components are dropped. */
 function clean(md: string): string {
   return md
     .replace(/\]\((\/[^)\s]*)\)/g, (_, path: string) => `](${absoluteUrl(path)})`)
     .split("\n")
-    .filter((l) => !/placeholder/i.test(l))
+    .filter((l) => !/placeholder/i.test(l) && !/^<[A-Z]\w* \/>$/.test(l.trim()))
     .join("\n")
     .trim();
 }

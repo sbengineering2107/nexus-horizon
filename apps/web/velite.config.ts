@@ -72,6 +72,18 @@ const posts = defineCollection({
       .default({ services: [], areas: [], tools: [] }),
     faqs: s.array(s.object({ q: s.string().min(5), a: s.string().min(20) })).min(3).max(6),
     sources: s.array(s.string().url()).min(2),
+    /** The guide's own short video, shown above the article (files in public/video). */
+    video: s
+      .object({
+        src: s.string().regex(/^\/video\/[a-z0-9-]+\.mp4$/),
+        poster: s.string().regex(/^\/video\/[a-z0-9-]+\.jpg$/),
+        title: s.string().min(10).max(100),
+        description: s.string().min(40).max(500),
+        seconds: s.number().int().positive(),
+        width: s.number().int().positive(),
+        height: s.number().int().positive(),
+      })
+      .optional(),
     metadata: s.metadata(),
     body: s.mdx(),
     /** Markdown source, for llms-full.txt. */
@@ -100,6 +112,7 @@ type Node = {
 /** Per-article captions and corner labels, keyed by file name without extension. */
 const ARTICLE: Record<string, { captions?: string[]; corner?: string }> = {
   "new-vs-ready-to-move-vs-resale-flat-pune": { corner: "Factor" },
+  "cheap-fast-or-good-flat-pune": { corner: "Factor" },
   "rental-yield-in-pune": {
     captions: ["Market evidence: rental yield in Pune", "Annual costs in the worked example", "Historical growth by micro-market, 2021–24"],
   },
