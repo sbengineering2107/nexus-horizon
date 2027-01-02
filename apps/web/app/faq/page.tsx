@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FEES_PATH, VERIFY_PATH } from "@/site.config";
 import { getServices } from "@/lib/content/services";
 import { GENERAL_FAQS } from "@/lib/content/company";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -57,7 +58,17 @@ export default function FaqPage() {
       </PageHeader>
       <div className="nh-wrap nh-section">
         <div className="max-w-(--nh-read) space-y-14">
-          <FaqList faqs={GENERAL_FAQS} heading="Working with us" id="faq-general" jsonLd={false} />
+          <FaqList faqs={GENERAL_FAQS} heading="Working with us" id="faq-general" jsonLd={false}>
+            <p className="mt-2 text-slate">
+              <Link href={FEES_PATH} className="nh-link">
+                How we are paid
+              </Link>{" "}
+              ·{" "}
+              <Link href={VERIFY_PATH} className="nh-link">
+                Check our registration
+              </Link>
+            </p>
+          </FaqList>
           {services.map((s) => (
             <FaqList key={s.slug} faqs={s.faqs} heading={s.title} id={`faq-${s.slug}`} jsonLd={false}>
               <p className="mt-2 text-slate">

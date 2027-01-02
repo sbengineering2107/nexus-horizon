@@ -125,7 +125,7 @@ export function SiteFooter() {
                 <a href={siteConfig.mapsUrl} target="_blank" rel="noopener" className={rowClass}>
                   <span className="text-gold">{icon("M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6")}</span>
                   <address className="not-italic">
-                    <span className="block text-sm text-white/70">Office (opens Google Maps)</span>
+                    <span className="block text-sm text-white/70">View on Google Maps</span>
                     <span className="v block font-semibold">{addressLine()}</span>
                   </address>
                 </a>
@@ -142,6 +142,9 @@ export function SiteFooter() {
                 </li>
               )}
             </ul>
+            <p data-testid="footer-enquiries" className="mt-3 text-[0.9375rem] text-white/80">
+              {siteConfig.enquiries.label}. {siteConfig.enquiries.visit}
+            </p>
             <SocialLinks />
           </div>
 

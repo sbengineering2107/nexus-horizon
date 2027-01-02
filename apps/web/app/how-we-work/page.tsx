@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { STEPS, type Faq } from "@/lib/content/company";
+import { FEE_ANSWER, STEPS, type Faq } from "@/lib/content/company";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/shared/page-header";
 import { FaqList } from "@/components/shared/faq-list";
@@ -21,7 +21,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "How are fees agreed?",
-    a: "There is nothing to pay for a consultation. If a fee applies to a transaction, we agree it with you in writing before we start work on it.",
+    a: FEE_ANSWER,
   },
   {
     q: "Do you replace my lawyer?",
@@ -96,13 +96,29 @@ export default function HowWeWorkPage() {
               ))}
             </ul>
           </section>
-          <section aria-labelledby="cost" className="nh-card">
+          <section id="fees" aria-labelledby="cost" className="nh-card">
             <h2 id="cost" className="t-h3">
               What it costs you
             </h2>
-            <p className="mt-4">
-              Consultations are always free. If a fee applies to a transaction, we agree it with you in writing before we
-              start work on it, so there are no surprises later.
+            <dl className="mt-4 space-y-4">
+              <div>
+                <dt className="font-semibold text-navy">Consultations</dt>
+                <dd className="mt-1">Always free, with no obligation to buy.</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-navy">New projects</dt>
+                <dd className="mt-1">
+                  The developer pays us a channel partner commission. Ask for an itemised quote so you can compare the
+                  final price, inclusions and payment schedule.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-navy">If a fee applies to you</dt>
+                <dd className="mt-1">We agree it with you in writing before we start work on it.</dd>
+              </div>
+            </dl>
+            <p className="mt-4 text-slate">
+              Our checks help you decide. They are not a legal opinion, so use your own lawyer for title and agreements.
             </p>
             <p className="mt-4 text-slate">
               Want the numbers first? Use our{" "}

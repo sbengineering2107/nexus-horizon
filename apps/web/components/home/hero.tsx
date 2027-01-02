@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import heroArt from "@/assets/images/pune-hero-illustration.png";
-import { siteConfig } from "@/site.config";
+import { siteConfig, VERIFY_PATH } from "@/site.config";
 import { leadsEnabled } from "@/lib/leads/store";
 import { consultationHref } from "@/lib/cta";
 import { CALL_LABEL } from "@/lib/nav";
@@ -67,11 +67,12 @@ export function Hero() {
   );
 }
 
-const TRUST: { icon: IconName; title: React.ReactNode; detail: string }[] = [
+const TRUST: { icon: IconName; title: React.ReactNode; detail: string; link?: { href: string; label: string } }[] = [
   {
     icon: "shield",
     title: "MahaRERA registered",
     detail: siteConfig.maharera,
+    link: { href: VERIFY_PATH, label: "Check our registration" },
   },
   { icon: "pin", title: "Based in Bavdhan", detail: "Serving Pune buyers" },
   { icon: "person", title: "One advisor", detail: "From first call to registration" },
@@ -88,6 +89,11 @@ function TrustRow() {
             <p>
               <span className="block font-semibold text-navy">{t.title}</span>
               <span className={`block text-[0.9375rem] text-slate ${i === 0 ? "whitespace-nowrap select-all" : ""}`}>{t.detail}</span>
+              {t.link && (
+                <Link href={t.link.href} className="nh-link inline-flex min-h-8 items-center text-[0.9375rem]">
+                  {t.link.label}
+                </Link>
+              )}
             </p>
           </li>
         ))}
