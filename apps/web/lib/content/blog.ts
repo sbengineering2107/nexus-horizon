@@ -1,6 +1,7 @@
 import { posts } from "#site/content";
 import type { ServiceSlug } from "./services";
 import type { ToolSlug } from "./tools";
+import type { Reference } from "./references";
 
 export type CategoryId = "buying-guides" | "costs-and-loans" | "area-comparisons" | "commercial-and-investment";
 
@@ -27,6 +28,8 @@ export type Post = {
   related: { services: ServiceSlug[]; areas: string[]; tools: ToolSlug[] };
   faqs: { q: string; a: string }[];
   sources: string[];
+  references: Reference[];
+  referencesChecked?: string;
   video?: PostVideo;
   metadata: { readingTime: number; wordCount: number };
   /** Compiled MDX function body; render with <MdxContent code={body} />. */

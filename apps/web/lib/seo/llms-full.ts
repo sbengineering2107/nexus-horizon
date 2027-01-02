@@ -1,10 +1,11 @@
-import { siteConfig, addressLine } from "@/site.config";
+import { siteConfig, addressLine, FEES_PATH, SOURCING_PATH, VERIFY_PATH } from "@/site.config";
 import { getServices } from "@/lib/content/services";
 import { getTools } from "@/lib/content/tools";
 import { areaFaqs, getAreasByZone, ZONES } from "@/lib/content/areas";
 import { CATEGORIES, getPostsByCategory } from "@/lib/content/blog";
 import { GENERAL_FAQS, PRINCIPLES, STEPS, type Faq } from "@/lib/content/company";
 import { officialSources } from "@/lib/content/official-sources";
+import { referenceGroups } from "@/lib/content/references";
 import { absoluteUrl } from "./metadata";
 
 /** Root-relative markdown links become absolute; placeholder notes and interactive components are dropped. */
@@ -27,6 +28,10 @@ export function llmsFull(): string {
     `> ${siteConfig.description}`,
     "",
     `Pune real estate advisory. MahaRERA agent registration ${siteConfig.maharera}. Office: ${addressLine()}. Phone and WhatsApp ${siteConfig.phone}. Consultations are always free. Site: ${siteConfig.url}`,
+    "",
+    `${siteConfig.enquiries.label}. ${siteConfig.enquiries.visit} Address on Google Maps: ${siteConfig.mapsUrl}`,
+    "",
+    `Check the registration: [MahaRERA agent register](${siteConfig.mahareraSearchUrl}) or [agent record](${siteConfig.mahareraRecordUrl}) (asks for a CAPTCHA). See also [checking our registration](${absoluteUrl(VERIFY_PATH)}), [how we are paid](${absoluteUrl(FEES_PATH)}) and [how we source our guides](${absoluteUrl(SOURCING_PATH)}).`,
     "",
     "## About",
     "",
@@ -72,6 +77,7 @@ export function llmsFull(): string {
   for (const c of CATEGORIES) {
     for (const p of getPostsByCategory(c.id)) {
       const sources = officialSources(p.sources);
+      const groups = referenceGroups(p.references);
       out.push(
         `### ${p.title}`,
         "",
@@ -83,6 +89,13 @@ export function llmsFull(): string {
         "",
         ...faqs(p.faqs),
         ...(sources.length ? ["Official sources:", ...sources.map((u) => `- ${u}`), ""] : []),
+        ...(groups.length
+          ? [
+              `Other references (not official sources${p.referencesChecked ? `; links checked ${p.referencesChecked.slice(0, 10)}` : ""}):`,
+              "",
+              ...groups.flatMap((g) => [`${g.label}:`, ...g.items.map((r) => `- [${r.publisher}: ${r.title}](${r.url}). ${r.supports}`), ""]),
+            ]
+          : []),
       );
     }
   }

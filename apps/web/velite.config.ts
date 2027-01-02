@@ -72,6 +72,20 @@ const posts = defineCollection({
       .default({ services: [], areas: [], tools: [] }),
     faqs: s.array(s.object({ q: s.string().min(5), a: s.string().min(20) })).min(3).max(6),
     sources: s.array(s.string().url()).min(2),
+    /** Non-official references shown to readers, each checked against the text (lib/content/references.ts). */
+    references: s
+      .array(
+        s.object({
+          url: s.string().url().startsWith("https://"),
+          publisher: s.string().min(2).max(60),
+          title: s.string().min(5).max(160),
+          kind: s.enum(["listing", "research", "institution", "news", "commentary", "encyclopedia"]),
+          supports: s.string().min(10).max(260),
+        }),
+      )
+      .default([]),
+    /** When the references were last checked. */
+    referencesChecked: s.isodate().optional(),
     /** The guide's own short video, shown above the article (files in public/video). */
     video: s
       .object({
