@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { siteConfig, addressLine } from "@/site.config";
+import Link from "next/link";
+import { siteConfig, addressLine, FEES_PATH, VERIFY_PATH } from "@/site.config";
 import { getServices } from "@/lib/content/services";
 import { getAreas } from "@/lib/content/areas";
 import { callHref, whatsappChatHref } from "@/lib/cta";
@@ -26,7 +27,7 @@ const MAPS = siteConfig.mapsUrl;
 /**
  * Contact (redesign guide section 16): "Request a free call" because the form asks for a callback,
  * not a reserved time. About two-thirds form and one-third contact panel from 1024 px; below,
- * WhatsApp and phone sit before the form and directions after it.
+ * WhatsApp and phone sit before the form and the address after it.
  */
 export default function ContactPage() {
   const enabled = leadsEnabled();
@@ -37,7 +38,10 @@ export default function ContactPage() {
     nearby: a.nearby.flatMap((slug) => guides.find((g) => g.slug === slug)?.name ?? []),
   }));
   const quick = (
-    <div className="flex flex-wrap gap-3">
+    <div data-testid="enquiries">
+      <p className="t-h3 font-semibold text-navy">{siteConfig.enquiries.label}</p>
+      <p className="mt-1 text-slate">{siteConfig.enquiries.invite}</p>
+      <div className="mt-4 flex flex-wrap gap-3">
       <a href={whatsappChatHref("/contact")} target="_blank" rel="noopener" className="nh-btn nh-btn-tint min-w-0 flex-1 sm:flex-none">
         WhatsApp an advisor
       </a>
@@ -45,6 +49,7 @@ export default function ContactPage() {
         <Icon name="phone" />
         Call {siteConfig.phone}
       </a>
+      </div>
     </div>
   );
   return (
@@ -86,13 +91,28 @@ export default function ContactPage() {
             <div className="hidden lg:block">{quick}</div>
             <div className="rounded-2xl border border-line bg-paper p-5 lg:p-6">
               <h2 className="t-label text-slate">Office</h2>
-              <address className="mt-2 font-semibold text-navy not-italic">{addressLine()}</address>
-              <a href={MAPS} target="_blank" rel="noopener" className="nh-link mt-2 inline-flex min-h-11 items-center font-semibold">
-                Directions in Google Maps
-              </a>
+              <address className="mt-2 not-italic">
+                <a href={MAPS} target="_blank" rel="noopener" className="nh-link font-semibold">
+                  {addressLine()}
+                  <span className="sr-only"> (view on Google Maps)</span>
+                </a>
+              </address>
+              <p className="mt-2 text-slate">{siteConfig.enquiries.visit}</p>
               <p className="t-meta mt-3 border-t border-line pt-3 text-slate">
                 MahaRERA registration no. <span className="whitespace-nowrap select-all text-navy">{siteConfig.maharera}</span>
               </p>
+              <ul className="mt-1 text-[0.9375rem]">
+                <li>
+                  <Link href={VERIFY_PATH} className="nh-link inline-flex min-h-11 items-center">
+                    Check our registration
+                  </Link>
+                </li>
+                <li>
+                  <Link href={FEES_PATH} className="nh-link inline-flex min-h-11 items-center">
+                    How we are paid
+                  </Link>
+                </li>
+              </ul>
             </div>
           </aside>
         </div>

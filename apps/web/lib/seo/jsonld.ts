@@ -32,8 +32,15 @@ const KNOWS_ABOUT = [
 
 const orgId = () => `${siteConfig.url}/#organization`;
 
-export function organizationJsonLd(): WithContext<RealEstateAgent> {
-  const { address, geo } = siteConfig;
+const EVERY_DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+
+/**
+ * The firm. No openingHours: no walk-in hours have been confirmed, and round-the-clock enquiries do
+ * not mean a staffed office, so the hours sit on the enquiry contact point only. geo appears once
+ * the visitor pin in site.config.ts is verified.
+ */
+export function organizationJsonLd(geo: { lat: number; lng: number } | null = siteConfig.geo): WithContext<RealEstateAgent> {
+  const { address } = siteConfig;
   return {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
@@ -65,7 +72,17 @@ export function organizationJsonLd(): WithContext<RealEstateAgent> {
     ],
     hasMap: siteConfig.mapsUrl,
     knowsAbout: KNOWS_ABOUT,
-    openingHours: siteConfig.hours,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "property enquiries",
+      url: absoluteUrl("/contact"),
+      hoursAvailable: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [...EVERY_DAY],
+        opens: "00:00",
+        closes: "23:59",
+      },
+    },
     identifier: { "@type": "PropertyValue", propertyID: "MahaRERA", value: siteConfig.maharera },
     ...(siteConfig.socials.length ? { sameAs: [...siteConfig.socials] } : {}),
   };

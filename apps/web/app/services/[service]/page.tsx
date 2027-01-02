@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { FEES_PATH } from "@/site.config";
 import { getService, getServices } from "@/lib/content/services";
 import { SERVICE_GUIDE } from "@/lib/content/service-guide";
 import { MdxContent } from "@/lib/content/mdx-content";
@@ -120,6 +121,13 @@ export default async function ServicePage({ params }: Props) {
 
             <div className="mt-12">
               <FaqList faqs={service.faqs} />
+              <p className="mt-4 text-slate">
+                Who pays us, and when?{" "}
+                <Link href={FEES_PATH} className="nh-link font-semibold">
+                  See how we are paid
+                </Link>
+                .
+              </p>
             </div>
 
             <div className="mt-12">

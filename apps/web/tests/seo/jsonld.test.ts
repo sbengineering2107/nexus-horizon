@@ -29,10 +29,27 @@ describe("JSON-LD builders", () => {
     expect(o.knowsAbout).toEqual(expect.arrayContaining(["MahaRERA", "Resale flats", "Stamp duty in Maharashtra"]));
   });
 
-  test("organization carries the office PIN code and map coordinates", () => {
+  test("organization publishes coordinates only for a verified visitor pin", () => {
+    const pinned = organizationJsonLd({ lat: 18.5, lng: 73.8 }) as Record<string, any>;
+    expect(pinned.geo).toEqual({ "@type": "GeoCoordinates", latitude: 18.5, longitude: 73.8 });
+    expect(organizationJsonLd(null)).not.toHaveProperty("geo");
+    // The entrance has not been checked on site yet, so the live config must not carry a point.
+    expect(siteConfig.geo).toBeNull();
+    expect(organizationJsonLd()).not.toHaveProperty("geo");
+  });
+
+  test("organization scopes round-the-clock hours to enquiries, never to the office", () => {
+    const o = organizationJsonLd() as Record<string, any>;
+    expect(o).not.toHaveProperty("openingHours");
+    expect(o).not.toHaveProperty("openingHoursSpecification");
+    expect(o.contactPoint).toMatchObject({ "@type": "ContactPoint", url: `${siteConfig.url}/contact` });
+    expect(o.contactPoint.hoursAvailable.dayOfWeek).toHaveLength(7);
+    expect(o.telephone).toBe("+91 87884 32367");
+  });
+
+  test("organization carries the office PIN code and legal name", () => {
     const o = organizationJsonLd() as Record<string, any>;
     expect(o.address.postalCode).toBe("411021");
-    expect(o.geo).toEqual({ "@type": "GeoCoordinates", latitude: 18.51358, longitude: 73.77336 });
     expect(o.legalName).toBe("Nexus Horizon Advisors");
   });
 

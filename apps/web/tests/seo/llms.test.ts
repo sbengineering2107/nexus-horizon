@@ -21,10 +21,15 @@ describe("llms.txt", () => {
     const body = await (await GET()).text();
     const facts = body.slice(body.indexOf("## Key facts"), body.indexOf("## Services"));
     expect(facts).toContain("Consultations are always free");
-    expect(facts).toContain("Monday to Saturday, 10:00 to 19:00");
+    expect(facts).toContain("Enquiries welcome 24/7. Please contact us before visiting.");
+    expect(facts).toContain("https://maps.app.goo.gl/26VY3NgoPBhVfAjTA");
+    expect(facts).toContain("developer pays the firm a channel partner commission");
+    expect(body).not.toMatch(/Monday to Saturday|10:00|19:00|Office hours/);
     expect(facts).toContain("28 Pune areas");
     expect(facts).toContain("not a developer, bank or lender");
     expect(facts).toContain(siteConfig.maharera);
+    expect(facts).toContain(siteConfig.mahareraSearchUrl);
+    expect(facts).toContain(siteConfig.mahareraRecordUrl);
     for (const path of ["/contact", "/privacy-policy", "/terms"]) expect(body).toContain(`${siteConfig.url}${path}`);
   });
 

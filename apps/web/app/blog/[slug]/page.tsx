@@ -7,6 +7,8 @@ import { getArea } from "@/lib/content/areas";
 import { getTool } from "@/lib/content/tools";
 import { MdxContent } from "@/lib/content/mdx-content";
 import { officialSources, shortUrl, sourceName } from "@/lib/content/official-sources";
+import { independentReferences, referenceGroups } from "@/lib/content/references";
+import { SOURCING_PATH } from "@/site.config";
 import { absoluteUrl, buildMetadata } from "@/lib/seo/metadata";
 import { blogPostingJsonLd, videoJsonLd } from "@/lib/seo/jsonld";
 import { consultationHref, whatsappChatHref } from "@/lib/cta";
@@ -71,6 +73,8 @@ export default async function PostPage({ params }: Props) {
   const areas = p.related.areas.map(getArea).filter((x) => x !== null);
   const d = postDate(p);
   const sources = officialSources(p.sources);
+  const groups = referenceGroups(p.references);
+  const referenceCount = independentReferences(p.references).length;
   const toc = tocFromMarkdown(p.raw);
   const next = ARTICLE_NEXT[p.slug];
   const forms = leadsEnabled();
@@ -110,6 +114,9 @@ export default async function PostPage({ params }: Props) {
               {d.label} <time dateTime={d.iso}>{dateFmt.format(new Date(d.iso))}</time>
             </span>
             <span>{p.metadata.readingTime} min read</span>
+            <Link href={SOURCING_PATH} className="nh-link">
+              How we source our guides
+            </Link>
           </p>
           <div className="nh-notice mt-6 max-w-(--nh-read)">
             <p className="font-semibold text-navy">The short answer</p>
@@ -155,8 +162,47 @@ export default async function PostPage({ params }: Props) {
                   </ol>
                 </details>
               )}
+              {groups.length > 0 && (
+                <details data-testid="post-references" className="group mt-3 rounded-lg border border-line bg-white">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 font-semibold text-navy [&::-webkit-details-marker]:hidden">
+                    Other references ({referenceCount})
+                    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4 shrink-0 text-teal transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </summary>
+                  <div className="space-y-5 border-t border-line px-4 py-4">
+                    <p>
+                      Portals, research, news and commentary behind figures in this guide. These are not official
+                      sources.
+                      {p.referencesChecked && (
+                        <>
+                          {" "}
+                          Links last checked <time dateTime={p.referencesChecked.slice(0, 10)}>{dateFmt.format(new Date(p.referencesChecked))}</time>.
+                        </>
+                      )}
+                    </p>
+                    {groups.map((g) => (
+                      <section key={g.kind} aria-labelledby={`refs-${g.kind}`}>
+                        <h3 id={`refs-${g.kind}`} className="!text-sm font-semibold text-navy">
+                          {g.label}
+                        </h3>
+                        <ul className="mt-2 list-disc space-y-3 pl-5">
+                          {g.items.map((r) => (
+                            <li key={r.url} className="[overflow-wrap:anywhere]">
+                              <a href={r.url} className="nh-link" rel="noopener nofollow" target="_blank">
+                                {r.publisher}: {r.title}
+                              </a>
+                              <span className="mt-0.5 block text-slate">{r.supports}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
+                </details>
+              )}
               <p className="mt-4">
-                This guide is general information as of {dateFmt.format(new Date(p.updated))}, not legal, tax or
+                This guide is general information, last updated {dateFmt.format(new Date(p.updated))}. It is not legal, tax or
                 financial advice. Rules and rates change; confirm the figures for your own purchase before you commit.
               </p>
             </div>

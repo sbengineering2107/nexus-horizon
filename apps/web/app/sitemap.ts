@@ -27,14 +27,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
-    { url: absoluteUrl("/calculators"), lastModified: latest, changeFrequency: "monthly", priority: 0.7 },
+    { url: absoluteUrl("/calculators"), lastModified: PAGE_UPDATED["/calculators"], changeFrequency: "monthly", priority: 0.7 },
     ...getTools().map((t) => ({
       url: absoluteUrl(`/calculators/${t.slug}`),
       lastModified: t.updated,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-    { url: absoluteUrl("/pune"), lastModified: latest, changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/pune"), lastModified: PAGE_UPDATED["/pune"], changeFrequency: "monthly", priority: 0.8 },
     ...getAreas().map((a) => ({
       url: absoluteUrl(`/pune/${a.slug}`),
       lastModified: a.updated,

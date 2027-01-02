@@ -51,7 +51,10 @@ describe("sitemap", () => {
   test("trust and legal pages carry the date they last changed, not a shared one", async () => {
     expect(await lastmod("/privacy-policy")).toBe("2026-11-22");
     expect(await lastmod("/terms")).toBe("2026-11-24");
-    expect(await lastmod("/about")).toBe("2026-11-03");
+    expect(await lastmod("/about")).toBe("2027-01-02");
+    // Hubs keep their own date when a service page changes.
+    expect(await lastmod("/calculators")).toBe("2026-10-31");
+    expect(await lastmod("/pune")).toBe("2026-10-31");
   });
 
   test("projects section stays out of the sitemap while only sample projects exist", async () => {

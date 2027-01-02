@@ -22,9 +22,15 @@ export const siteConfig = {
     postalCode: "411021",
     country: "IN",
   },
-  /** Office coordinates, from the Google Maps pin. */
-  geo: { lat: 18.51358, lng: 73.77336 } as { lat: number; lng: number } | null,
+  /**
+   * Coordinates of the visitor entrance. Null until someone has checked the pin on site: an exact
+   * point is published (JSON-LD geo) only once it is confirmed. The Maps profile below still applies.
+   */
+  geo: null as { lat: number; lng: number } | null,
   maharera: "A031262605250", // MahaRERA agent registration no.
+  /** The firm's entry in MahaRERA's agent register (opens with a CAPTCHA) and the register's own search. */
+  mahareraRecordUrl: "https://maharerait.maharashtra.gov.in/agent/view/290944",
+  mahareraSearchUrl: "https://www.maharera.maharashtra.gov.in/agents-search-result",
   /** Official social profile URLs; published as sameAs once added. */
   socials: [
     "https://www.instagram.com/nexushorizonadvisors/",
@@ -33,7 +39,15 @@ export const siteConfig = {
   ] as string[],
   /** Google Maps pin for the office (Google Business Profile). */
   mapsUrl: "https://maps.app.goo.gl/26VY3NgoPBhVfAjTA",
-  hours: "Mo-Sa 10:00-19:00",
+  /**
+   * When people can write to us, which is not when the office is staffed. No walk-in hours have been
+   * confirmed, so none are published anywhere.
+   */
+  enquiries: {
+    label: "Enquiries welcome 24/7",
+    invite: "Send us a message with your property requirements. We’ll get back to you right away.",
+    visit: "Please contact us before visiting.",
+  },
 } as const satisfies {
   name: string;
   legalName: string;
@@ -52,12 +66,21 @@ export const siteConfig = {
   };
   geo: { lat: number; lng: number } | null;
   maharera: string;
+  mahareraRecordUrl: string;
+  mahareraSearchUrl: string;
   socials: readonly string[];
   mapsUrl: string;
-  hours: string;
+  enquiries: { label: string; invite: string; visit: string };
 };
 
 export type SiteConfig = typeof siteConfig;
+
+/** Where a buyer can check the registration for themselves (section on the About page). */
+export const VERIFY_PATH = "/about#maharera-registration";
+/** How the firm is paid (section on How we work). */
+export const FEES_PATH = "/how-we-work#fees";
+/** How the guides are sourced and corrected (section on the About page). */
+export const SOURCING_PATH = "/about#how-we-source-guides";
 
 /** Office address as one line, e.g. "Near M-Connect, Bavdhan, Pune 411021". */
 export function addressLine(): string {
